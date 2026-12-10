@@ -6,6 +6,7 @@ import ProfileSettings from './screens/ProfileSettings'
 import GoalsMacros from './screens/GoalsMacros'
 import PersonalInfo from './screens/PersonalInfo'
 import Glp1Mode from './screens/Glp1Mode'
+import EditMeal from './screens/EditMeal'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -19,6 +20,7 @@ const SUB_PAGES = [
   { path: '/profile/personal-info', label: '👤 Personal Info', parent: 'Profile', component: PersonalInfo },
   { path: '/profile/goals-macros', label: '⚖️ Goals & Macros', parent: 'Profile', component: GoalsMacros },
   { path: '/glp1', label: 'GLP-1 Mode', parent: 'Profile', component: Glp1Mode },
+  { path: '/meal-detail/:slot', label: 'Edit Meal', parent: 'GLP-1', component: EditMeal },
 ]
 
 function Index() {

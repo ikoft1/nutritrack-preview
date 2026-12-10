@@ -19,6 +19,7 @@
  * document direction (Arabic).
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
 import {
   Home,
@@ -76,6 +77,7 @@ const NAV_ITEMS = [
 ]
 
 export default function Glp1Mode() {
+  const navigate = useNavigate()
   const [activeSymptom, setActiveSymptom] = useState('good')
   const [activeTab, setActiveTab] = useState('home')
 
@@ -212,7 +214,8 @@ export default function Glp1Mode() {
       <h2 style={styles.sectionTitle}>{t('glp1Mode.meals.title')}</h2>
       <div style={styles.meals}>
         {MEALS.map(({ id, labelKey, protein, time, bg, Icon }) => (
-          <button key={id} type="button" style={styles.mealRow}>
+          <button key={id} type="button" style={styles.mealRow}
+            onClick={() => navigate(`/meal-detail/${id}`)}>
             <span style={{ ...styles.mealTile, background: bg }}>
               <Icon size={19} strokeWidth={2} />
             </span>
