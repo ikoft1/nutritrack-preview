@@ -5,12 +5,12 @@
  * (outer pale green #eaf5ec + inner darker green circle #c5dcc9 + dark icon #0e4d33).
  * Adaptive: με glp1Enabled το ring γίνεται πρωτεΐνη πρώτα (96/144g),
  * εμφανίζεται η γραμμή δόσης (tap → /glp1), και κάτω από τα macros
- * υπάρχει η γραμμή νερού (1,2 / 2,5 L, +250 ml ανά tap).
+ * υπάρχει η γραμμή νερού (1,2 / 2,5 L, +/−250 ml ανά tap).
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Home, BarChart3, Plus, UtensilsCrossed, User,
+  Home, BarChart3, Plus, Minus, UtensilsCrossed, User,
   Camera, Barcode, Search, Mic,
   Beef, Wheat, Droplets, Leaf,
   Croissant, Salad, Apple, Soup,
@@ -165,13 +165,20 @@ export default function HomeScreen({ glp1Enabled = false }) {
 
       <section style={styles.waterRow} aria-label="Νερό">
         <span style={styles.waterIcon}>
-          <Droplets size={18} strokeWidth={2.2} />
+          <Droplets size={20} strokeWidth={2.2} />
         </span>
         <span style={styles.waterLabel}>Νερό</span>
-        <div style={styles.progressTrack}>
+        <div style={{ ...styles.progressTrack, height: 8 }}>
           <div style={{ ...styles.progressFill, width: `${waterPercent}%`, background: '#2563eb' }} />
         </div>
         <span style={styles.waterValue}>{waterLitres} / {waterTargetLitres} L</span>
+        <button type="button"
+          style={{ ...styles.waterRemove, ...(waterMl === 0 ? styles.waterRemoveDisabled : null) }}
+          onClick={() => setWaterMl((m) => Math.max(0, m - WATER_STEP_ML))}
+          disabled={waterMl === 0}
+          aria-label="Αφαίρεση 250 ml νερού">
+          <Minus size={18} strokeWidth={2.4} />
+        </button>
         <button type="button" style={styles.waterAdd}
           onClick={() => setWaterMl((m) => m + WATER_STEP_ML)}
           aria-label="Προσθήκη 250 ml νερού">
@@ -290,20 +297,28 @@ const styles = {
   doseStripText: { flex: 1, fontSize: 14, fontWeight: 700, minWidth: 0 },
   waterRow: {
     background: 'var(--card-bg)', border: '1px solid var(--border-soft)',
-    borderRadius: 12, padding: 12, marginTop: 10,
+    borderRadius: 12, padding: 12, marginTop: 10, minHeight: 64, boxSizing: 'border-box',
     display: 'flex', alignItems: 'center', gap: 10,
   },
   waterIcon: {
-    width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
+    width: 40, height: 40, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     background: '#dbeafe', color: '#2563eb',
   },
-  waterLabel: { fontSize: 13, fontWeight: 700, flexShrink: 0 },
-  waterValue: { fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 },
+  waterLabel: { fontSize: 14, fontWeight: 700, flexShrink: 0 },
+  waterValue: { fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 },
   waterAdd: {
-    width: 34, height: 34, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
+    width: 40, height: 40, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     background: '#fff', border: '1.5px solid var(--green)', color: 'var(--green)',
+  },
+  waterRemove: {
+    width: 40, height: 40, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: '#fff', border: '1.5px solid var(--green)', color: 'var(--green)',
+  },
+  waterRemoveDisabled: {
+    opacity: 0.45, borderColor: 'var(--border-soft)', color: 'var(--muted)', cursor: 'default',
   },
   macroGrid: { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 },
   macroCard: {
