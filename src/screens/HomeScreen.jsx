@@ -5,7 +5,7 @@
  * (outer pale green #eaf5ec + inner darker green circle #c5dcc9 + dark icon #0e4d33).
  * Adaptive: με glp1Enabled το ring γίνεται πρωτεΐνη πρώτα (96/144g),
  * εμφανίζεται η γραμμή δόσης (tap → /glp1), και κάτω από τα macros
- * υπάρχει η γραμμή νερού (1,2 / 3,5 L, +/−250 ml ανά tap, στόχος από τους στόχους: 35 ml/kg).
+ * υπάρχει η γραμμή νερού (1,2 / 3,5 L, +/−200 ml ανά tap, στόχος από τους στόχους: 35 ml/kg).
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -36,7 +36,7 @@ const CYCLE_TOTAL = 7
 const PROFILE_WEIGHT_KG = 99.1
 const WATER_ML_PER_KG = 35
 const WATER_TARGET_ML = Math.round((PROFILE_WEIGHT_KG * WATER_ML_PER_KG) / 100) * 100 // 3500
-const WATER_STEP_ML = 250
+const WATER_STEP_ML = 200
 const WATER_START_ML = 1200
 
 const MACROS = [
@@ -180,12 +180,12 @@ export default function HomeScreen({ glp1Enabled = false }) {
           style={{ ...styles.waterRemove, ...(waterMl === 0 ? styles.waterRemoveDisabled : null) }}
           onClick={() => setWaterMl((m) => Math.max(0, m - WATER_STEP_ML))}
           disabled={waterMl === 0}
-          aria-label="Αφαίρεση 250 ml νερού">
+          aria-label="Αφαίρεση 200 ml νερού">
           <Minus size={14} strokeWidth={2.4} />
         </button>
         <button type="button" style={styles.waterAdd}
           onClick={() => setWaterMl((m) => m + WATER_STEP_ML)}
-          aria-label="Προσθήκη 250 ml νερού">
+          aria-label="Προσθήκη 200 ml νερού">
           <Plus size={14} strokeWidth={2.4} />
         </button>
       </section>
