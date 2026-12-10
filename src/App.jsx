@@ -2,11 +2,18 @@ import { Routes, Route, Link } from 'react-router-dom'
 import HomeScreen from './screens/HomeScreen'
 import FoodDetail from './screens/FoodDetail'
 import ProfileSettings from './screens/ProfileSettings'
+import GoalsMacros from './screens/GoalsMacros'
 
+// Top-level screens (shown in the index)
 const SCREENS = [
   { path: '/home', label: '🏠 Home', component: HomeScreen },
   { path: '/food-detail', label: '➕ Add Food (FoodDetail)', component: FoodDetail },
   { path: '/profile', label: '👤 Profile & Settings', component: ProfileSettings },
+]
+
+// Sub-pages (reached via navigation, listed below with hint)
+const SUB_PAGES = [
+  { path: '/profile/goals-macros', label: '⚖️ Goals & Macros', parent: 'Profile', component: GoalsMacros },
 ]
 
 function Index() {
@@ -21,6 +28,21 @@ function Index() {
           </li>
         ))}
       </ul>
+      {SUB_PAGES.length > 0 ? (
+        <>
+          <p style={styles.subheader}>Sub-pages (από τις hub σελίδες)</p>
+          <ul style={styles.list}>
+            {SUB_PAGES.map(s => (
+              <li key={s.path} style={styles.item}>
+                <Link to={s.path} style={styles.subLink}>
+                  {s.label}
+                  <span style={styles.parentTag}>← {s.parent}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       <p style={styles.hint}>
         💡 Άνοιξε σε smartphone (ή Chrome DevTools → iPhone 14 Pro) για πραγματική εικόνα.
       </p>
@@ -32,7 +54,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Index />} />
-      {SCREENS.map(s => (
+      {[...SCREENS, ...SUB_PAGES].map(s => (
         <Route key={s.path} path={s.path} element={<s.component />} />
       ))}
     </Routes>
@@ -58,6 +80,30 @@ const styles = {
     textDecoration: 'none',
     fontSize: 16,
     fontWeight: 700,
+  },
+  subheader: {
+    margin: '28px 0 10px',
+    fontSize: 13, fontWeight: 700,
+    color: 'var(--muted)',
+    textTransform: 'uppercase',
+    letterSpacing: '0.04em',
+  },
+  subLink: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    padding: '14px 16px',
+    background: '#fff',
+    border: '1px dashed var(--border-soft)',
+    borderRadius: 12,
+    color: 'var(--text)',
+    textDecoration: 'none',
+    fontSize: 15, fontWeight: 600,
+  },
+  parentTag: {
+    fontSize: 12, fontWeight: 600,
+    color: 'var(--muted)',
   },
   hint: {
     marginTop: 32, padding: '12px 14px', fontSize: 13, color: 'var(--muted)',

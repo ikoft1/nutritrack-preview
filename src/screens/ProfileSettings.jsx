@@ -9,6 +9,7 @@
  * i18n path '../i18n' (flat preview; production uses '../../i18n').
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Home, BarChart3, Plus, UtensilsCrossed, User,
   ChevronRight, ChevronLeft,
@@ -26,7 +27,7 @@ const CREDITS_REMAINING = 108
 const APP_VERSION = '1.7.0'
 
 const ACCOUNT_ROWS = [
-  { id: 'goalsMacros', labelKey: 'profile.account.goalsMacros', Icon: Scale },
+  { id: 'goalsMacros', labelKey: 'profile.account.goalsMacros', Icon: Scale, href: '/profile/goals-macros' },
   { id: 'glp1', labelKey: 'profile.account.glp1', Icon: Syringe, pill: 'glp1' },
   { id: 'credits', labelKey: 'profile.settings.aiCredits', Icon: Sparkles, pill: 'credits' },
 ]
@@ -66,14 +67,16 @@ export default function ProfileSettings() {
   const [glp1Enabled] = useState(true)
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
+  const navigate = useNavigate()
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const ForwardChevron = isRTL ? ChevronLeft : ChevronRight
 
   const renderRow = (row, index) => {
-    const { labelKey, valueKey, value, pill, Icon } = row
+    const { labelKey, valueKey, value, pill, Icon, href } = row
     return (
       <button key={row.id} type="button"
+        onClick={href ? () => navigate(href) : undefined}
         style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
         <span style={styles.rowIcon}>
           <Icon size={19} strokeWidth={2} />
