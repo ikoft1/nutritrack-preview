@@ -1,19 +1,20 @@
 /**
- * About.jsx — goNutriTrack · Σχετικά (Profile sub-page, v1)
+ * About.jsx — goNutriTrack · Σχετικά (Profile sub-page, v2)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
  * (window.history.back()). Content uses ONLY verified facts: app
  * name goNutriTrack, version 1.7.0 (DATA), the one-line description,
  * and the 6 languages (DATA, not i18n keys). Nothing beyond the
  * verified facts. The Privacy row navigates to
- * /profile/privacy.
+ * /profile/privacy; the Terms row navigates to
+ * /profile/terms.
  *
  * i18n path '../i18n' (flat preview; production uses '../../i18n').
  * All UI strings via t('about.*'). Chevrons flip with
  * document direction (Arabic).
  */
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Shield } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Shield, FileText } from 'lucide-react'
 import { t } from '../i18n'
 
 const APP_VERSION = '1.7.0'
@@ -60,6 +61,16 @@ export default function About() {
             </span>
             <span style={styles.rowMain}>
               <span style={styles.rowName}>{t('about.privacy.label')}</span>
+            </span>
+            <ForwardIcon size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+          </button>
+          <div style={styles.divider} />
+          <button type="button" style={styles.rowButton} onClick={() => navigate('/profile/terms')}>
+            <span style={styles.rowIcon}>
+              <FileText size={19} strokeWidth={2} />
+            </span>
+            <span style={styles.rowMain}>
+              <span style={styles.rowName}>{t('about.terms.label')}</span>
             </span>
             <ForwardIcon size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
           </button>
@@ -110,4 +121,5 @@ const styles = {
   },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
   rowName: { fontSize: 15, fontWeight: 700 },
+  divider: { height: 1, background: 'var(--border-soft)' },
 }

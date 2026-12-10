@@ -18,8 +18,9 @@ import privacyDict from './screens/privacy.i18n'
 import helpDict from './screens/help.i18n'
 import dataExportDict from './screens/dataExport.i18n'
 import aboutDict from './screens/about.i18n'
+import termsDict from './screens/terms.i18n'
 
-const DICTS = [foodDetailDict, profileSettingsDict, goalsMacrosDict, personalInfoDict, glp1ModeDict, editMealDict, preferencesDict, aiCreditsDict, donationCheckoutDict, privacyDict, helpDict, dataExportDict, aboutDict]
+const DICTS = [foodDetailDict, profileSettingsDict, goalsMacrosDict, personalInfoDict, glp1ModeDict, editMealDict, preferencesDict, aiCreditsDict, donationCheckoutDict, privacyDict, helpDict, dataExportDict, aboutDict, termsDict]
 
 function mergeDicts(dicts) {
   const out = {}

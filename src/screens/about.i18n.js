@@ -15,6 +15,7 @@ export default {
     'about.app.version': 'Έκδοση {version}',
     'about.languages.title': 'Γλώσσες',
     'about.privacy.label': 'Απόρρητο',
+    'about.terms.label': 'Όροι χρήσης',
   },
   en: {
     'about.header.title': 'About',
@@ -24,6 +25,7 @@ export default {
     'about.app.version': 'Version {version}',
     'about.languages.title': 'Languages',
     'about.privacy.label': 'Privacy',
+    'about.terms.label': 'Terms of Use',
   },
   de: {
     'about.header.title': 'Über',
@@ -33,6 +35,7 @@ export default {
     'about.app.version': 'Version {version}',
     'about.languages.title': 'Sprachen',
     'about.privacy.label': 'Datenschutz',
+    'about.terms.label': 'Nutzungsbedingungen',
   },
   fr: {
     'about.header.title': 'À propos',
@@ -42,6 +45,7 @@ export default {
     'about.app.version': 'Version {version}',
     'about.languages.title': 'Langues',
     'about.privacy.label': 'Confidentialité',
+    'about.terms.label': 'Conditions d’utilisation',
   },
   es: {
     'about.header.title': 'Acerca de',
@@ -51,6 +55,7 @@ export default {
     'about.app.version': 'Versión {version}',
     'about.languages.title': 'Idiomas',
     'about.privacy.label': 'Privacidad',
+    'about.terms.label': 'Términos de uso',
   },
   ar: {
     'about.header.title': 'حول',
@@ -60,5 +65,6 @@ export default {
     'about.app.version': 'الإصدار {version}',
     'about.languages.title': 'اللغات',
     'about.privacy.label': 'الخصوصية',
+    'about.terms.label': 'شروط الاستخدام',
   },
 }

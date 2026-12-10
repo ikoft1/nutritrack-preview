@@ -10,6 +10,7 @@ import EditMeal from './screens/EditMeal'
 import Preferences from './screens/Preferences'
 import AiCredits from './screens/AiCredits'
 import DonationCheckout from './screens/DonationCheckout'
+import Terms from './screens/Terms'
 import Privacy from './screens/Privacy'
 import Help from './screens/Help'
 import DataExport from './screens/DataExport'
@@ -35,6 +36,7 @@ const SUB_PAGES = [
   { path: '/profile/help', label: 'Help', parent: 'Profile', component: Help },
   { path: '/profile/export', label: 'Data Export', parent: 'Profile', component: DataExport },
   { path: '/profile/about', label: 'About', parent: 'Profile', component: About },
+  { path: '/profile/terms', label: 'Terms', parent: 'Profile', component: Terms },
 ]
 
 function Index() {
