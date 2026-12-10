@@ -33,7 +33,7 @@ const MACROS = [
   { id: 'carbs', field: 'carbs', labelKey: 'goalsMacros.daily.carbs', Icon: Wheat, iconColor: 'var(--macro-carbs)', kcalPerGram: 4 },
   { id: 'fat', field: 'fat', labelKey: 'goalsMacros.daily.fat', Icon: Droplets, iconColor: 'var(--macro-fat)', kcalPerGram: 9 },
   { id: 'fiber', field: 'fiber', labelKey: 'goalsMacros.daily.fiber', Icon: Leaf, iconColor: 'var(--macro-fiber)', kcalPerGram: null },
-  { id: 'water', field: 'waterMl', labelKey: 'goalsMacros.daily.water', Icon: Droplet, iconColor: '#2563eb', kcalPerGram: null },
+  { id: 'water', field: 'waterMl', labelKey: 'goalsMacros.daily.water', Icon: Droplet, iconColor: 'var(--macro-fat)', kcalPerGram: null },
 ]
 
 export default function GoalsMacros() {
@@ -206,26 +206,26 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 110,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 },
   backButton: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
   pillRow: { display: 'flex', gap: 8 },
   pill: {
     flex: 1, minHeight: 40, borderRadius: 999, cursor: 'pointer',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', font: 'inherit', fontSize: 14, fontWeight: 700,
   },
   pillActive: { background: 'var(--green)', border: '1px solid var(--green)', color: '#fff' },
   infoCard: {
     display: 'flex', gap: 10, marginTop: 14, padding: 12,
-    background: '#dff2e6', borderRadius: 12,
+    background: 'var(--tint-green)', borderRadius: 12,
   },
   infoText: { margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--text)' },
   sectionTitle: { margin: '24px 0 10px', fontSize: 17, fontWeight: 800 },
@@ -246,7 +246,7 @@ const styles = {
   rowIcon: {
     width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   rowSpacer: { width: 36, flexShrink: 0 },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
@@ -258,17 +258,17 @@ const styles = {
   inputCol: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3, flexShrink: 0 },
   input: {
     width: 60, boxSizing: 'border-box', padding: '6px 8px',
-    borderRadius: 8, background: '#fff', color: 'var(--text)',
+    borderRadius: 8, background: 'var(--surface)', color: 'var(--text)',
     font: 'inherit', fontSize: 15, fontWeight: 700, textAlign: 'end',
     outline: 'none',
   },
   percentText: { fontSize: 12, color: 'var(--muted)' },
-  warning: { margin: '10px 0 0', fontSize: 13, fontWeight: 600, color: '#b45309' },
+  warning: { margin: '10px 0 0', fontSize: 13, fontWeight: 600, color: 'var(--warning-text)' },
   toast: {
     position: 'fixed', bottom: 24, insetInlineStart: '50%',
     transform: 'translateX(-50%)',
     maxWidth: 'calc(100% - 40px)', boxSizing: 'border-box',
-    background: '#1a1a18', color: '#fff', borderRadius: 999,
+    background: 'var(--text)', color: 'var(--surface)', borderRadius: 999,
     padding: '10px 18px', fontSize: 13, fontWeight: 600,
     whiteSpace: 'nowrap', zIndex: 20,
     boxShadow: '0 8px 20px rgba(0,0,0,.25)',
@@ -277,7 +277,7 @@ const styles = {
     position: 'fixed', bottom: 0, insetInlineStart: 0, insetInlineEnd: 0,
     width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box', padding: '12px 20px 16px',
-    background: '#fff', borderTop: '1px solid var(--border-soft)',
+    background: 'var(--surface)', borderTop: '1px solid var(--border-soft)',
   },
   cta: {
     width: '100%', minHeight: 54, border: 'none', cursor: 'pointer',

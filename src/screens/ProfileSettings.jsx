@@ -367,7 +367,7 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 96,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { marginBottom: 16 },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
@@ -402,7 +402,7 @@ const styles = {
   rowIcon: {
     width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
   rowName: { fontSize: 15, fontWeight: 700 },
@@ -413,7 +413,7 @@ const styles = {
   // Keeps the switch aligned when a row has no chevron (GLP-1 off).
   chevronSpacer: { width: 18, height: 18, flexShrink: 0 },
   pill: {
-    background: '#dff2e6', color: '#116644', borderRadius: 999,
+    background: 'var(--tint-green)', color: 'var(--tint-green-text)', borderRadius: 999,
     padding: '6px 10px', fontSize: 12, fontWeight: 700,
     whiteSpace: 'nowrap', flexShrink: 0, lineHeight: 1, cursor: 'pointer',
   },
@@ -429,12 +429,12 @@ const styles = {
   },
   logout: {
     width: '100%', minHeight: 54, marginTop: 24, cursor: 'pointer',
-    border: '1px solid #dc2626', background: '#fff', color: '#dc2626',
+    border: '1px solid var(--danger-text)', background: 'var(--surface)', color: 'var(--danger-text)',
     borderRadius: 12, font: 'inherit', fontSize: 15, fontWeight: 700,
   },
   deleteWrap: { margin: '16px 0 0', textAlign: 'center' },
   deleteLink: {
-    fontSize: 13, color: '#dc2626', textDecoration: 'none',
+    fontSize: 13, color: 'var(--danger-text)', textDecoration: 'none',
     cursor: 'pointer',
   },
   deleteLinkHover: { textDecoration: 'underline' },
@@ -447,7 +447,7 @@ const styles = {
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
     display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-    padding: '8px 8px 14px', background: '#fff',
+    padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
   navItem: {
@@ -474,7 +474,7 @@ const styles = {
   },
   sheet: {
     width: '100%', maxWidth: 430, boxSizing: 'border-box',
-    background: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16,
+    background: 'var(--surface)', borderTopLeftRadius: 16, borderTopRightRadius: 16,
     paddingBlockStart: 8, paddingBlockEnd: 24,
     paddingInlineStart: 0, paddingInlineEnd: 0,
     maxHeight: '85vh', overflowY: 'auto',
@@ -505,7 +505,7 @@ const styles = {
   sheetClose: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   sheetRow: {

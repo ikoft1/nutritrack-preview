@@ -48,9 +48,9 @@ const MEALS = [
 // Food names below are DATA, not UI strings: in production they come
 // from the database with per-language names, so they stay out of i18n.
 const RECENT = [
-  { id: 'yogurt', name: 'Γιαούρτι στραγγιστό 2%', kcal: 59, bg: '#d4e8d7', Icon: Milk },
-  { id: 'oats', name: 'Βρώμη', kcal: 389, bg: '#ffe9b8', Icon: Wheat },
-  { id: 'egg', name: 'Αυγό βραστό', kcal: 155, bg: '#d8e4f5', Icon: Egg },
+  { id: 'yogurt', name: 'Γιαούρτι στραγγιστό 2%', kcal: 59, bg: 'var(--tint-mint)', Icon: Milk },
+  { id: 'oats', name: 'Βρώμη', kcal: 389, bg: 'var(--tint-food)', Icon: Wheat },
+  { id: 'egg', name: 'Αυγό βραστό', kcal: 155, bg: 'var(--tint-sky)', Icon: Egg },
 ]
 
 const NAV_ITEMS = [
@@ -236,7 +236,7 @@ const styles = {
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 96,
     boxSizing: 'border-box',
     color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 },
   backButton: {
@@ -269,7 +269,7 @@ const styles = {
   foodTile: {
     width: 56, height: 56, borderRadius: 14, flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#ffe9b8', color: 'var(--text)',
+    background: 'var(--tint-food)', color: 'var(--text)',
   },
   foodMain: { flex: 1, minWidth: 0 },
   foodName: { margin: 0, fontSize: 17, fontWeight: 800 },
@@ -296,7 +296,7 @@ const styles = {
   kcalLine: { margin: '12px 0 0', fontSize: 14, color: 'var(--muted)', textAlign: 'center' },
   qtyChips: { display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   chip: {
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     borderRadius: 999, paddingBlock: 8, paddingInlineStart: 14, paddingInlineEnd: 14,
     cursor: 'pointer', color: 'var(--text)', font: 'inherit', fontSize: 13, fontWeight: 600,
   },
@@ -335,7 +335,7 @@ const styles = {
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
     display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-    padding: '8px 8px 14px', background: '#fff',
+    padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
   navItem: {

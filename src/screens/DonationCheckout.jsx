@@ -196,13 +196,13 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 110,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 16 },
   backButton: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0, marginTop: 2,
   },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.02em' },
@@ -234,7 +234,7 @@ const styles = {
   radioInput: {
     appearance: 'none', WebkitAppearance: 'none', flexShrink: 0,
     width: 22, height: 22, margin: 0, borderRadius: '50%',
-    border: '2px solid #c9cdc4', background: 'transparent', cursor: 'pointer',
+    border: '2px solid var(--disabled-bg)', background: 'transparent', cursor: 'pointer',
   },
   radioInputChecked: {
     borderColor: 'var(--green)',
@@ -244,8 +244,8 @@ const styles = {
   payName: { display: 'block', fontSize: 15, fontWeight: 800, lineHeight: 1.25 },
   payDesc: { display: 'block', marginTop: 2, fontSize: 12.5, fontWeight: 500, color: 'var(--muted)', lineHeight: 1.35 },
   payPill: {
-    flexShrink: 0, fontSize: 11, fontWeight: 700, color: '#116644',
-    background: '#dff2e6', borderRadius: 999, padding: '4px 10px',
+    flexShrink: 0, fontSize: 11, fontWeight: 700, color: 'var(--tint-green-text)',
+    background: 'var(--tint-green)', borderRadius: 999, padding: '4px 10px',
   },
   cta: {
     display: 'block', width: '100%', marginTop: 20, minHeight: 56,
@@ -253,7 +253,7 @@ const styles = {
     background: 'var(--green)', color: '#fff', font: 'inherit',
     fontSize: 16, fontWeight: 800, letterSpacing: '-0.01em', padding: 16, textAlign: 'center',
   },
-  ctaDisabled: { background: '#c9cdc4', cursor: 'not-allowed' },
+  ctaDisabled: { background: 'var(--disabled-bg)', cursor: 'not-allowed' },
   freeWrap: { margin: '14px 0 0', textAlign: 'center' },
   freeLink: {
     border: 'none', background: 'transparent', cursor: 'pointer', font: 'inherit',
@@ -268,7 +268,7 @@ const styles = {
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
     display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-    padding: '8px 8px 14px', background: '#fff',
+    padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
   navItem: {

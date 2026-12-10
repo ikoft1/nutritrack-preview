@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Routes, Route, Link } from 'react-router-dom'
 import HomeScreen from './screens/HomeScreen'
 import FoodDetail from './screens/FoodDetail'
@@ -99,10 +99,29 @@ export default function App() {
   // Preview defaults: Greek, automatic.
   // NOTE: the language choice is stored and displayed, but the UI
   // strings still follow ?lang= in this preview (src/i18n.js reads
-  // the URL) — full language switching is a separate step, just as
-  // the appearance choice is stored but no dark theme exists yet.
+  // the URL) — full language switching is a separate step. The
+  // appearance choice DOES apply now (see the theme effect below):
+  // 'dark' forces dark, 'light' forces light, 'auto' follows the
+  // device's dark/light setting and changes live with it.
   const [language, setLanguage] = useState('el')
   const [appearance, setAppearance] = useState('auto')
+
+  // Theme: resolve the appearance choice to 'light' | 'dark' and
+  // set it as data-theme on the document root, so the
+  // :root[data-theme="dark"] tokens in globals.css reach every
+  // screen (the app root div below inherits them). 'auto' follows
+  // matchMedia('(prefers-color-scheme: dark)') with a listener,
+  // so the theme changes live when the system setting changes.
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      const resolved = appearance === 'dark' || (appearance === 'auto' && mq.matches) ? 'dark' : 'light'
+      document.documentElement.setAttribute('data-theme', resolved)
+    }
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [appearance])
 
   const elementFor = (Component) => {
     if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} />
@@ -159,7 +178,7 @@ const styles = {
     justifyContent: 'space-between',
     gap: 10,
     padding: '14px 16px',
-    background: '#fff',
+    background: 'var(--surface)',
     border: '1px dashed var(--border-soft)',
     borderRadius: 12,
     color: 'var(--text)',

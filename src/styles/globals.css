@@ -1,6 +1,11 @@
 /**
  * globals.css — mirrors production tokens from ikoft1/nutritrack
  * Updated with Decision A: --macro-fat is blue, not pink
+ * Dark theme: :root[data-theme="dark"] overrides the light tokens
+ * below. Light values are unchanged, so light mode renders exactly
+ * as before. The green brand stays #1D9E75 in both themes (white
+ * text on green still reads); pale tints become muted dark tints
+ * and the macro colours are lightened for contrast on dark.
  */
 :root {
   /* Brand */
@@ -28,6 +33,25 @@
   --border-soft: #eceae1;     /* πιο ανοιχτό border, για πιο airy feel (previously #d2d2cb) */
   --border-faint: #e0e0db;
 
+  /* Decorative tints (Light) — pale backgrounds with a darker
+     text/icon colour where one is paired with them */
+  --glow: #e7f2ea;            /* top green glow behind the page */
+  --tint-green: #dff2e6;
+  --tint-green-text: #116644;
+  --tint-amber: #fde9c2;
+  --tint-blue: #dbeafe;
+  --tint-fiber: #e5efd5;
+  --tint-food: #ffe9b8;
+  --tint-mint: #d4e8d7;
+  --tint-sky: #d8e4f5;
+  --tint-purple: #e9d5ff;
+  --danger-text: #dc2626;
+  --warning-text: #b45309;
+  --disabled-bg: #c9cdc4;
+  --track-off: #d2d2cb;
+  --qa-inner: #8fc29b;         /* quick-action icon circle */
+  --qa-icon: #073620;          /* quick-action icon glyph */
+
   /* Semantic */
   --success: #1D9E75;
   --success-bg: #E1F5EE;
@@ -38,6 +62,49 @@
   --radius: 10px;
   --radius-lg: 14px;
   --radius-card: 12px;
+}
+
+:root[data-theme="dark"] {
+  /* Macros — lightened so they read on dark surfaces */
+  --macro-protein: #3ec493;
+  --macro-carbs: #e8a33d;
+  --macro-fat: #6b9bf0;
+  --macro-fiber: #93c763;
+  --macro-kcal: #9a93e8;
+
+  /* Surfaces (Dark) */
+  --surface: #1b1e1b;
+  --surface-soft: #242824;
+  --page-bg: #121512;
+  --text: #f2f2ec;
+  --text-soft: #a9aea9;
+  --text-faint: #7e837e;
+  --card-bg: #222622;
+  --border: #3d423d;
+  --border-soft: #2f342f;
+  --border-faint: #272b27;
+
+  /* Decorative tints (Dark) — muted dark tints, light text/icon */
+  --glow: #152219;
+  --tint-green: #1d3527;
+  --tint-green-text: #7fd6a8;
+  --tint-amber: #3a2c12;
+  --tint-blue: #1c2f4e;
+  --tint-fiber: #2b3317;
+  --tint-food: #3a2d12;
+  --tint-mint: #223526;
+  --tint-sky: #1d2c46;
+  --tint-purple: #2e2247;
+  --danger-text: #f87171;
+  --warning-text: #f0b45c;
+  --disabled-bg: #3a3f3a;
+  --track-off: #3a3f3a;
+  --qa-inner: #2c4a35;
+  --qa-icon: #a8d8b6;
+
+  /* Semantic */
+  --green-light: #143528;
+  --success-bg: #143528;
 }
 
 * { box-sizing: border-box; }

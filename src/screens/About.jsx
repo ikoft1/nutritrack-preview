@@ -85,13 +85,13 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 110,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 },
   backButton: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
@@ -106,7 +106,7 @@ const styles = {
   chipRow: { display: 'flex', flexWrap: 'wrap', gap: 8 },
   chip: {
     padding: '8px 12px', borderRadius: 999, fontSize: 13, fontWeight: 700,
-    border: '1px solid var(--border-soft)', background: '#fff', color: 'var(--text)',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)', color: 'var(--text)',
   },
   rowButton: {
     display: 'flex', alignItems: 'center', gap: 12, width: '100%',
@@ -117,7 +117,7 @@ const styles = {
   rowIcon: {
     width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
   rowName: { fontSize: 15, fontWeight: 700 },

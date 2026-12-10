@@ -243,13 +243,13 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 110,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 },
   backButton: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
@@ -262,7 +262,7 @@ const styles = {
   balanceIcon: {
     width: 52, height: 52, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   balanceNumber: { fontSize: 44, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em' },
   balanceLabel: { marginTop: 4, fontSize: 13.5, fontWeight: 600, color: 'var(--muted)', lineHeight: 1.3 },
@@ -279,7 +279,7 @@ const styles = {
   usageIcon: {
     width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   usageName: { flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 600, lineHeight: 1.3 },
   usageValue: { flexShrink: 0, fontSize: 14.5, fontWeight: 700 },
@@ -293,11 +293,11 @@ const styles = {
   tierIcon: {
     width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   tierTitle: { flex: 1, fontSize: 16, fontWeight: 800, lineHeight: 1.25 },
   currentPill: {
-    background: '#dff2e6', color: '#116644', borderRadius: 999,
+    background: 'var(--tint-green)', color: 'var(--tint-green-text)', borderRadius: 999,
     padding: '6px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, lineHeight: 1,
   },
   tierCredits: { margin: '12px 0 0', fontSize: 15, fontWeight: 800 },
@@ -310,7 +310,7 @@ const styles = {
   checkCircle: {
     width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   checkCircleDark: {
     width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
@@ -356,7 +356,7 @@ const styles = {
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
     display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-    padding: '8px 8px 14px', background: '#fff',
+    padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
   navItem: {

@@ -207,13 +207,13 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 110,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 },
   backButton: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
@@ -227,7 +227,7 @@ const styles = {
   pillRow: { display: 'flex', gap: 8, marginTop: 14 },
   pill: {
     flex: 1, minHeight: 44, borderRadius: 999, cursor: 'pointer',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', font: 'inherit', fontSize: 15, fontWeight: 700,
   },
   pillActive: { background: 'var(--green)', border: '1px solid var(--green)', color: '#fff' },
@@ -244,7 +244,7 @@ const styles = {
   rowIcon: {
     width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
   rowName: { fontSize: 15, fontWeight: 700 },
@@ -260,7 +260,7 @@ const styles = {
   },
   sheet: {
     width: '100%', maxWidth: 430, boxSizing: 'border-box',
-    background: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16,
+    background: 'var(--surface)', borderTopLeftRadius: 16, borderTopRightRadius: 16,
     paddingBlockStart: 8, paddingBlockEnd: 24,
     paddingInlineStart: 0, paddingInlineEnd: 0,
     maxHeight: '85vh', overflowY: 'auto',
@@ -273,7 +273,7 @@ const styles = {
   sheetClose: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   sheetRow: {

@@ -168,13 +168,13 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 110,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 },
   backButton: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
@@ -190,7 +190,7 @@ const styles = {
   stepNumber: {
     width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)', fontSize: 16, fontWeight: 800,
+    background: 'var(--tint-green)', color: 'var(--green)', fontSize: 16, fontWeight: 800,
   },
   stepMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, paddingTop: 1 },
   stepTitleRow: { display: 'flex', alignItems: 'center', gap: 7 },
@@ -205,7 +205,7 @@ const styles = {
   rowIcon: {
     width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
   rowName: { fontSize: 15, fontWeight: 700 },
@@ -226,12 +226,12 @@ const styles = {
   fieldLabel: { display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6, marginTop: 12 },
   input: {
     width: '100%', boxSizing: 'border-box', height: 48, padding: '0 14px',
-    borderRadius: 12, border: '1px solid var(--border-soft)', background: '#fff',
+    borderRadius: 12, border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', font: 'inherit', fontSize: 15, outline: 'none',
   },
   textarea: {
     width: '100%', boxSizing: 'border-box', minHeight: 110, padding: '12px 14px',
-    borderRadius: 12, border: '1px solid var(--border-soft)', background: '#fff',
+    borderRadius: 12, border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', font: 'inherit', fontSize: 15, outline: 'none', resize: 'vertical',
   },
   submitButton: {

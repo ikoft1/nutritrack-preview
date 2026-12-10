@@ -71,12 +71,12 @@ const SYMPTOMS = [
 // are snacks, so they reuse the snack tile/icon; like dinner they
 // are planned (protein null in the shared table) and render muted.
 const MEAL_STYLE = {
-  breakfast: { bg: '#ffe9b8', Icon: Sunrise },
-  snack: { bg: '#e9d5ff', Icon: Apple },
-  lunch: { bg: '#d4e8d7', Icon: UtensilsCrossed },
-  dinner: { bg: '#eceae1', Icon: UtensilsCrossed },
-  snack2: { bg: '#eceae1', Icon: Apple },
-  snack3: { bg: '#eceae1', Icon: Apple },
+  breakfast: { bg: 'var(--tint-food)', Icon: Sunrise },
+  snack: { bg: 'var(--tint-purple)', Icon: Apple },
+  lunch: { bg: 'var(--tint-mint)', Icon: UtensilsCrossed },
+  dinner: { bg: 'var(--border-soft)', Icon: UtensilsCrossed },
+  snack2: { bg: 'var(--border-soft)', Icon: Apple },
+  snack3: { bg: 'var(--border-soft)', Icon: Apple },
 }
 
 const NAV_ITEMS = [
@@ -298,7 +298,7 @@ const styles = {
     padding: '20px 20px 96px',
     boxSizing: 'border-box',
     color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: {
     display: 'flex',
@@ -339,7 +339,7 @@ const styles = {
     letterSpacing: 0.4,
     whiteSpace: 'nowrap',
   },
-  glpDot: { width: 7, height: 7, borderRadius: '50%', background: '#fff' },
+  glpDot: { width: 7, height: 7, borderRadius: '50%', background: 'var(--surface)' },
   ringSection: { marginTop: 22, textAlign: 'center' },
   ringWrap: { position: 'relative', width: 240, height: 240, margin: '0 auto' },
   ringCenter: {
@@ -359,7 +359,7 @@ const styles = {
   doseTop: { display: 'flex', alignItems: 'center', gap: 12 },
   doseIcon: {
     flexShrink: 0, width: 40, height: 40, borderRadius: 10,
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   doseText: { flex: 1, minWidth: 0 },
@@ -381,7 +381,7 @@ const styles = {
   },
   chip: {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-    minHeight: 38, padding: '8px 6px', background: '#fff',
+    minHeight: 38, padding: '8px 6px', background: 'var(--surface)',
     border: '1px solid var(--border-soft)', borderRadius: 999,
     fontSize: 12.5, fontWeight: 600, color: 'var(--text)', cursor: 'pointer',
     whiteSpace: 'nowrap', font: 'inherit',
@@ -392,7 +392,7 @@ const styles = {
     fontWeight: 500, color: 'var(--muted)',
   },
   tipCard: {
-    marginTop: 22, background: '#dff2e6', borderRadius: 12,
+    marginTop: 22, background: 'var(--tint-green)', borderRadius: 12,
     padding: '14px 16px', display: 'flex', gap: 12,
   },
   tipIcon: {
@@ -426,7 +426,7 @@ const styles = {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
     display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-    padding: '8px 8px 14px', background: '#fff',
+    padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
   navItem: {

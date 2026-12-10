@@ -78,7 +78,7 @@ const STEPPERS = [
 function ToggleSwitch({ on, onToggle, label }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle}
-      style={{ ...styles.switch, background: on ? 'var(--green)' : '#d2d2cb' }}>
+      style={{ ...styles.switch, background: on ? 'var(--green)' : 'var(--track-off)' }}>
       <span style={{
         ...styles.switchKnob,
         ...(on ? { insetInlineEnd: 3 } : { insetInlineStart: 3 }),
@@ -311,7 +311,7 @@ export default function PersonalInfo() {
 
         {profile.sex === 'female' && profile.isPregnantOrBreastfeeding ? (
           <div style={styles.amberCard}>
-            <AlertTriangle size={18} strokeWidth={2} style={{ color: '#b45309', flexShrink: 0, marginTop: 1 }} />
+            <AlertTriangle size={18} strokeWidth={2} style={{ color: 'var(--warning-text)', flexShrink: 0, marginTop: 1 }} />
             <p style={styles.amberText}>{t('personalInfo.pregnancy.disclaimer')}</p>
           </div>
         ) : null}
@@ -324,7 +324,7 @@ export default function PersonalInfo() {
 
       {bmiWarningKey ? (
         <div style={styles.amberCard} role="alert">
-          <AlertTriangle size={18} strokeWidth={2} style={{ color: '#b45309', flexShrink: 0, marginTop: 1 }} />
+          <AlertTriangle size={18} strokeWidth={2} style={{ color: 'var(--warning-text)', flexShrink: 0, marginTop: 1 }} />
           <p style={styles.amberText}>{t(bmiWarningKey)}</p>
         </div>
       ) : null}
@@ -390,13 +390,13 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     paddingTop: 20, paddingInlineStart: 20, paddingInlineEnd: 20, paddingBottom: 110,
     boxSizing: 'border-box', color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 },
   backButton: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
@@ -425,7 +425,7 @@ const styles = {
   },
   nameInput: {
     width: 150, boxSizing: 'border-box', padding: '6px 8px',
-    borderRadius: 8, background: '#fff', color: 'var(--text)',
+    borderRadius: 8, background: 'var(--surface)', color: 'var(--text)',
     border: '1px solid var(--green)',
     font: 'inherit', fontSize: 15, fontWeight: 700, textAlign: 'end',
     outline: 'none',
@@ -434,7 +434,7 @@ const styles = {
   pillRow: { display: 'flex', gap: 8 },
   pill: {
     flex: 1, minHeight: 40, borderRadius: 999, cursor: 'pointer',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', font: 'inherit', fontSize: 14, fontWeight: 700,
   },
   pillActive: { background: 'var(--green)', border: '1px solid var(--green)', color: '#fff' },
@@ -468,26 +468,26 @@ const styles = {
   },
   infoCard: {
     display: 'flex', gap: 10, marginTop: 14, padding: 12,
-    background: '#dff2e6', borderRadius: 12,
+    background: 'var(--tint-green)', borderRadius: 12,
   },
   infoText: { margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--text)' },
   amberCard: {
     display: 'flex', gap: 10, marginTop: 14, padding: 12,
-    background: '#fde9c2', borderRadius: 12,
+    background: 'var(--tint-amber)', borderRadius: 12,
   },
   amberText: { margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--text)' },
   ctaWrap: {
     position: 'fixed', bottom: 0, insetInlineStart: 0, insetInlineEnd: 0,
     width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box', padding: '12px 20px 16px',
-    background: '#fff', borderTop: '1px solid var(--border-soft)',
+    background: 'var(--surface)', borderTop: '1px solid var(--border-soft)',
   },
   cta: {
     width: '100%', minHeight: 54, border: 'none', cursor: 'pointer',
     background: 'var(--green)', color: '#fff', borderRadius: 12,
     font: 'inherit', fontSize: 15, fontWeight: 700,
   },
-  ctaDisabled: { background: '#d2d2cb', cursor: 'default' },
+  ctaDisabled: { background: 'var(--track-off)', cursor: 'default' },
   overlay: {
     position: 'fixed', inset: 0, zIndex: 30,
     background: 'rgba(0,0,0,.45)',
@@ -496,7 +496,7 @@ const styles = {
   },
   modal: {
     width: '100%', maxWidth: 360, boxSizing: 'border-box',
-    background: '#fff', borderRadius: 12, padding: 20, textAlign: 'start',
+    background: 'var(--surface)', borderRadius: 12, padding: 20, textAlign: 'start',
   },
   modalTitle: { margin: '0 0 10px', fontSize: 18, fontWeight: 800 },
   modalText: { margin: '0 0 18px', fontSize: 14, lineHeight: 1.5, color: 'var(--text)' },
@@ -513,7 +513,7 @@ const styles = {
   },
   sheet: {
     width: '100%', maxWidth: 430, boxSizing: 'border-box',
-    background: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16,
+    background: 'var(--surface)', borderTopLeftRadius: 16, borderTopRightRadius: 16,
     paddingBlockStart: 8, paddingBlockEnd: 24,
     paddingInlineStart: 0, paddingInlineEnd: 0,
     maxHeight: '85vh', overflowY: 'auto',
@@ -526,7 +526,7 @@ const styles = {
   sheetClose: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
 }

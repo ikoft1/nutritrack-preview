@@ -50,7 +50,7 @@ const MEAL_DATA = {
       name: 'Αυγό βραστό',
       subtitle: 'βραστό · ανά 100g',
       kcalPer100g: 155, protein: 13, carbs: 1.1, fat: 11,
-      tileBg: '#d8e4f5', tileColor: 'var(--text)', Icon: Egg,
+      tileBg: 'var(--tint-sky)', tileColor: 'var(--text)', Icon: Egg,
       defaultQty: 100,
       presets: [
         { id: '50g', grams: 50 },
@@ -69,7 +69,7 @@ const MEAL_DATA = {
       name: 'Κοτόπουλο ψητό',
       subtitle: 'στήθος, χωρίς πέτσα · ανά 100g',
       kcalPer100g: 165, protein: 31, carbs: 0, fat: 3.6,
-      tileBg: '#ffe9b8', tileColor: '#b45309', Icon: Drumstick,
+      tileBg: 'var(--tint-food)', tileColor: 'var(--warning-text)', Icon: Drumstick,
       defaultQty: 120,
       presets: [
         { id: '100g', grams: 100 },
@@ -88,7 +88,7 @@ const MEAL_DATA = {
       name: 'Γιαούρτι στραγγιστό 2%',
       subtitle: 'στραγγιστό 2% · ανά 100g',
       kcalPer100g: 59, protein: 10, carbs: 3.6, fat: 2,
-      tileBg: '#d4e8d7', tileColor: 'var(--text)', Icon: Milk,
+      tileBg: 'var(--tint-mint)', tileColor: 'var(--text)', Icon: Milk,
       defaultQty: 200,
       presets: [
         { id: '150g', grams: 150 },
@@ -109,7 +109,7 @@ const MEAL_DATA = {
       name: 'Κοτόπουλο ψητό',
       subtitle: 'στήθος, χωρίς πέτσα · ανά 100g',
       kcalPer100g: 165, protein: 31, carbs: 0, fat: 3.6,
-      tileBg: '#ffe9b8', tileColor: '#b45309', Icon: Drumstick,
+      tileBg: 'var(--tint-food)', tileColor: 'var(--warning-text)', Icon: Drumstick,
       defaultQty: 150,
       presets: [
         { id: '100g', grams: 100 },
@@ -130,7 +130,7 @@ const MEAL_DATA = {
       name: 'Γιαούρτι στραγγιστό 2%',
       subtitle: 'στραγγιστό 2% · ανά 100g',
       kcalPer100g: 59, protein: 10, carbs: 3.6, fat: 2,
-      tileBg: '#d4e8d7', tileColor: 'var(--text)', Icon: Milk,
+      tileBg: 'var(--tint-mint)', tileColor: 'var(--text)', Icon: Milk,
       defaultQty: 200,
       presets: [
         { id: '150g', grams: 150 },
@@ -151,7 +151,7 @@ const MEAL_DATA = {
       name: 'Γιαούρτι στραγγιστό 2%',
       subtitle: 'στραγγιστό 2% · ανά 100g',
       kcalPer100g: 59, protein: 10, carbs: 3.6, fat: 2,
-      tileBg: '#d4e8d7', tileColor: 'var(--text)', Icon: Milk,
+      tileBg: 'var(--tint-mint)', tileColor: 'var(--text)', Icon: Milk,
       defaultQty: 200,
       presets: [
         { id: '150g', grams: 150 },
@@ -413,7 +413,7 @@ const styles = {
     paddingBottom: 96,
     boxSizing: 'border-box',
     color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: {
     display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 20,
@@ -465,7 +465,7 @@ const styles = {
     gap: 8, marginTop: 14,
   },
   chip: {
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--surface)',
     borderRadius: 999, paddingBlock: 8, paddingInlineStart: 14, paddingInlineEnd: 14,
     cursor: 'pointer', color: 'var(--text)', font: 'inherit', fontSize: 13, fontWeight: 600,
   },
@@ -495,15 +495,15 @@ const styles = {
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     width: '100%', marginTop: 10, minHeight: 54,
     paddingBlock: 14, paddingInlineStart: 16, paddingInlineEnd: 16,
-    borderRadius: 12, background: '#fff', border: '1.5px solid #dc2626',
-    color: '#dc2626', cursor: 'pointer', font: 'inherit', fontSize: 16, fontWeight: 700,
+    borderRadius: 12, background: 'var(--surface)', border: '1.5px solid var(--danger-text)',
+    color: 'var(--danger-text)', cursor: 'pointer', font: 'inherit', fontSize: 16, fontWeight: 700,
   },
   bottomNav: {
     position: 'fixed', insetInlineStart: 0, insetInlineEnd: 0,
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
     display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-    padding: '8px 8px 14px', background: '#fff',
+    padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
   navItem: {

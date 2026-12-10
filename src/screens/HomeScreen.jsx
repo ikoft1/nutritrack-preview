@@ -2,7 +2,8 @@
  * HomeScreen.jsx — goNutriTrack · Αρχική (Home pilot v3 + GLP-1 variant)
  *
  * Muse-generated, με user review fix: quick actions πλέον nested circle pattern
- * (outer pale green #eaf5ec + inner darker green circle #c5dcc9 + dark icon #0e4d33).
+ * (outer pale green --tint-green + inner darker green circle --qa-inner
+ * + dark icon --qa-icon).
  * Adaptive: με glp1Enabled το ring γίνεται πρωτεΐνη πρώτα (96/144g),
  * εμφανίζεται η γραμμή δόσης (tap → /glp1), και κάτω από τα macros
  * υπάρχει η γραμμή νερού (1,2 / 3,5 L, +/−200 ml ανά tap, στόχος από τους στόχους: 35 ml/kg).
@@ -45,10 +46,10 @@ const WATER_STEP_ML = 200
 const WATER_START_ML = 1200
 
 const MACROS = [
-  { id: 'protein', label: 'Πρωτεΐνη', current: 96, target: 144, unit: 'g', color: 'var(--macro-protein)', tint: '#dff2e6', Icon: Beef },
-  { id: 'carbs', label: 'Υδατάνθρακες', current: 180, target: 260, unit: 'g', color: 'var(--macro-carbs)', tint: '#fde9c2', Icon: Wheat },
-  { id: 'fat', label: 'Λιπαρά', current: 55, target: 80, unit: 'g', color: 'var(--macro-fat)', tint: '#dbeafe', Icon: Droplets },
-  { id: 'fiber', label: 'Φυτικές ίνες', current: 18, target: 30, unit: 'g', color: 'var(--macro-fiber)', tint: '#e5efd5', Icon: Leaf },
+  { id: 'protein', label: 'Πρωτεΐνη', current: 96, target: 144, unit: 'g', color: 'var(--macro-protein)', tint: 'var(--tint-green)', Icon: Beef },
+  { id: 'carbs', label: 'Υδατάνθρακες', current: 180, target: 260, unit: 'g', color: 'var(--macro-carbs)', tint: 'var(--tint-amber)', Icon: Wheat },
+  { id: 'fat', label: 'Λιπαρά', current: 55, target: 80, unit: 'g', color: 'var(--macro-fat)', tint: 'var(--tint-blue)', Icon: Droplets },
+  { id: 'fiber', label: 'Φυτικές ίνες', current: 18, target: 30, unit: 'g', color: 'var(--macro-fiber)', tint: 'var(--tint-fiber)', Icon: Leaf },
 ]
 
 const QUICK_ACTIONS = [
@@ -62,12 +63,12 @@ const QUICK_ACTIONS = [
 // GLP-1 uses different icons for the same slots). snack2/snack3
 // are snacks, so they reuse the snack tile/icon.
 const MEAL_STYLE = {
-  breakfast: { bg: '#ffe9b8', Icon: Croissant },
-  snack: { bg: '#e9d5ff', Icon: Apple },
-  lunch: { bg: '#d4e8d7', Icon: Salad },
-  dinner: { bg: '#d8e4f5', Icon: Soup },
-  snack2: { bg: '#e9d5ff', Icon: Apple },
-  snack3: { bg: '#e9d5ff', Icon: Apple },
+  breakfast: { bg: 'var(--tint-food)', Icon: Croissant },
+  snack: { bg: 'var(--tint-purple)', Icon: Apple },
+  lunch: { bg: 'var(--tint-mint)', Icon: Salad },
+  dinner: { bg: 'var(--tint-sky)', Icon: Soup },
+  snack2: { bg: 'var(--tint-purple)', Icon: Apple },
+  snack3: { bg: 'var(--tint-purple)', Icon: Apple },
 }
 
 const NAV_ITEMS = [
@@ -187,7 +188,7 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         </span>
         <span style={styles.waterLabel}>Νερό</span>
         <div style={{ ...styles.progressTrack, height: 8 }}>
-          <div style={{ ...styles.progressFill, width: `${waterPercent}%`, background: '#2563eb' }} />
+          <div style={{ ...styles.progressFill, width: `${waterPercent}%`, background: 'var(--macro-fat)' }} />
         </div>
         <span style={styles.waterValue}>{waterLitres} / {waterTargetLitres} L</span>
         <button type="button"
@@ -279,7 +280,7 @@ const styles = {
     maxWidth: 430, margin: '0 auto', minHeight: '100vh',
     padding: '20px 20px 96px', boxSizing: 'border-box',
     color: 'var(--text)',
-    background: 'linear-gradient(180deg, #e7f2ea 0, #ffffff 160px)',
+    background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
   header: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 20 },
   greeting: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15 },
@@ -317,7 +318,7 @@ const styles = {
   doseStripIcon: {
     width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dff2e6', color: 'var(--green)',
+    background: 'var(--tint-green)', color: 'var(--green)',
   },
   doseStripText: { flex: 1, fontSize: 14, fontWeight: 700, minWidth: 0 },
   waterRow: {
@@ -328,19 +329,19 @@ const styles = {
   waterIcon: {
     width: 40, height: 40, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#dbeafe', color: '#2563eb',
+    background: 'var(--tint-blue)', color: 'var(--macro-fat)',
   },
   waterLabel: { fontSize: 14, fontWeight: 700, flexShrink: 0 },
   waterValue: { fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 },
   waterAdd: {
     width: 28, height: 28, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#fff', border: '1px solid var(--border-soft)', color: 'var(--muted)',
+    background: 'var(--surface)', border: '1px solid var(--border-soft)', color: 'var(--muted)',
   },
   waterRemove: {
     width: 28, height: 28, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#fff', border: '1px solid var(--border-soft)', color: 'var(--muted)',
+    background: 'var(--surface)', border: '1px solid var(--border-soft)', color: 'var(--muted)',
   },
   waterRemoveDisabled: {
     opacity: 0.45, borderColor: 'var(--border-soft)', color: 'var(--muted)', cursor: 'default',
@@ -365,14 +366,14 @@ const styles = {
   macroPercent: { fontSize: 12, color: 'var(--muted)', minWidth: 34, textAlign: 'right' },
   quickRow: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 },
   quickButton: {
-    border: 'none', background: '#dff2e6', borderRadius: 14,
+    border: 'none', background: 'var(--tint-green)', borderRadius: 14,
     padding: '10px 4px 9px', minHeight: 80, cursor: 'pointer',
     display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7,
     color: 'var(--text)', font: 'inherit',
   },
   quickIcon: {
     width: 42, height: 42, borderRadius: '50%',
-    background: '#8fc29b', color: '#073620',
+    background: 'var(--qa-inner)', color: 'var(--qa-icon)',
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
   },
   quickLabel: { fontSize: 12.5, fontWeight: 700, color: 'var(--text)' },
@@ -397,7 +398,7 @@ const styles = {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
     display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-    padding: '8px 8px 14px', background: '#fff',
+    padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
   navItem: {
