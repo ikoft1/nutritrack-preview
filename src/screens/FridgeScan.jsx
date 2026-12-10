@@ -27,10 +27,12 @@
  * και σαλάτα, 340 kcal · 38g/32g/8g) — no new nutritional
  * values are invented. Suggestion rows are presentational:
  * logging a suggested dish into the diary is a later build.
- * Credits balance is the shared App value (108/150 by default);
- * 1 scan = 1 AI credit, verified. No disclaimer on this
- * screen: production's flow has none here either — the Chef
- * hub's disclaimer covers it.
+ * No credits row on this screen: the shared LowCreditsPopup
+ * warns when credits run low (1 scan = 1 AI credit,
+ * verified; balance is the shared App value, 108/150 by
+ * default, used only by the popup gate). No disclaimer on
+ * this screen: production's flow has none here either — the
+ * Chef hub's disclaimer covers it.
  *
  * Route /chef/fridge (SUB_PAGES, parent 'Chef'); back
  * returns to the screen you came from — navigate(-1),
@@ -93,8 +95,8 @@ const SUGGESTED_DISH = {
 }
 
 // Credits balance comes from App (shared with MealPlan and
-// AiCredits) — default 108 of 150, the preview's canonical DATA.
-const CREDITS_TOTAL = 150
+// AiCredits) — default 108 of 150, the preview's canonical DATA;
+// used only by the popup gate now (no credits row on this screen).
 
 // Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Σεφ active.
 // Στατιστικά stays presentational (no React stats screen yet).
@@ -189,18 +191,6 @@ export default function FridgeScan({ aiCredits = 108 }) {
         </button>
       </div>
 
-      {/* Credits — the scan costs 1 AI credit (verified against
-          the Worker); balance is the preview's canonical DATA. */}
-      <div style={styles.creditsRow}>
-        <span style={styles.creditsLeft}>
-          <Sparkles size={16} strokeWidth={2} />
-          {t('fridgeScan.credits.label')}
-        </span>
-        <span style={styles.creditsRight}>
-          <span style={styles.creditsBalance}>{aiCredits}/{CREDITS_TOTAL}</span>
-          <span style={styles.creditsCost}>{t('fridgeScan.credits.cost')}</span>
-        </span>
-      </div>
 
       {/* Analysis step — detected items (EXAMPLE data, pill). */}
       <section>
@@ -382,28 +372,6 @@ const styles = {
     fontWeight: 700,
     cursor: 'pointer',
   },
-  creditsRow: {
-    marginTop: 14,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    padding: '12px 16px',
-    background: 'var(--card-bg)',
-    border: '1px solid var(--border-soft)',
-    borderRadius: 12,
-  },
-  creditsLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    fontSize: 14,
-    fontWeight: 700,
-    color: 'var(--green)',
-  },
-  creditsRight: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 },
-  creditsBalance: { fontSize: 14, fontWeight: 800, color: 'var(--green)' },
-  creditsCost: { fontSize: 12, fontWeight: 500, color: 'var(--muted)' },
   sectionHead: {
     display: 'flex',
     alignItems: 'center',
