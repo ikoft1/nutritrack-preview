@@ -20,10 +20,10 @@
  * 1 AI credit per successful scan. The fridge card opens
  * /chef/fridge (FridgeScan screen, presentational here).
  * There is no week strip, no example day and no example
- * recipe on this screen. The meal-plan and recipes
- * sub-screens are the NEXT builds — plan/recipes cards are
+ * recipe on this screen. The meal-plan screen is built
+ * (plan-first, /chef/meal-plan); the recipes card is still
  * presentational here (no real AI calls, no network, no
- * invented results).
+ * invented results) — its sub-screen is the next build.
  *
  * Header is the title only, centred. No subtitle and no gear:
  * the user asked for both to be removed (2026-12-10).
@@ -71,10 +71,11 @@ import {
 // recipes (chef tile, mint tint — the preview's closest token
 // to production's sage tint). Fridge card (camera tile, sky
 // tint) is the user's own entry — it opens /chef/fridge.
-// Plan/recipes are presentational in this preview: their
-// sub-screens are the next builds.
+// The plan card opens /chef/meal-plan (plan-first screen);
+// recipes is presentational in this preview — its sub-screen
+// is the next build.
 const ENTRIES = [
-  { id: 'plan', titleKey: 'chef.plan.title', textKey: 'chef.plan.text', Icon: CalendarDays, tint: 'var(--tint-green)' },
+  { id: 'plan', titleKey: 'chef.plan.title', textKey: 'chef.plan.text', Icon: CalendarDays, tint: 'var(--tint-green)', to: '/chef/meal-plan' },
   { id: 'fridge', titleKey: 'chef.fridge.title', textKey: 'chef.fridge.text', Icon: Camera, tint: 'var(--tint-sky)', to: '/chef/fridge' },
   { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)' },
 ]
@@ -102,10 +103,11 @@ export default function ChefScreen() {
         <h1 style={styles.title}>{t('chef.header.title')}</h1>
       </header>
 
-      {/* Entry cards — the fridge card navigates to /chef/fridge;
-          plan/recipes are presentational in this preview: no real
+      {/* Entry cards — the plan card navigates to
+          /chef/meal-plan and the fridge card to /chef/fridge;
+          recipes is presentational in this preview: no real
           AI calls, no network, no results are generated. The
-          meal-plan and recipes sub-screens are the next builds. */}
+          recipes sub-screen is the next build. */}
       <div style={styles.entries}>
         {ENTRIES.map(({ id, titleKey, textKey, Icon, tint, to }) => (
           <button key={id} type="button" style={styles.entryCard}
