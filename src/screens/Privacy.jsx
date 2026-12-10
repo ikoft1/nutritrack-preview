@@ -3,15 +3,17 @@
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
  * (window.history.back()). Content uses ONLY verified claims about
- * the app: health data under GDPR Article 9, EU servers (Supabase
- * Frankfurt), no ads, no tracking cookies, guest mode without an
+ * the app: the same EU-level protection standards (GDPR Article 9
+ * for health data) for every user, wherever they are; EU servers
+ * (Supabase Frankfurt), no ads, no tracking cookies, data never
+ * sold, never shared with advertisers, guest mode without an
  * account, one-tap account deletion.
  *
  * i18n path '../i18n' (flat preview; production uses '../../i18n').
  * All UI strings via t('privacy.*'). Chevrons flip with
  * document direction (Arabic).
  */
-import { ChevronLeft, ChevronRight, Shield, Server, MegaphoneOff, Cookie, Ghost, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Shield, Server, MegaphoneOff, Cookie, Ban, EyeOff, Ghost, Trash2 } from 'lucide-react'
 import { t } from '../i18n'
 
 const ROWS = [
@@ -19,6 +21,8 @@ const ROWS = [
   { id: 'servers', titleKey: 'privacy.rows.servers.title', descKey: 'privacy.rows.servers.desc', Icon: Server },
   { id: 'noAds', titleKey: 'privacy.rows.noAds.title', descKey: 'privacy.rows.noAds.desc', Icon: MegaphoneOff },
   { id: 'noCookies', titleKey: 'privacy.rows.noCookies.title', descKey: 'privacy.rows.noCookies.desc', Icon: Cookie },
+  { id: 'noSale', titleKey: 'privacy.rows.noSale.title', descKey: 'privacy.rows.noSale.desc', Icon: Ban },
+  { id: 'noAdvertisers', titleKey: 'privacy.rows.noAdvertisers.title', descKey: 'privacy.rows.noAdvertisers.desc', Icon: EyeOff },
   { id: 'guest', titleKey: 'privacy.rows.guest.title', descKey: 'privacy.rows.guest.desc', Icon: Ghost },
   { id: 'delete', titleKey: 'privacy.rows.delete.title', descKey: 'privacy.rows.delete.desc', Icon: Trash2 },
 ]
