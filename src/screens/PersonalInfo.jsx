@@ -23,6 +23,14 @@
  * computes from the metric state. The goal/rate rows stay in
  * kg/week in both systems (rate is defined in kg/week).
  *
+ * Stepper geometry (fixed slots — the value + unit block used to
+ * change width with the unit label, so the − button jumped when
+ * units changed): the stepper is 200 wide (44 − + 8 + 96 value
+ * wrap + 8 + 44 +), the value wrap is 96 (56 input + 4 + 36 unit
+ * slot, sized for the widest unit label across languages, "years"),
+ * and the unit span always renders — empty for imperial height —
+ * so no button or value moves between rows or unit systems.
+ *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  */
 import { useState } from 'react'
@@ -233,7 +241,7 @@ export default function PersonalInfo({ units = 'metric' }) {
               ...styles.stepInput,
               borderColor: focusedField === row.field ? 'var(--green)' : 'transparent',
             }} />
-          {info.unitKey ? <span style={styles.stepUnit}>{t(info.unitKey)}</span> : null}
+          {info.unitKey ? <span style={styles.stepUnit}>{t(info.unitKey)}</span> : <span style={styles.stepUnit} aria-hidden="true" />}
         </span>
         <button type="button" onClick={() => handleStep(row, 1)}
           style={styles.stepButton} aria-label={`${t(row.labelKey)} +`}>
@@ -498,22 +506,22 @@ const styles = {
     color: 'var(--text)', font: 'inherit', fontSize: 14, fontWeight: 700,
   },
   pillActive: { background: 'var(--green)', border: '1px solid var(--green)', color: '#fff' },
-  stepper: { display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 },
+  stepper: { display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, width: 200 },
   stepButton: {
     width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     border: '2px solid var(--green)', background: 'transparent',
     color: 'var(--green)', cursor: 'pointer', font: 'inherit', padding: 0,
   },
-  stepValueWrap: { display: 'flex', alignItems: 'baseline', gap: 4 },
+  stepValueWrap: { display: 'flex', alignItems: 'baseline', gap: 4, flexShrink: 0, width: 96 },
   stepInput: {
-    width: 56, boxSizing: 'border-box', padding: '6px 4px',
+    width: 56, boxSizing: 'border-box', padding: '6px 4px', flexShrink: 0,
     borderRadius: 8, background: 'transparent', color: 'var(--text)',
     border: '1px solid transparent',
     font: 'inherit', fontSize: 15, fontWeight: 700, textAlign: 'end',
     outline: 'none',
   },
-  stepUnit: { fontSize: 13, color: 'var(--muted)', whiteSpace: 'nowrap' },
+  stepUnit: { fontSize: 13, color: 'var(--muted)', whiteSpace: 'nowrap', flexShrink: 0, width: 36, overflow: 'hidden' },
   goalBlock: { paddingBlock: 12, paddingInlineStart: 14, paddingInlineEnd: 14 },
   rateHint: {
     marginTop: 8, fontSize: 12, lineHeight: 1.4, color: 'var(--muted)',
