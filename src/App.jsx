@@ -18,6 +18,7 @@ import DataExport from './screens/DataExport'
 import About from './screens/About'
 import Notifications from './screens/Notifications'
 import ChefScreen from './screens/ChefScreen'
+import FridgeScan from './screens/FridgeScan'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -43,6 +44,7 @@ const SUB_PAGES = [
   { path: '/profile/about', label: 'About', parent: 'Profile', component: About },
   { path: '/profile/terms', label: 'Terms', parent: 'Profile', component: Terms },
   { path: '/profile/notifications', label: '🔔 Notifications', parent: 'Profile', component: Notifications },
+  { path: '/chef/fridge', label: '📷 Fridge scan', parent: 'Chef', component: FridgeScan },
 ]
 
 function Index() {

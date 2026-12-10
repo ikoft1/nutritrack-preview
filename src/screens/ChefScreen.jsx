@@ -1,17 +1,29 @@
 /**
- * ChefScreen.jsx — goNutriTrack · Ο Σεφ μου (My Chef, v2)
+ * ChefScreen.jsx — goNutriTrack · Ο Σεφ μου (My Chef, v3)
  *
  * Aligned to the production Chef tab (features/chef/ChefPage.jsx,
  * confirmed against the live gonutritrack.com screenshots):
- * the Chef tab holds TWO big cards only — Πλάνο Γευμάτων and
- * Συνταγές — each opening its own screen (MealPlannerPage /
- * RecipePage) as a full screen. The fridge lives INSIDE the meal
- * plan flow, not at top level; there is no week strip, no example
- * day and no example recipe on this screen. The Coach is a
- * separate tool (💬 in the production header) and is not on this
- * screen. The meal-plan and recipes sub-screens are the NEXT
- * builds — both cards are presentational here (no real AI calls,
- * no network, no invented results).
+ * the Chef tab holds big cards — Πλάνο Γευμάτων and Συνταγές —
+ * each opening its own screen (MealPlannerPage / RecipePage)
+ * as a full screen. The Coach is a separate tool (💬 in the
+ * production header) and is not on this screen.
+ *
+ * THIRD card (user decision 2026-12-10): "Φωτογράφισε το
+ * ψυγείο" is its own entry — photograph the fridge, the AI
+ * analyses it and suggests food. Production has NO standalone
+ * fridge UI (MealPlannerPage uses /fridge-scan only to fill
+ * the fridge textarea), but the user wants this flow visible
+ * as its own card; the meal-plan screen keeps its own fridge
+ * input later. The Worker /fridge-scan returns ONLY a
+ * comma-separated list of detected ingredients with
+ * quantities — no dish suggestions, no macros — and costs
+ * 1 AI credit per successful scan. The fridge card opens
+ * /chef/fridge (FridgeScan screen, presentational here).
+ * There is no week strip, no example day and no example
+ * recipe on this screen. The meal-plan and recipes
+ * sub-screens are the NEXT builds — plan/recipes cards are
+ * presentational here (no real AI calls, no network, no
+ * invented results).
  *
  * Header follows the production V2 tab header: title centred,
  * gear at right, Coach bubble omitted (no Coach screen in this
@@ -47,16 +59,20 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
+  Camera,
   ChefHat,
   Settings,
 } from 'lucide-react'
 
 // Production cards: meal plan (calendar tile, green tint) and
 // recipes (chef tile, mint tint — the preview's closest token
-// to production's sage tint). Both presentational in this
-// preview: their sub-screens are the next builds.
+// to production's sage tint). Fridge card (camera tile, sky
+// tint) is the user's own entry — it opens /chef/fridge.
+// Plan/recipes are presentational in this preview: their
+// sub-screens are the next builds.
 const ENTRIES = [
   { id: 'plan', titleKey: 'chef.plan.title', textKey: 'chef.plan.text', Icon: CalendarDays, tint: 'var(--tint-green)' },
+  { id: 'fridge', titleKey: 'chef.fridge.title', textKey: 'chef.fridge.text', Icon: Camera, tint: 'var(--tint-sky)', to: '/chef/fridge' },
   { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)' },
 ]
 
@@ -93,12 +109,14 @@ export default function ChefScreen() {
         </button>
       </header>
 
-      {/* Entry cards — presentational in this preview: no real
+      {/* Entry cards — the fridge card navigates to /chef/fridge;
+          plan/recipes are presentational in this preview: no real
           AI calls, no network, no results are generated. The
           meal-plan and recipes sub-screens are the next builds. */}
       <div style={styles.entries}>
-        {ENTRIES.map(({ id, titleKey, textKey, Icon, tint }) => (
-          <button key={id} type="button" style={styles.entryCard}>
+        {ENTRIES.map(({ id, titleKey, textKey, Icon, tint, to }) => (
+          <button key={id} type="button" style={styles.entryCard}
+            onClick={to ? () => navigate(to) : undefined}>
             <span style={{ ...styles.entryIcon, background: tint }} aria-hidden="true">
               <Icon size={34} strokeWidth={2} />
             </span>
