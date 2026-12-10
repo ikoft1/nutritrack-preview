@@ -98,7 +98,7 @@ export default function App() {
   const elementFor = (Component) => {
     if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} />
     if (Component === ProfileSettings) {
-      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
     }
     if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} />
     if (Component === Preferences) {

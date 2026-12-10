@@ -7,7 +7,9 @@
  * in sub-pages (to be built incrementally).
  * The Γλώσσα and Εμφάνιση rows open their bottom sheets in place
  * on the hub (same sheets as the Preferences page, same App state)
- * — they do not navigate. Only the "Γεύματα ανά ημέρα" row opens
+ * — they do not navigate. The "Γεύματα ανά ημέρα" row opens its
+ * own bottom sheet in place on the hub too (4/5/6 options, same
+ * App state as the Preferences pills) — it no longer navigates to
  * the Preferences page.
  *
  * i18n path '../i18n' (flat preview; production uses '../../i18n').
@@ -23,6 +25,7 @@ import {
   HelpCircle, Info, Check, X,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { MEALS_PER_DAY_OPTIONS } from '../data/mealSlots'
 
 const USER = { name: 'Γιάννης', email: 'ikoft4@gmail.com', initial: 'Γ' }
 const MEMBER_SINCE = 'Μάιο 2026'
@@ -97,25 +100,26 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
   const navigate = useNavigate()
 
-  // The meals-per-day row opens the Preferences page (where its
-  // setting lives). The Γλώσσα and Εμφάνιση rows open their bottom
-  // sheets IN PLACE on the hub — they must not navigate anywhere
-  // (tapping Γλώσσα used to open the Preferences page, which leads
-  // with the meal setting — that was the bug). Μονάδες and
-  // Ειδοποιήσεις have no pickers yet, so they stay presentational
-  // and navigate nowhere. Language and appearance values are live:
-  // the language row shows the selected language's native name
-  // (DATA), the appearance row shows the selected option's label
-  // via t('preferences.appearance.*') — the same keys the
-  // Preferences sheet uses.
+  // The meals-per-day row opens its bottom sheet IN PLACE on the
+  // hub (4/5/6, same App state as the Preferences pills) — it must
+  // not navigate to the Preferences page (tapping it used to open
+  // that page, which leads with the meal setting — that was the
+  // bug). The Γλώσσα and Εμφάνιση rows open their bottom sheets
+  // IN PLACE on the hub too. Μονάδες and Ειδοποιήσεις have no
+  // pickers yet, so they stay presentational and navigate nowhere.
+  // Language and appearance values are live: the language row
+  // shows the selected language's native name (DATA), the
+  // appearance row shows the selected option's label via
+  // t('preferences.appearance.*') — the same keys the Preferences
+  // sheet uses.
   const preferenceRows = [
-    { id: 'mealsPerDay', labelKey: 'profile.settings.mealsPerDay', Icon: UtensilsCrossed, value: mealsPerDay, href: '/profile/preferences' },
+    { id: 'mealsPerDay', labelKey: 'profile.settings.mealsPerDay', Icon: UtensilsCrossed, value: mealsPerDay, sheet: 'meals' },
     ...PREFERENCE_ROWS.map((row) => {
       if (row.id === 'language') return { ...row, value: LANGUAGE_NAMES[language] || LANGUAGE_NAMES.el, sheet: 'language' }
       if (row.id === 'appearance') return { ...row, value: t(`preferences.appearance.${appearance}`), sheet: 'appearance' }
@@ -302,6 +306,37 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
           </div>
         </div>
       ) : null}
+
+      {openSheet === 'meals' ? (
+        <div style={styles.sheetOverlay} role="presentation" onClick={() => setOpenSheet(null)}>
+          <div style={styles.sheet} role="dialog" aria-modal="true"
+            aria-label={t('preferences.meals.label')}
+            onClick={(e) => e.stopPropagation()}>
+            <div style={styles.sheetHeader}>
+              <h2 style={styles.sheetTitle}>{t('preferences.meals.label')}</h2>
+              <button type="button" style={styles.sheetClose}
+                onClick={() => setOpenSheet(null)}
+                aria-label={t('preferences.sheet.close')}>
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+            <p style={styles.sheetHint}>{t('preferences.meals.hint')}</p>
+            {MEALS_PER_DAY_OPTIONS.map((n, index) => (
+              <button key={n} type="button"
+                onClick={() => { if (onMealsPerDayChange) onMealsPerDayChange(n); setOpenSheet(null) }}
+                style={{ ...styles.sheetRow, ...(index > 0 ? styles.rowDivider : null) }}
+                aria-pressed={mealsPerDay === n}>
+                <span style={styles.rowMain}>
+                  <span style={styles.rowName}>{n}</span>
+                </span>
+                {mealsPerDay === n ? (
+                  <Check size={20} strokeWidth={2.4} style={{ color: 'var(--green)', flexShrink: 0 }} />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -428,6 +463,10 @@ const styles = {
     paddingBlock: 8, paddingInlineStart: 14, paddingInlineEnd: 14,
   },
   sheetTitle: { margin: 0, fontSize: 18, fontWeight: 800 },
+  sheetHint: {
+    margin: '2px 0 8px', paddingInlineStart: 14, paddingInlineEnd: 14,
+    fontSize: 13, fontWeight: 500, color: 'var(--muted)', lineHeight: 1.45,
+  },
   sheetClose: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
