@@ -24,7 +24,7 @@ import {
   Camera, Barcode, Search, Mic,
   Beef, Wheat, Droplets, Leaf,
   Croissant, Salad, Apple, Soup,
-  ChevronRight, Syringe,
+  ChevronRight, Syringe, ChefHat,
 } from 'lucide-react'
 
 const CALORIE_GOAL = 2370
@@ -232,6 +232,20 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         </div>
       </section>
 
+      {/* Chef entry — slim row under the quick actions: the Chef
+          cooks with what is in the fridge, so it sits with the
+          logging actions, above the meals list. Tap → /chef. */}
+      <button type="button" style={styles.chefRow} onClick={() => navigate('/chef')}>
+        <span style={styles.chefTile}>
+          <ChefHat size={22} strokeWidth={2} />
+        </span>
+        <span style={styles.chefMain}>
+          <span style={styles.chefName}>Σεφ AI</span>
+          <span style={styles.chefSub}>Μαγείρεψε με ό,τι έχεις στο ψυγείο</span>
+        </span>
+        <ChevronRight size={18} style={{ color: 'var(--muted)' }} />
+      </button>
+
       <section>
         <button type="button" style={styles.sectionHeadButton} onClick={() => navigate('/meals')}>
           <span style={styles.sectionTitle}>Γεύματα σήμερα</span>
@@ -412,6 +426,20 @@ const styles = {
   mealName: { fontSize: 15, fontWeight: 700 },
   mealTime: { fontSize: 12, color: 'var(--muted)' },
   mealKcal: { fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' },
+  chefRow: {
+    display: 'flex', alignItems: 'center', gap: 12, width: '100%',
+    padding: '10px 12px', marginTop: 10, borderRadius: 12, cursor: 'pointer', textAlign: 'left',
+    border: '1px solid var(--border-soft)', background: 'var(--card-bg)',
+    color: 'var(--text)', font: 'inherit',
+  },
+  chefTile: {
+    width: 46, height: 46, borderRadius: 14, flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'var(--tint-food)', color: 'var(--text)',
+  },
+  chefMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
+  chefName: { fontSize: 15, fontWeight: 700 },
+  chefSub: { fontSize: 12, color: 'var(--muted)' },
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
