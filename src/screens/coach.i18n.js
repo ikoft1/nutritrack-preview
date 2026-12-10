@@ -3,9 +3,12 @@
  *
  * Only keys new to CoachScreen (coach.*). No global keys
  * (e.g. appName) — those live in the global i18n file.
- * The subtitle, greeting, greeting context, suggestions
- * and disclaimer use production's CoachPage exact wording
- * (all 6 languages). The example conversation lives here
+ * The greeting, greeting context, suggestions and
+ * disclaimer use production's CoachPage exact wording
+ * (all 6 languages). The header subtitle is the user's
+ * own wording (approved 2026-12-11) — it is shared with
+ * chef.coach.text (the Chef hub card). The example
+ * conversation lives here
  * (it is UI/example content, like the tips list); numbers
  * and meal names are DATA. The disclaimer trigger word
  * reuses the chef dict (t('chef.disclaimerNote')) — one
@@ -16,7 +19,7 @@ export default {
   el: {
     'coach.header.title': 'AI Coach',
     'coach.header.back': 'Πίσω',
-    'coach.header.subtitle': 'Γνωρίζω τους στόχους, τα γεύματα',
+    'coach.header.subtitle': 'Ρώτα τον Coach σου για φαγητό, προπόνηση και στόχους',
     'coach.example': 'Παράδειγμα',
     'coach.aiLabel': 'AI',
     'coach.greeting': 'Γεια! Είμαι ο AI Nutrition & Fitness Coach σου.',
@@ -42,7 +45,7 @@ export default {
   en: {
     'coach.header.title': 'AI Coach',
     'coach.header.back': 'Back',
-    'coach.header.subtitle': 'I know your goals, meals',
+    'coach.header.subtitle': 'Ask your Coach about food, training and goals',
     'coach.example': 'Example',
     'coach.aiLabel': 'AI',
     'coach.greeting': "Hi! I'm your AI Nutrition & Fitness Coach.",
@@ -68,7 +71,7 @@ export default {
   de: {
     'coach.header.title': 'AI Coach',
     'coach.header.back': 'Zurück',
-    'coach.header.subtitle': 'Ich kenne deine Ziele',
+    'coach.header.subtitle': 'Frag deinen Coach zu Essen, Training und Zielen',
     'coach.example': 'Beispiel',
     'coach.aiLabel': 'AI',
     'coach.greeting': 'Hallo! Ich bin dein KI-Coach.',
@@ -94,7 +97,7 @@ export default {
   fr: {
     'coach.header.title': 'AI Coach',
     'coach.header.back': 'Retour',
-    'coach.header.subtitle': 'Je connais tes objectifs',
+    'coach.header.subtitle': "Demande à ton Coach pour la nourriture, l'entraînement et tes objectifs",
     'coach.example': 'Exemple',
     'coach.aiLabel': 'AI',
     'coach.greeting': 'Bonjour ! Je suis ton coach IA.',
@@ -120,7 +123,7 @@ export default {
   es: {
     'coach.header.title': 'AI Coach',
     'coach.header.back': 'Atrás',
-    'coach.header.subtitle': 'Conozco tus objetivos',
+    'coach.header.subtitle': 'Pregúntale a tu Coach sobre comida, entrenamiento y objetivos',
     'coach.example': 'Ejemplo',
     'coach.aiLabel': 'AI',
     'coach.greeting': '¡Hola! Soy tu coach IA.',
@@ -146,7 +149,7 @@ export default {
   ar: {
     'coach.header.title': 'AI Coach',
     'coach.header.back': 'رجوع',
-    'coach.header.subtitle': 'أعرف أهدافك ووجباتك',
+    'coach.header.subtitle': 'اسأل مدربك عن الطعام والتدريب والأهداف',
     'coach.example': 'مثال',
     'coach.aiLabel': 'AI',
     'coach.greeting': 'مرحباً! أنا مدرّب التغذية واللياقة بالذكاء الاصطناعي الخاص بك.',

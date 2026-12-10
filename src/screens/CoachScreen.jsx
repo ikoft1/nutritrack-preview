@@ -37,12 +37,13 @@
  *   No age on file returns a no-profile message WITHOUT
  *   charging. The AI-context rule applies here in full:
  *   the Coach sees today's diary and completes the day.
- * - Entry points in production: the 💬 Coach button in
+ * - Entry points in production: the Coach button in
  *   MainApp's header (top-left, account only — a guest
  *   has no AI credits) and the chat bubble in the Chef
- *   header. This preview adds ONLY the Chef header
- *   bubble (the approved entry point); no Home entry
- *   was added.
+ *   header. This preview's entry point is the AI Coach
+ *   card on the Chef hub (the header bubble was removed
+ *   2026-12-11 — the user asked for the Coach to be
+ *   brought forward); no Home entry was added.
  *
  * Example conversation — EXAMPLE DATA, marked with the
  * Παράδειγμα pill. Grounded in the app's established day:
@@ -73,10 +74,14 @@
  * nothing here. The send action is gated by the shared
  * LowCreditsPopup (1 credit per message, verified).
  * No credits row on this screen: the popup is the only
- * credits surface here.
+ * credits surface here. Layout (fixed 2026-12-11, user
+ * report: the disclaimer sat below the input): the input
+ * row is pinned above the bottom nav (fixed, always
+ * visible); the disclaimer trigger sits in the scrollable
+ * content above it — never below the input.
  *
  * Route /coach (SUB_PAGES, parent 'Chef' — reached from
- * the Chef header bubble). It is a standalone tool, not
+ * the AI Coach card on the Chef hub). It is a standalone tool, not
  * a Chef sub-page: NO bottom-nav tab is highlighted here
  * (same pattern as the meal-detail screens), and the
  * back button uses navigate(-1) so it returns to
@@ -97,7 +102,9 @@
  * (same word everywhere, per the user's decision) and the
  * close label reuses t('chef.disclaimer.close'); the
  * disclaimer text itself is coach.disclaimer (the Coach's
- * own wording, different from the Chef hub's).
+ * own wording, different from the Chef hub's). The header
+ * subtitle is the user's own wording (approved 2026-12-11),
+ * not production's 'Γνωρίζω τους στόχους, τα γεύματα'.
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -239,34 +246,41 @@ export default function CoachScreen({ aiCredits = 108 }) {
 
       {/* Discreet disclaimer — same shared InfoNote as the
           Chef screen, with the Coach's own disclaimer
-          wording (production's exact text). */}
+          wording (production's exact text). It lives in the
+          scrollable content, ABOVE the pinned input — it
+          must never sit below the input (user report
+          2026-12-11). */}
       <InfoNote
         label={t('chef.disclaimerNote')}
         text={t('coach.disclaimer')}
         closeLabel={t('chef.disclaimer.close')}
       />
 
-      {/* Input row — text field + mic (presentational) +
-          send (gated by the LowCreditsPopup; muted while
-          the input is empty). Enter sends too. */}
-      <div style={styles.inputRow}>
-        <input
-          type="text"
-          style={styles.input}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') handleSend() }}
-          placeholder={t('coach.input.placeholder')}
-          aria-label={t('coach.input.placeholder')}
-        />
-        <button type="button" style={styles.micButton} aria-label={t('coach.input.voice')}>
-          <Mic size={18} strokeWidth={2} />
-        </button>
-        <button type="button" style={input.trim() ? styles.sendButton : styles.sendButtonDisabled}
-          aria-label={t('coach.input.send')}
-          onClick={handleSend} disabled={!input.trim()}>
-          <ArrowUp size={20} strokeWidth={2.5} />
-        </button>
+      {/* Input row — PINNED above the bottom nav (fixed),
+          always visible without scrolling. Text field +
+          mic (presentational) + send (gated by the
+          LowCreditsPopup; muted while the input is empty).
+          Enter sends too. */}
+      <div style={styles.inputBar}>
+        <div style={styles.inputRow}>
+          <input
+            type="text"
+            style={styles.input}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleSend() }}
+            placeholder={t('coach.input.placeholder')}
+            aria-label={t('coach.input.placeholder')}
+          />
+          <button type="button" style={styles.micButton} aria-label={t('coach.input.voice')}>
+            <Mic size={18} strokeWidth={2} />
+          </button>
+          <button type="button" style={input.trim() ? styles.sendButton : styles.sendButtonDisabled}
+            aria-label={t('coach.input.send')}
+            onClick={handleSend} disabled={!input.trim()}>
+            <ArrowUp size={20} strokeWidth={2.5} />
+          </button>
+        </div>
       </div>
 
       {/* Low-credits warning — same shared popup as MealPlan,
@@ -330,7 +344,7 @@ const styles = {
     maxWidth: 430,
     margin: '0 auto',
     minHeight: '100vh',
-    padding: '20px 20px 96px',
+    padding: '20px 20px 150px',
     boxSizing: 'border-box',
     color: 'var(--text)',
     background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
@@ -396,7 +410,21 @@ const styles = {
     font: 'inherit', fontSize: 13, color: 'var(--text)',
     cursor: 'pointer', lineHeight: 1.4,
   },
-  inputRow: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 16 },
+  // Pinned input bar — fixed above the bottom nav (the nav
+  // is ~68px tall; bottom 66 tucks the bar 2px under the
+  // nav's top edge so no hairline gap shows — both use
+  // var(--surface), so the tuck is invisible). The bar's
+  // solid background keeps scrolling content from showing
+  // through behind the input. The screen's bottom padding
+  // (150px) clears bar + nav so the last scrollable content
+  // (the disclaimer trigger) never hides behind the bar.
+  inputBar: {
+    position: 'fixed', left: '50%', transform: 'translateX(-50%)',
+    bottom: 66, width: '100%', maxWidth: 430, boxSizing: 'border-box',
+    padding: '10px 20px 12px', background: 'var(--surface)',
+    borderTop: '1px solid var(--border-soft)',
+  },
+  inputRow: { display: 'flex', alignItems: 'center', gap: 8 },
   input: {
     flex: 1, minWidth: 0,
     border: '1px solid var(--border-soft)', borderRadius: 12,

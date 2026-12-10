@@ -4,15 +4,17 @@
  * Only keys new to ChefScreen (chef.*). No global keys
  * (e.g. appName) — those live in the global i18n file.
  * Card titles/subtitles and the disclaimer use production's
- * exact wording (features/chef/ChefPage.jsx). The nav tab
- * label is production's short "Σεφ" (chef.nav.chef).
+ * exact wording (features/chef/ChefPage.jsx). Exception:
+ * the Coach card text is the user's own wording (approved
+ * 2026-12-11) — it is shared with coach.header.subtitle.
+ * The nav tab label is production's short "Σεφ" (chef.nav.chef).
  * Title is "Ο Σεφ μου" ("My Chef") — no "AI" in the name, per the user's choice (2026-12-10).
  */
 export default {
   el: {
     'chef.header.title': 'Ο Σεφ μου',
     'chef.coach.title': 'AI Coach',
-    'chef.coach.text': 'Γνωρίζω τους στόχους, τα γεύματα',
+    'chef.coach.text': 'Ρώτα τον Coach σου για φαγητό, προπόνηση και στόχους',
     'chef.plan.title': 'Πλάνο Γευμάτων',
     'chef.plan.text': 'Ένα πλάνο ημέρας στους στόχους σου, με ό,τι σου αρέσει.',
     'chef.fridge.title': 'Φωτογράφισε το ψυγείο',
@@ -32,7 +34,7 @@ export default {
   en: {
     'chef.header.title': 'My Chef',
     'chef.coach.title': 'AI Coach',
-    'chef.coach.text': 'I know your goals, meals',
+    'chef.coach.text': 'Ask your Coach about food, training and goals',
     'chef.plan.title': 'Meal Plan',
     'chef.plan.text': 'A day of meals that fits your goals and what you like.',
     'chef.fridge.title': 'Photograph your fridge',
@@ -52,7 +54,7 @@ export default {
   de: {
     'chef.header.title': 'Mein Koch',
     'chef.coach.title': 'AI Coach',
-    'chef.coach.text': 'Ich kenne deine Ziele',
+    'chef.coach.text': 'Frag deinen Coach zu Essen, Training und Zielen',
     'chef.plan.title': 'Mahlzeitenplan',
     'chef.plan.text': 'Ein Tagesplan passend zu deinen Zielen und deinem Geschmack.',
     'chef.fridge.title': 'Kühlschrank fotografieren',
@@ -72,7 +74,7 @@ export default {
   fr: {
     'chef.header.title': 'Mon Chef',
     'chef.coach.title': 'AI Coach',
-    'chef.coach.text': 'Je connais tes objectifs',
+    'chef.coach.text': "Demande à ton Coach pour la nourriture, l'entraînement et tes objectifs",
     'chef.plan.title': 'Plan de repas',
     'chef.plan.text': 'Une journée de repas adaptée à tes objectifs et à tes goûts.',
     'chef.fridge.title': 'Photographier le frigo',
@@ -92,7 +94,7 @@ export default {
   es: {
     'chef.header.title': 'Mi Chef',
     'chef.coach.title': 'AI Coach',
-    'chef.coach.text': 'Conozco tus objetivos',
+    'chef.coach.text': 'Pregúntale a tu Coach sobre comida, entrenamiento y objetivos',
     'chef.plan.title': 'Plan de comidas',
     'chef.plan.text': 'Un día de comidas según tus objetivos y tus gustos.',
     'chef.fridge.title': 'Fotografía la nevera',
@@ -112,7 +114,7 @@ export default {
   ar: {
     'chef.header.title': 'الشيف الخاص بي',
     'chef.coach.title': 'AI Coach',
-    'chef.coach.text': 'أعرف أهدافك ووجباتك',
+    'chef.coach.text': 'اسأل مدربك عن الطعام والتدريب والأهداف',
     'chef.plan.title': 'خطة الوجبات',
     'chef.plan.text': 'يوم من الوجبات يناسب أهدافك وما تحب.',
     'chef.fridge.title': 'صوّر الثلاجة',
