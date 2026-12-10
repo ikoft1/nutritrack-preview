@@ -6,6 +6,10 @@
  * tapping a row shows a toast; in 'manual' mode each row has an
  * inline numeric input and the save CTA appears fixed to bottom.
  *
+ * Units: body weight and the water target follow the units prop
+ * (metric kg/ml, imperial lb/fl oz) via ../lib/units — the stored
+ * goals stay metric (kg, ml). Macro grams and kcal never convert.
+ *
  * i18n path '../i18n' (flat preview layout; production becomes '../../i18n').
  */
 import { useState, useEffect } from 'react'
@@ -14,10 +18,15 @@ import {
   Scale, Flame, Beef, Wheat, Droplet, Droplets, Leaf, Info,
 } from 'lucide-react'
 import { t } from '../i18n'
+import {
+  WATER_MANUAL_STEP_ML, WATER_MANUAL_STEP_FL_OZ,
+  formatWeight, formatVolumeMl, mlToFlOz, flOzToMl,
+} from '../lib/units'
 
 // Body values are DATA (from the profile), not UI copy — out of i18n.
-const WEIGHT_TARGET_VALUE = 'Απώλεια · 90 kg'
-const WEIGHT_NOW_VALUE = '99,1 kg'
+// The target weight is a whole number in metric (90 kg → 198,4 lb);
+// the current weight keeps 1 decimal (99,1 kg → 218,5 lb).
+const WEIGHT_TARGET_KG = 90
 
 // Water target — auto rule: body weight × 35 ml/kg, rounded to the
 // nearest 100 ml (99,1 kg × 35 = 3468,5 → 3500 ml). Same rule as HomeScreen.
@@ -36,11 +45,15 @@ const MACROS = [
   { id: 'water', field: 'waterMl', labelKey: 'goalsMacros.daily.water', Icon: Droplet, iconColor: 'var(--macro-fat)', kcalPerGram: null },
 ]
 
-export default function GoalsMacros() {
+export default function GoalsMacros({ units = 'metric' }) {
   const [mode, setMode] = useState('auto')
   const [goals, setGoals] = useState({ kcal: 2370, protein: 144, carbs: 260, fat: 80, fiber: 30, waterMl: 3500 })
   const [showToast, setShowToast] = useState(false)
   const [focusedField, setFocusedField] = useState(null)
+
+  // Body-weight rows follow the units setting (stored metric).
+  const weightTargetText = `Απώλεια · ${formatWeight(WEIGHT_TARGET_KG, units, 0)}`
+  const weightNowText = formatWeight(PROFILE_WEIGHT_KG, units)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -70,9 +83,25 @@ export default function GoalsMacros() {
     setGoals((prev) => ({ ...prev, [field]: Number.isNaN(value) ? 0 : value }))
   }
 
+  // Water is stored in ml. In imperial the manual input shows whole
+  // fl oz and converts back (step 4 fl oz vs 100 ml in metric).
+  const handleWaterChange = (raw) => {
+    const parsed = raw === '' ? 0 : parseInt(raw, 10)
+    if (Number.isNaN(parsed)) {
+      setGoals((prev) => ({ ...prev, waterMl: 0 }))
+      return
+    }
+    setGoals((prev) => ({
+      ...prev,
+      waterMl: units === 'imperial' ? Math.round(flOzToMl(parsed)) : parsed,
+    }))
+  }
+  const waterInputValue = units === 'imperial' ? Math.round(mlToFlOz(goals.waterMl)) : goals.waterMl
+  const waterInputStep = units === 'imperial' ? WATER_MANUAL_STEP_FL_OZ : WATER_MANUAL_STEP_ML
+
   const autoValueText = (row) => {
     if (row.id === 'kcal') return `${fmt(goals.kcal)} kcal`
-    if (row.id === 'water') return `${fmt(WATER_TARGET_AUTO_ML)} ml`
+    if (row.id === 'water') return formatVolumeMl(WATER_TARGET_AUTO_ML, units)
     if (row.kcalPerGram) return `${fmt(goals[row.field])} g (${percentFor(row.field, row.kcalPerGram)}%)`
     return `${fmt(goals[row.field])} g`
   }
@@ -91,6 +120,7 @@ export default function GoalsMacros() {
     )
     if (mode === 'manual') {
       const percent = row.kcalPerGram ? percentFor(row.field, row.kcalPerGram) : null
+      const isWater = row.id === 'water'
       return (
         <div key={row.id} style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
           {head}
@@ -98,13 +128,13 @@ export default function GoalsMacros() {
             <input
               type="number"
               inputMode="numeric"
-              value={goals[row.field]}
-              onChange={(e) => handleGoalChange(row.field, e.target.value)}
+              value={isWater ? waterInputValue : goals[row.field]}
+              onChange={(e) => (isWater ? handleWaterChange(e.target.value) : handleGoalChange(row.field, e.target.value))}
               onFocus={() => setFocusedField(row.field)}
               onBlur={() => setFocusedField(null)}
               aria-label={t(labelKey)}
-              step={row.id === 'water' ? 100 : undefined}
-              min={row.id === 'water' ? 0 : undefined}
+              step={isWater ? waterInputStep : undefined}
+              min={isWater ? 0 : undefined}
               style={{
                 ...styles.input,
                 width: row.id === 'water' ? 76 : 60,
@@ -162,14 +192,14 @@ export default function GoalsMacros() {
             <span style={styles.rowMain}>
               <span style={styles.rowName}>{t('goalsMacros.body.weightTarget')}</span>
             </span>
-            <span style={styles.rowValue}>{WEIGHT_TARGET_VALUE}</span>
+            <span style={styles.rowValue}>{weightTargetText}</span>
           </div>
           <div style={{ ...styles.row, ...styles.rowDivider }}>
             <span style={styles.rowSpacer} aria-hidden="true" />
             <span style={styles.rowMain}>
               <span style={styles.rowName}>{t('goalsMacros.body.weightNow')}</span>
             </span>
-            <span style={styles.rowValue}>{WEIGHT_NOW_VALUE}</span>
+            <span style={styles.rowValue}>{weightNowText}</span>
           </div>
         </div>
       </section>

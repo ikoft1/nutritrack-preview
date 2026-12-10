@@ -111,11 +111,10 @@ export default function App() {
   // Units live here so Profile (hub row value and hub sheet) and
   // Preferences (the picker) share them; production value comes
   // from the profile/preferences. Preview default: metric.
-  // NOTE: the units choice is stored and shown only — no
-  // displayed value is converted (kg to lb, cm to in, ml to
-  // fl oz); that conversion is a separate follow-up job, exactly
-  // like the language switch and the dark theme were separate
-  // steps after their pickers.
+  // The choice APPLIES now: body weight (kg/lb), height (cm/ft-in)
+  // and water volume (ml/fl oz) convert for display via
+  // src/lib/units.js; all stored values stay metric. Food grams,
+  // macro grams and kcal never convert.
   const [units, setUnits] = useState('metric')
 
   // Notification reminders live here so the hub row value
@@ -150,7 +149,9 @@ export default function App() {
   }, [appearance])
 
   const elementFor = (Component) => {
-    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} />
+    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} units={units} />
+    if (Component === PersonalInfo) return <PersonalInfo units={units} />
+    if (Component === GoalsMacros) return <GoalsMacros units={units} />
     if (Component === ProfileSettings) {
       return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }

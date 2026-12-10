@@ -16,6 +16,13 @@
  *    amber disclaimer card (no weight-loss goals, Mifflin-St Jeor n/a).
  *  - Silent clamps: height min 100 cm, weight min 30 kg.
  *
+ * Units: the profile state stays metric (kg, cm) — imperial (lb,
+ * ft/in) is display-only, via ../lib/units. Weight steps 0.1 kg /
+ * 0.5 lb, height steps 1 cm / 1 inch; the imperial step converts
+ * back to kg/cm on every change (0.5 lb = 0.23 kg). BMI always
+ * computes from the metric state. The goal/rate rows stay in
+ * kg/week in both systems (rate is defined in kg/week).
+ *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  */
 import { useState } from 'react'
@@ -25,6 +32,11 @@ import {
   Check, X,
 } from 'lucide-react'
 import { t } from '../i18n'
+import {
+  WEIGHT_STEP_KG, WEIGHT_STEP_LB, HEIGHT_STEP_CM, HEIGHT_STEP_INCH,
+  kgToLb, lbToKg, cmToInches, inchesToCm, formatHeight, parseHeightInches,
+  round1, round2,
+} from '../lib/units'
 
 const DEFAULT_PROFILE = {
   name: 'Γιάννης',
@@ -70,10 +82,27 @@ const RATE_OPTIONS = [
 ]
 
 const STEPPERS = [
-  { field: 'age', labelKey: 'personalInfo.fields.age', unitKey: 'personalInfo.units.years', step: 1, min: 18, decimal: false },
-  { field: 'height', labelKey: 'personalInfo.fields.height', unitKey: 'personalInfo.units.cm', step: 1, min: 100, decimal: false },
-  { field: 'weight', labelKey: 'personalInfo.fields.weight', unitKey: 'personalInfo.units.kg', step: 0.1, min: 30, decimal: true },
+  { field: 'age', labelKey: 'personalInfo.fields.age' },
+  { field: 'height', labelKey: 'personalInfo.fields.height' },
+  { field: 'weight', labelKey: 'personalInfo.fields.weight' },
 ]
+
+// Step size and unit label for a row. Age is unit-free; height and
+// weight follow the units setting (metric 1 cm / 0.1 kg, imperial
+// 1 inch / 0.5 lb). `min` is always metric (the store is metric);
+// the height unit label is null in imperial because the ft/in
+// format ("5'9\"") carries its own units.
+function stepInfoFor(row, units) {
+  if (row.field === 'age') return { step: 1, min: 18, decimal: false, unitKey: 'personalInfo.units.years' }
+  if (row.field === 'height') {
+    return units === 'imperial'
+      ? { step: HEIGHT_STEP_INCH, min: 100, decimal: false, unitKey: null }
+      : { step: HEIGHT_STEP_CM, min: 100, decimal: false, unitKey: 'personalInfo.units.cm' }
+  }
+  return units === 'imperial'
+    ? { step: WEIGHT_STEP_LB, min: 30, decimal: true, unitKey: 'personalInfo.units.lb' }
+    : { step: WEIGHT_STEP_KG, min: 30, decimal: true, unitKey: 'personalInfo.units.kg' }
+}
 
 function ToggleSwitch({ on, onToggle, label }) {
   return (
@@ -87,7 +116,7 @@ function ToggleSwitch({ on, onToggle, label }) {
   )
 }
 
-export default function PersonalInfo() {
+export default function PersonalInfo({ units = 'metric' }) {
   const [profile, setProfile] = useState(DEFAULT_PROFILE)
   const [showAgeGate, setShowAgeGate] = useState(false)
   const [showActivitySheet, setShowActivitySheet] = useState(false)
@@ -114,13 +143,21 @@ export default function PersonalInfo() {
   const update = (field, value) =>
     setProfile((prev) => ({ ...prev, [field]: value }))
 
-  const round1 = (n) => Math.round(n * 10) / 10
-
   const handleStep = (row, direction) => {
+    const info = stepInfoFor(row, units)
     const current = Number(profile[row.field]) || 0
-    const raw = row.decimal ? round1(current + direction * row.step) : current + direction * row.step
-    if (raw < row.min) {
-      update(row.field, row.min)
+    let raw
+    if (row.field === 'height' && units === 'imperial') {
+      // Step a whole inch, store cm (1 decimal).
+      raw = round1(inchesToCm(cmToInches(current) + direction * info.step))
+    } else if (row.field === 'weight' && units === 'imperial') {
+      // Step half a pound, store kg (2 decimals — 0.5 lb is 0.23 kg).
+      raw = round2(lbToKg(kgToLb(current) + direction * info.step))
+    } else {
+      raw = info.decimal ? round1(current + direction * info.step) : current + direction * info.step
+    }
+    if (raw < info.min) {
+      update(row.field, info.min)
       if (row.field === 'age') setShowAgeGate(true)
       return
     }
@@ -128,31 +165,53 @@ export default function PersonalInfo() {
   }
 
   const handleTyped = (row, rawText) => {
+    const info = stepInfoFor(row, units)
+    if (row.field === 'height' && units === 'imperial') {
+      const inches = parseHeightInches(rawText)
+      if (inches === null) {
+        update(row.field, 0)
+        return
+      }
+      update(row.field, round1(inchesToCm(inches)))
+      return
+    }
     const parsed = parseFloat(String(rawText).replace(',', '.'))
     if (Number.isNaN(parsed)) {
       update(row.field, 0)
       return
     }
-    update(row.field, row.decimal ? round1(parsed) : Math.round(parsed))
+    if (row.field === 'weight' && units === 'imperial') {
+      update(row.field, round2(lbToKg(parsed)))
+      return
+    }
+    update(row.field, info.decimal ? round1(parsed) : Math.round(parsed))
   }
 
   const handleTypedBlur = (row) => {
     setFocusedField(null)
+    const info = stepInfoFor(row, units)
     const current = Number(profile[row.field]) || 0
-    if (current < row.min) {
-      update(row.field, row.min)
+    if (current < info.min) {
+      update(row.field, info.min)
       if (row.field === 'age') setShowAgeGate(true)
     }
   }
 
   const displayValue = (row) => {
     const value = Number(profile[row.field]) || 0
-    return row.decimal
+    if (row.field === 'height' && units === 'imperial') return formatHeight(value, 'imperial')
+    if (row.field === 'weight' && units === 'imperial') {
+      return kgToLb(value).toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    }
+    const info = stepInfoFor(row, units)
+    return info.decimal
       ? value.toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
       : value.toLocaleString('el-GR')
   }
 
-  const renderStepperRow = (row, index) => (
+  const renderStepperRow = (row, index) => {
+    const info = stepInfoFor(row, units)
+    return (
     <div key={row.field}
       style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
       <span style={styles.rowMain}>
@@ -164,7 +223,7 @@ export default function PersonalInfo() {
           <Minus size={18} strokeWidth={2.4} />
         </button>
         <span style={styles.stepValueWrap}>
-          <input type="text" inputMode={row.decimal ? 'decimal' : 'numeric'}
+          <input type="text" inputMode={row.field === 'height' && units === 'imperial' ? 'text' : (info.decimal ? 'decimal' : 'numeric')}
             value={displayValue(row)}
             onChange={(e) => handleTyped(row, e.target.value)}
             onFocus={() => setFocusedField(row.field)}
@@ -174,7 +233,7 @@ export default function PersonalInfo() {
               ...styles.stepInput,
               borderColor: focusedField === row.field ? 'var(--green)' : 'transparent',
             }} />
-          <span style={styles.stepUnit}>{t(row.unitKey)}</span>
+          {info.unitKey ? <span style={styles.stepUnit}>{t(info.unitKey)}</span> : null}
         </span>
         <button type="button" onClick={() => handleStep(row, 1)}
           style={styles.stepButton} aria-label={`${t(row.labelKey)} +`}>
@@ -182,7 +241,8 @@ export default function PersonalInfo() {
         </button>
       </span>
     </div>
-  )
+    )
+  }
 
   return (
     <div style={styles.screen}>

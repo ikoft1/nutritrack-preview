@@ -7,6 +7,8 @@
  * Adaptive: με glp1Enabled το ring γίνεται πρωτεΐνη πρώτα (96/144g),
  * εμφανίζεται η γραμμή δόσης (tap → /glp1), και κάτω από τα macros
  * υπάρχει η γραμμή νερού (1,2 / 3,5 L, +/−200 ml ανά tap, στόχος από τους στόχους: 35 ml/kg).
+ * Με units='imperial' η γραμμή νερού δείχνει fl oz (π.χ. 41 / 118 fl oz)
+ * και το βήμα είναι 7 fl oz (207 ml) — η αποθήκευση μένει πάντα σε ml.
  * Meals render from the shared slot table (../data/mealSlots.js),
  * sliced by the mealsPerDay prop (4/5/6, default 4) from the
  * Preferences setting; at 4 the snack is 11:00 (was 16:30) so Home
@@ -15,6 +17,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { slotsFor } from '../data/mealSlots'
+import { WATER_STEP_ML, WATER_STEP_IMPERIAL_ML, formatWaterValue, formatWaterUnit } from '../lib/units'
 import {
   Home, BarChart3, Plus, Minus, UtensilsCrossed, User,
   Camera, Barcode, Search, Mic,
@@ -42,7 +45,6 @@ const CYCLE_TOTAL = 7
 const PROFILE_WEIGHT_KG = 99.1
 const WATER_ML_PER_KG = 35
 const WATER_TARGET_ML = Math.round((PROFILE_WEIGHT_KG * WATER_ML_PER_KG) / 100) * 100 // 3500
-const WATER_STEP_ML = 200
 const WATER_START_ML = 1200
 
 const MACROS = [
@@ -78,7 +80,7 @@ const NAV_ITEMS = [
   { id: 'profile', label: 'Προφίλ', Icon: User },
 ]
 
-export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {} }) {
+export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric' }) {
   const [activeTab, setActiveTab] = useState('home')
   const [waterMl, setWaterMl] = useState(WATER_START_ML)
   const navigate = useNavigate()
@@ -96,9 +98,14 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
     : CALORIE_EATEN / CALORIE_GOAL // ~0.86
   const dashOffset = circumference * (1 - ringPercent)
   const waterPercent = Math.min(Math.round((waterMl / WATER_TARGET_ML) * 100), 100)
-  // Litres with one decimal, via integer math so 1450 ml shows 1,5 (not 1,4)
-  const waterLitres = (Math.round(waterMl / 100) / 10).toLocaleString('el-GR', { maximumFractionDigits: 1 })
-  const waterTargetLitres = (Math.round(WATER_TARGET_ML / 100) / 10).toLocaleString('el-GR', { maximumFractionDigits: 1 })
+  // Water display: metric "1,2 / 3,5 L" · imperial "41 / 118 fl oz".
+  // The quick step is 200 ml in metric, 7 fl oz (207 ml) in imperial;
+  // the stored value stays in ml either way.
+  const waterStepMl = units === 'imperial' ? WATER_STEP_IMPERIAL_ML : WATER_STEP_ML
+  const waterCurrentText = formatWaterValue(waterMl, units)
+  const waterTargetText = formatWaterValue(WATER_TARGET_ML, units)
+  const waterUnitText = formatWaterUnit(units)
+  const waterStepText = units === 'imperial' ? '7 fl oz' : '200 ml'
 
   return (
     <div style={styles.screen}>
@@ -190,17 +197,17 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         <div style={{ ...styles.progressTrack, height: 8 }}>
           <div style={{ ...styles.progressFill, width: `${waterPercent}%`, background: 'var(--macro-fat)' }} />
         </div>
-        <span style={styles.waterValue}>{waterLitres} / {waterTargetLitres} L</span>
+        <span style={styles.waterValue}>{waterCurrentText} / {waterTargetText} {waterUnitText}</span>
         <button type="button"
           style={{ ...styles.waterRemove, ...(waterMl === 0 ? styles.waterRemoveDisabled : null) }}
-          onClick={() => setWaterMl((m) => Math.max(0, m - WATER_STEP_ML))}
+          onClick={() => setWaterMl((m) => Math.max(0, m - waterStepMl))}
           disabled={waterMl === 0}
-          aria-label="Αφαίρεση 200 ml νερού">
+          aria-label={`Αφαίρεση ${waterStepText} νερού`}>
           <Minus size={14} strokeWidth={2.4} />
         </button>
         <button type="button" style={styles.waterAdd}
-          onClick={() => setWaterMl((m) => m + WATER_STEP_ML)}
-          aria-label="Προσθήκη 200 ml νερού">
+          onClick={() => setWaterMl((m) => m + waterStepMl)}
+          aria-label={`Προσθήκη ${waterStepText} νερού`}>
           <Plus size={14} strokeWidth={2.4} />
         </button>
       </section>
