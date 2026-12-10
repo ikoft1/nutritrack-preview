@@ -1,21 +1,22 @@
 /**
- * ProfileSettings.jsx — goNutriTrack · Προφίλ & Ρυθμίσεις
+ * ProfileSettings.jsx — goNutriTrack · Προφίλ & Ρυθμίσεις (v2)
  *
- * Muse-generated for the preview sandbox.
- * i18n path '../i18n' (flat preview layout).
- * For production port, adjust to '../../i18n' when placed in
- * src/features/profile/ProfileSettings.jsx.
+ * Expanded from Muse v2: auto/manual goal mode toggle, 3 extra macro
+ * rows (carbs/fat/fiber), Appearance (dark mode), Export data,
+ * About section, Delete account link.
+ *
+ * i18n path '../i18n' (flat preview layout; production uses '../../i18n').
  */
 import { useState } from 'react'
 import {
   Home, BarChart3, Plus, UtensilsCrossed, User,
   ChevronRight, ChevronLeft,
-  Scale, Flame, Beef, Syringe,
+  Scale, Flame, Beef, Wheat, Droplets, Leaf, Syringe,
   Globe, Ruler, Bell, Sparkles, Shield, HelpCircle,
+  Palette, Download,
 } from 'lucide-react'
 import { t } from '../i18n'
 
-// User identity is DATA (from the account), not UI copy — stays out of i18n.
 const USER = { name: 'Γιάννης', email: 'ikoft4@gmail.com', initial: 'Γ' }
 const MEMBER_SINCE = 'Μάιο 2026'
 const MEMBER_DAYS = 198
@@ -27,16 +28,27 @@ const GOALS = [
   { id: 'weightTarget', labelKey: 'profile.goals.weightTarget', value: 'Απώλεια · 90 kg', Icon: Scale },
   { id: 'calories', labelKey: 'profile.goals.caloriesPerDay', value: '2.370 kcal', Icon: Flame },
   { id: 'protein', labelKey: 'profile.goals.proteinPerDay', value: '144 g', Icon: Beef },
+  { id: 'carbs', labelKey: 'profile.goals.carbs', value: '260 g', Icon: Wheat, iconColor: 'var(--macro-carbs)' },
+  { id: 'fat', labelKey: 'profile.goals.fat', value: '80 g', Icon: Droplets, iconColor: 'var(--macro-fat)' },
+  { id: 'fiber', labelKey: 'profile.goals.fiber', value: '30 g', Icon: Leaf, iconColor: 'var(--macro-fiber)' },
   { id: 'currentWeight', labelKey: 'profile.goals.currentWeight', value: '99,1 kg', Icon: Scale },
 ]
 
 const SETTINGS = [
   { id: 'language', labelKey: 'profile.settings.language', valueKey: 'profile.settings.languageValue', Icon: Globe },
   { id: 'units', labelKey: 'profile.settings.units', valueKey: 'profile.settings.unitsValue', Icon: Ruler },
+  { id: 'appearance', labelKey: 'profile.settings.appearance', valueKey: 'profile.settings.appearanceValue', Icon: Palette },
   { id: 'notifications', labelKey: 'profile.settings.notifications', valueKey: 'profile.settings.notificationsValue', Icon: Bell },
   { id: 'credits', labelKey: 'profile.settings.aiCredits', pill: true, Icon: Sparkles },
+  { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download },
   { id: 'privacy', labelKey: 'profile.settings.privacy', Icon: Shield },
   { id: 'support', labelKey: 'profile.settings.support', Icon: HelpCircle },
+]
+
+const ABOUT = [
+  { id: 'version', labelKey: 'profile.about.version', value: APP_VERSION, static: true },
+  { id: 'terms', labelKey: 'profile.about.terms' },
+  { id: 'privacyPolicy', labelKey: 'profile.about.privacyPolicy' },
 ]
 
 const NAV_ITEMS = [
@@ -46,7 +58,6 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-// Toggle switch: 50×30 pill, green when on. Knob via CSS logical props for RTL.
 function ToggleSwitch({ checked, onToggle, label }) {
   return (
     <button
@@ -73,6 +84,8 @@ function ToggleSwitch({ checked, onToggle, label }) {
 export default function ProfileSettings() {
   const [glp1Enabled, setGlp1Enabled] = useState(true)
   const [activeTab, setActiveTab] = useState('profile')
+  const [goalsMode, setGoalsMode] = useState('auto')
+  const [deleteHover, setDeleteHover] = useState(false)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const ForwardChevron = isRTL ? ChevronLeft : ChevronRight
@@ -116,11 +129,26 @@ export default function ProfileSettings() {
 
       <section>
         <h2 style={styles.sectionTitle}>{t('profile.goals.title')}</h2>
+        <div style={styles.modeToggle}>
+          <button type="button" onClick={() => setGoalsMode('auto')}
+            style={{ ...styles.modePill, ...(goalsMode === 'auto' ? styles.modePillActive : null) }}
+            aria-pressed={goalsMode === 'auto'}>
+            {t('profile.goals.modeAuto')}
+          </button>
+          <button type="button" onClick={() => setGoalsMode('manual')}
+            style={{ ...styles.modePill, ...(goalsMode === 'manual' ? styles.modePillActive : null) }}
+            aria-pressed={goalsMode === 'manual'}>
+            {t('profile.goals.modeManual')}
+          </button>
+        </div>
+        {goalsMode === 'auto' ? (
+          <p style={styles.goalsInfo}>{t('profile.goals.autoInfo')}</p>
+        ) : null}
         <div style={styles.card}>
-          {GOALS.map(({ id, labelKey, value, Icon }, index) => (
+          {GOALS.map(({ id, labelKey, value, Icon, iconColor }, index) => (
             <button key={id} type="button"
               style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
-              <span style={styles.rowIcon}>
+              <span style={{ ...styles.rowIcon, ...(iconColor ? { color: iconColor } : null) }}>
                 <Icon size={19} strokeWidth={2} />
               </span>
               <span style={styles.rowMain}>
@@ -171,7 +199,46 @@ export default function ProfileSettings() {
         </div>
       </section>
 
+      <section>
+        <h2 style={styles.sectionTitle}>{t('profile.about.title')}</h2>
+        <div style={styles.card}>
+          {ABOUT.map((item, index) => {
+            const rowStyle = {
+              ...styles.row,
+              ...(index > 0 ? styles.rowDivider : null),
+              ...(item.static ? { cursor: 'default' } : null),
+            }
+            const content = (
+              <>
+                <span style={styles.rowMain}>
+                  <span style={styles.rowName}>{t(item.labelKey)}</span>
+                </span>
+                {item.value ? <span style={styles.rowValue}>{item.value}</span> : null}
+                {item.static ? null : (
+                  <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+                )}
+              </>
+            )
+            return item.static ? (
+              <div key={item.id} style={rowStyle}>{content}</div>
+            ) : (
+              <button key={item.id} type="button" style={rowStyle}>{content}</button>
+            )
+          })}
+        </div>
+      </section>
+
       <button type="button" style={styles.logout}>{t('profile.logout')}</button>
+
+      <p style={styles.deleteWrap}>
+        <a href="#" onClick={(e) => e.preventDefault()}
+          onMouseEnter={() => setDeleteHover(true)}
+          onMouseLeave={() => setDeleteHover(false)}
+          style={{ ...styles.deleteLink, ...(deleteHover ? styles.deleteLinkHover : null) }}>
+          {t('profile.deleteAccount')}
+        </a>
+      </p>
+
       <p style={styles.version}>{t('profile.version', { version: APP_VERSION })}</p>
 
       <nav style={styles.bottomNav} aria-label={t('profile.nav.ariaLabel')}>
@@ -268,11 +335,31 @@ const styles = {
     fontSize: 13, color: 'var(--muted)',
   },
   doseStrong: { fontWeight: 700, color: 'var(--text)' },
+  modeToggle: { display: 'flex', gap: 8, marginBottom: 10 },
+  modePill: {
+    border: '1px solid var(--border-soft)', background: '#fff',
+    color: 'var(--text)', borderRadius: 999, padding: '8px 16px',
+    fontSize: 13, fontWeight: 700, cursor: 'pointer', font: 'inherit',
+  },
+  modePillActive: {
+    background: 'var(--green)', color: '#fff',
+    border: '1px solid var(--green)',
+  },
+  goalsInfo: {
+    margin: '0 0 10px', fontSize: 13, color: 'var(--muted)',
+    lineHeight: 1.4,
+  },
   logout: {
     width: '100%', minHeight: 54, marginTop: 24, cursor: 'pointer',
     border: '1px solid #dc2626', background: '#fff', color: '#dc2626',
     borderRadius: 12, font: 'inherit', fontSize: 15, fontWeight: 700,
   },
+  deleteWrap: { margin: '16px 0 0', textAlign: 'center' },
+  deleteLink: {
+    fontSize: 13, color: '#dc2626', textDecoration: 'none',
+    cursor: 'pointer',
+  },
+  deleteLinkHover: { textDecoration: 'underline' },
   version: {
     margin: '12px 0 0', textAlign: 'center',
     fontSize: 12, color: 'var(--muted)',
