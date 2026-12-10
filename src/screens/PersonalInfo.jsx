@@ -1,10 +1,11 @@
 /**
- * PersonalInfo.jsx — goNutriTrack · Προσωπικά στοιχεία (Profile sub-page, v2)
+ * PersonalInfo.jsx — goNutriTrack · Προσωπικά στοιχεία (Profile sub-page, v3)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns.
  *
- * v2: activity picker bottom sheet (5 levels + TDEE factors) and
- * weight goal pills + target-weight stepper (target starts empty).
+ * v3: goal pills + rate pills (kg per week, 0.25 / 0.5 / 1) with a
+ * live deficit/surplus hint in kcal/day (rate x 7700 / 7). The target
+ * weight itself lives on the weight page, not here.
  *
  * Safety gates:
  *  - Age: min 18. − at 18 clamps AND opens adults-only modal.
@@ -34,7 +35,7 @@ const DEFAULT_PROFILE = {
   weight: 99.1,
   activityLevel: 'moderate',
   goal: 'loss',
-  targetWeight: null,
+  rateKgPerWeek: 0.5,
   isPregnantOrBreastfeeding: false,
 }
 
@@ -57,6 +58,15 @@ const GOAL_OPTIONS = [
   { id: 'loss', labelKey: 'personalInfo.goal.loss' },
   { id: 'maintain', labelKey: 'personalInfo.goal.maintain' },
   { id: 'gain', labelKey: 'personalInfo.goal.gain' },
+]
+
+// Rate of weight change, kg per week. The daily energy difference
+// follows from it: rate x 7700 / 7 kcal/day (deficit for loss,
+// surplus for gain).
+const RATE_OPTIONS = [
+  { id: 'slow', labelKey: 'personalInfo.goal.rateSlow', value: 0.25 },
+  { id: 'moderate', labelKey: 'personalInfo.goal.rateModerate', value: 0.5 },
+  { id: 'fast', labelKey: 'personalInfo.goal.rateFast', value: 1 },
 ]
 
 const STEPPERS = [
@@ -132,34 +142,6 @@ export default function PersonalInfo() {
     if (current < row.min) {
       update(row.field, row.min)
       if (row.field === 'age') setShowAgeGate(true)
-    }
-  }
-
-  // Target weight starts EMPTY (null) by design — a new user has not
-  // set a goal yet. The first +/− press seeds it from the current
-  // weight (rounded); later presses step by 1 kg. Min 30 kg.
-  const handleTargetStep = (direction) => {
-    if (profile.targetWeight === null) {
-      update('targetWeight', Math.round(Number(profile.weight) || 0))
-      return
-    }
-    const next = profile.targetWeight + direction * 1
-    update('targetWeight', next < 30 ? 30 : next)
-  }
-
-  const handleTargetTyped = (rawText) => {
-    const parsed = parseInt(String(rawText).replace(',', '.'), 10)
-    if (Number.isNaN(parsed)) {
-      update('targetWeight', null)
-      return
-    }
-    update('targetWeight', Math.round(parsed))
-  }
-
-  const handleTargetBlur = () => {
-    setFocusedField(null)
-    if (profile.targetWeight !== null && profile.targetWeight < 30) {
-      update('targetWeight', 30)
     }
   }
 
@@ -289,42 +271,29 @@ export default function PersonalInfo() {
           </div>
 
           {profile.goal !== 'maintain' ? (
-            <div style={{ ...styles.row, ...styles.rowDivider }}>
-              <span style={styles.rowMain}>
-                <span style={styles.rowName}>{t('personalInfo.goal.targetWeight')}</span>
-              </span>
-              <span style={styles.stepper}>
-                <button type="button" onClick={() => handleTargetStep(-1)}
-                  style={styles.stepButton} aria-label={`${t('personalInfo.goal.targetWeight')} −`}>
-                  <Minus size={18} strokeWidth={2.4} />
-                </button>
-                <span style={styles.stepValueWrap}>
-                  <input type="text" inputMode="numeric"
-                    value={profile.targetWeight === null ? '' : profile.targetWeight.toLocaleString('el-GR')}
-                    placeholder={`— ${t('personalInfo.goal.targetPlaceholder')}`}
-                    onChange={(e) => handleTargetTyped(e.target.value)}
-                    onFocus={() => setFocusedField('targetWeight')}
-                    onBlur={handleTargetBlur}
-                    aria-label={t('personalInfo.goal.targetWeight')}
-                    style={{
-                      ...styles.stepInput, ...styles.targetInput,
-                      textAlign: profile.targetWeight === null ? 'start' : 'end',
-                      borderColor: focusedField === 'targetWeight' ? 'var(--green)' : 'transparent',
-                    }} />
-                  {profile.targetWeight !== null ? (
-                    <span style={styles.stepUnit}>{t('personalInfo.units.kg')}</span>
-                  ) : null}
-                </span>
-                <button type="button" onClick={() => handleTargetStep(1)}
-                  style={styles.stepButton} aria-label={`${t('personalInfo.goal.targetWeight')} +`}>
-                  <Plus size={18} strokeWidth={2.4} />
-                </button>
-              </span>
+            <div style={{ ...styles.goalBlock, ...styles.rowDivider }}>
+              <div style={styles.fieldLabel}>{t('personalInfo.goal.rate')}</div>
+              <div style={styles.pillRow}>
+                {RATE_OPTIONS.map((option) => (
+                  <button key={option.id} type="button" onClick={() => update('rateKgPerWeek', option.value)}
+                    style={{ ...styles.pill, ...(profile.rateKgPerWeek === option.value ? styles.pillActive : null) }}
+                    aria-pressed={profile.rateKgPerWeek === option.value}>
+                    {t(option.labelKey)}
+                  </button>
+                ))}
+              </div>
+              <div style={styles.rateHint}>
+                {t(
+                  profile.goal === 'gain'
+                    ? 'personalInfo.goal.rateSurplus'
+                    : 'personalInfo.goal.rateDeficit',
+                  {
+                    kcal: Math.round(profile.rateKgPerWeek * 7700 / 7)
+                      .toLocaleString('el-GR'),
+                  },
+                )}
+              </div>
             </div>
-          ) : null}
-
-          {profile.goal !== 'maintain' && profile.targetWeight === null ? (
-            <div style={styles.targetHint}>{t('personalInfo.goal.targetHint')}</div>
           ) : null}
 
           {profile.sex === 'female' ? (
@@ -486,11 +455,8 @@ const styles = {
   },
   stepUnit: { fontSize: 13, color: 'var(--muted)', whiteSpace: 'nowrap' },
   goalBlock: { paddingBlock: 12, paddingInlineStart: 14, paddingInlineEnd: 14 },
-  targetInput: { width: 140, fontSize: 13 },
-  targetHint: {
-    paddingBlockStart: 0, paddingBlockEnd: 12,
-    paddingInlineStart: 14, paddingInlineEnd: 14,
-    fontSize: 12, lineHeight: 1.4, color: 'var(--muted)',
+  rateHint: {
+    marginTop: 8, fontSize: 12, lineHeight: 1.4, color: 'var(--muted)',
   },
   switch: {
     position: 'relative', width: 50, height: 30, borderRadius: 999,
