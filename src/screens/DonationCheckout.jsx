@@ -35,7 +35,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Home, BarChart3, Plus, UtensilsCrossed, User,
+  Home, BarChart3, Plus, User,
   ChevronLeft, ChevronRight, Check, Lock, Coffee,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -53,7 +53,6 @@ const PAY_METHODS = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'donationCheckout.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'donationCheckout.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'donationCheckout.nav.meals', Icon: UtensilsCrossed },
   { id: 'profile', labelKey: 'donationCheckout.nav.profile', Icon: User },
 ]
 
@@ -186,6 +185,7 @@ export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = f
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
     </div>
   )
@@ -267,7 +267,7 @@ const styles = {
     position: 'fixed', insetInlineStart: 0, insetInlineEnd: 0,
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

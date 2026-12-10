@@ -2,7 +2,9 @@
  * MealsList.jsx — goNutriTrack · Γεύματα (Meals list, v1)
  *
  * Main tab (route /meals), not a sub-page: no back button,
- * bottom nav with Γεύματα active. Designed from the established
+ * bottom nav with no tab highlighted (the Γεύματα tab was
+ * removed — the meals live on Home; the list is reached from
+ * Home's 'Γεύματα σήμερα' header). Designed from the established
  * patterns — Home meals list, GLP-1 meals list, EditMeal —
  * there is no HTML mockup for this screen.
  *
@@ -29,9 +31,9 @@
  * The FAB (+) stays presentational, as everywhere — no
  * add-meal flow is invented here.
  *
- * Bottom nav: Αρχική, Γεύματα and Προφίλ navigate
- * (/home, /meals, /profile); Στατιστικά stays presentational
- * (there is no React stats screen yet).
+ * Bottom nav: Αρχική and Προφίλ navigate (/home, /profile);
+ * Στατιστικά stays presentational (there is no React stats
+ * screen yet). No Γεύματα tab — the meals live on Home.
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --macro-protein: #1D9E75,
@@ -52,7 +54,6 @@ import {
   Home,
   BarChart3,
   Plus,
-  UtensilsCrossed,
   User,
   ChevronRight,
   ChevronLeft,
@@ -90,13 +91,12 @@ const MEAL_STYLE = {
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'meals.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'meals.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'meals.nav.meals', Icon: UtensilsCrossed, to: '/meals' },
   { id: 'profile', labelKey: 'meals.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState('meals')
+  const [activeTab, setActiveTab] = useState(null)
 
   // Meal rows come from the shared slot table, sliced to the
   // "Γεύματα ανά ημέρα" setting (4/5/6, default 4), then sorted
@@ -213,6 +213,7 @@ export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
             <span style={styles.navLabel}>{t(item.labelKey)}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
     </div>
   )
@@ -265,7 +266,7 @@ const styles = {
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

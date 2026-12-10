@@ -30,7 +30,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Home, BarChart3, Plus, UtensilsCrossed, User,
+  Home, BarChart3, Plus, User,
   ChevronLeft, ChevronRight, ChevronDown, Check,
   Sparkles, Camera, CalendarDays, BookOpen, ShieldCheck, Zap,
 } from 'lucide-react'
@@ -69,7 +69,6 @@ const FAQ_ITEMS = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'aiCredits.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'aiCredits.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'aiCredits.nav.meals', Icon: UtensilsCrossed },
   { id: 'profile', labelKey: 'aiCredits.nav.profile', Icon: User },
 ]
 
@@ -233,6 +232,7 @@ export default function AiCredits() {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
     </div>
   )
@@ -355,7 +355,7 @@ const styles = {
     position: 'fixed', insetInlineStart: 0, insetInlineEnd: 0,
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

@@ -109,13 +109,12 @@ const SECTIONS = [
   { id: 'support', titleKey: 'profile.sections.support', rows: SUPPORT_ROWS },
 ]
 
-// Bottom nav: Αρχική, Γεύματα and Προφίλ navigate to their
+// Bottom nav: Αρχική and Προφίλ navigate to their
 // routes; Στατιστικά stays presentational (no React stats
 // screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'profile.nav.meals', Icon: UtensilsCrossed, to: '/meals' },
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
@@ -272,6 +271,7 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
 
       {openSheet === 'language' ? (
@@ -498,7 +498,7 @@ const styles = {
     position: 'fixed', insetInlineStart: 0, insetInlineEnd: 0,
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

@@ -12,14 +12,15 @@
  * Meals render from the shared slot table (../data/mealSlots.js),
  * sliced by the mealsPerDay prop (4/5/6, default 4) from the
  * Preferences setting; at 4 the snack is 11:00 (was 16:30) so Home
- * and GLP-1 share one day structure. Meal rows tap → /meal-detail/:slot.
+ * and GLP-1 share one day structure. Meal rows tap → /meal-detail/:slot; the 'Γεύματα σήμερα'
+ * header taps → /meals.
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { slotsFor } from '../data/mealSlots'
 import { WATER_STEP_ML, WATER_STEP_IMPERIAL_ML, formatWaterValue, formatWaterUnit } from '../lib/units'
 import {
-  Home, BarChart3, Plus, Minus, UtensilsCrossed, User,
+  Home, BarChart3, Plus, Minus, User,
   Camera, Barcode, Search, Mic,
   Beef, Wheat, Droplets, Leaf,
   Croissant, Salad, Apple, Soup,
@@ -73,13 +74,13 @@ const MEAL_STYLE = {
   snack3: { bg: 'var(--tint-purple)', Icon: Apple },
 }
 
-// Bottom nav: Αρχική, Γεύματα and Προφίλ navigate to their
-// routes; Στατιστικά stays presentational (no React stats
-// screen yet).
+// Bottom nav: Αρχική and Προφίλ navigate to their routes;
+// Στατιστικά stays presentational (no React stats screen yet).
+// No Γεύματα tab — the meals live on Home; the 'Γεύματα σήμερα'
+// header opens /meals.
 const NAV_ITEMS = [
   { id: 'home', label: 'Αρχική', Icon: Home, to: '/home' },
   { id: 'stats', label: 'Στατιστικά', Icon: BarChart3 },
-  { id: 'meals', label: 'Γεύματα', Icon: UtensilsCrossed, to: '/meals' },
   { id: 'profile', label: 'Προφίλ', Icon: User, to: '/profile' },
 ]
 
@@ -232,10 +233,10 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
       </section>
 
       <section>
-        <div style={styles.sectionHead}>
-          <h2 style={styles.sectionTitle}>Γεύματα σήμερα</h2>
+        <button type="button" style={styles.sectionHeadButton} onClick={() => navigate('/meals')}>
+          <span style={styles.sectionTitle}>Γεύματα σήμερα</span>
           <ChevronRight size={20} style={{ color: 'var(--muted)' }} />
-        </div>
+        </button>
         <div style={styles.mealList}>
           {visibleMeals.map((slot) => {
             const { bg, Icon } = MEAL_STYLE[slot.id]
@@ -280,6 +281,7 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
             <span style={styles.navLabel}>{label}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
     </div>
   )
@@ -388,6 +390,12 @@ const styles = {
   },
   quickLabel: { fontSize: 12.5, fontWeight: 700, color: 'var(--text)' },
   sectionHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '24px 0 10px' },
+  sectionHeadButton: {
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    width: '100%', margin: '24px 0 10px', padding: 0, border: 'none',
+    background: 'transparent', cursor: 'pointer', textAlign: 'left',
+    color: 'var(--text)', font: 'inherit',
+  },
   sectionTitle: { margin: 0, fontSize: 18, fontWeight: 800 },
   mealList: { display: 'flex', flexDirection: 'column', gap: 10 },
   mealRow: {
@@ -407,7 +415,7 @@ const styles = {
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

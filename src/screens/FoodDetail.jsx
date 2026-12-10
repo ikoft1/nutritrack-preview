@@ -18,7 +18,7 @@ import { useState } from 'react'
 import {
   ChevronLeft, ChevronRight, Search, Barcode, Minus, Plus,
   Drumstick, Milk, Wheat, Egg,
-  Home, BarChart3, UtensilsCrossed, User,
+  Home, BarChart3, User,
 } from 'lucide-react'
 import { t } from '../i18n'
 
@@ -56,7 +56,6 @@ const RECENT = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'foodDetail.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'foodDetail.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'foodDetail.nav.meals', Icon: UtensilsCrossed },
   { id: 'profile', labelKey: 'foodDetail.nav.profile', Icon: User },
 ]
 
@@ -64,7 +63,7 @@ export default function FoodDetail() {
   const [quantity, setQuantity] = useState(120)
   const [activeMeal, setActiveMeal] = useState('lunch')
   const [activeQtyChip, setActiveQtyChip] = useState('120g')
-  const [activeTab, setActiveTab] = useState('meals')
+  const [activeTab, setActiveTab] = useState(null)
 
   const kcal = Math.round((BASE_KCAL_PER_100G * quantity) / 100)
   const kcalText = kcal.toLocaleString('el-GR')
@@ -225,6 +224,7 @@ export default function FoodDetail() {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
     </div>
   )
@@ -334,7 +334,7 @@ const styles = {
     position: 'fixed', insetInlineStart: 0, insetInlineEnd: 0,
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

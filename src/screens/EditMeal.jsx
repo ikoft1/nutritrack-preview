@@ -33,7 +33,6 @@ import {
   Trash2,
   Home,
   BarChart3,
-  UtensilsCrossed,
   User,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -175,7 +174,6 @@ const selectorIdFor = (slotId) =>
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'editMeal.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'editMeal.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'editMeal.nav.meals', Icon: UtensilsCrossed },
   { id: 'profile', labelKey: 'editMeal.nav.profile', Icon: User },
 ]
 
@@ -204,7 +202,7 @@ export default function EditMeal({ meal }) {
   const [activeQtyChip, setActiveQtyChip] = useState(
     presetIdFor(initialFood.presets, initialFood.defaultQty)
   )
-  const [activeTab, setActiveTab] = useState('meals')
+  const [activeTab, setActiveTab] = useState(null)
 
   const isInitialSlot = activeMeal === initialSlot
   const mealData = MEAL_DATA[activeMeal]
@@ -397,6 +395,7 @@ export default function EditMeal({ meal }) {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
     </div>
   )
@@ -502,7 +501,7 @@ const styles = {
     position: 'fixed', insetInlineStart: 0, insetInlineEnd: 0,
     bottom: 0, width: '100%', maxWidth: 430, marginInlineStart: 'auto', marginInlineEnd: 'auto',
     boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

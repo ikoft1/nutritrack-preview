@@ -79,13 +79,12 @@ const MEAL_STYLE = {
   snack3: { bg: 'var(--border-soft)', Icon: Apple },
 }
 
-// Bottom nav: Αρχική, Γεύματα and Προφίλ navigate to their
+// Bottom nav: Αρχική and Προφίλ navigate to their
 // routes; Στατιστικά stays presentational (no React stats
 // screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'glp1Mode.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'glp1Mode.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'glp1Mode.nav.meals', Icon: UtensilsCrossed, to: '/meals' },
   { id: 'profile', labelKey: 'glp1Mode.nav.profile', Icon: User, to: '/profile' },
 ]
 
@@ -288,6 +287,7 @@ export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
+        <span aria-hidden="true" />
       </nav>
     </div>
   )
@@ -428,7 +428,7 @@ const styles = {
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
+    display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr 1fr', alignItems: 'end', justifyItems: 'center',
     padding: '8px 8px 14px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },
