@@ -85,13 +85,15 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change }) {
         </span>
         {pill === 'glp1' ? (
           <span
-            style={{ ...styles.pill, ...(glp1Enabled ? null : styles.pillOff) }}
+            role="switch"
+            aria-checked={glp1Enabled}
+            style={{ ...styles.switch, ...(glp1Enabled ? styles.switchOn : null) }}
             onClick={(e) => {
               e.stopPropagation()
               if (onGlp1Change) onGlp1Change(!glp1Enabled)
             }}
           >
-            {t(glp1Enabled ? 'profile.account.glp1On' : 'profile.account.glp1Off')}
+            <span style={{ ...styles.switchKnob, transform: glp1Enabled ? 'translateX(18px)' : 'translateX(0)' }} />
           </span>
         ) : pill === 'credits' ? (
           <span style={styles.pill}>
@@ -226,7 +228,16 @@ const styles = {
     padding: '6px 10px', fontSize: 12, fontWeight: 700,
     whiteSpace: 'nowrap', flexShrink: 0, lineHeight: 1, cursor: 'pointer',
   },
-  pillOff: { background: 'var(--border-soft)', color: 'var(--muted)' },
+  switch: {
+    width: 46, height: 28, borderRadius: 999, flexShrink: 0, cursor: 'pointer',
+    background: 'var(--border-soft)', position: 'relative',
+  },
+  switchOn: { background: 'var(--green)' },
+  switchKnob: {
+    position: 'absolute', left: 3, top: 3, width: 22, height: 22, borderRadius: '50%',
+    background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,.25)',
+    transition: 'transform 0.2s ease',
+  },
   logout: {
     width: '100%', minHeight: 54, marginTop: 24, cursor: 'pointer',
     border: '1px solid #dc2626', background: '#fff', color: '#dc2626',
