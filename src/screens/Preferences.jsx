@@ -8,18 +8,22 @@
  *   state so Home and GLP-1 lists adapt from the shared slot table.
  *   This is what makes the GLP-1 "μικρά & συχνά" title real instead
  *   of decorative — the day was a fixed 4 meals before this setting.
- *   "Γενικά" — the 4 preference rows from the hub. Γλώσσα and
- *   Εμφάνιση open bottom sheets (same pattern as the PersonalInfo
- *   activity picker); tapping an option selects it immediately
- *   (App-level state in the repo). Ειδοποιήσεις navigates to
- *   /profile/notifications; its value is derived from App state
- *   ("Ενεργές" when any reminder is on, "Ανενεργές" when both
- *   are off). Μονάδες stays presentational until its picker exists.
- *   Language names are DATA (native names), not i18n keys.
- *   The appearance choice applies through the dark theme
- *   (globals.css :root[data-theme="dark"], resolved in App.jsx).
- *   Preview state resets on reload (App state, like GLP-1 and
- *   meals-per-day).
+ *   "Γενικά" — the 4 preference rows from the hub. Γλώσσα,
+ *   Μονάδες and Εμφάνιση open bottom sheets (same pattern as
+ *   the PersonalInfo activity picker); tapping an option selects
+ *   it immediately (App-level state in the repo). Ειδοποιήσεις
+ *   navigates to /profile/notifications; its value is derived
+ *   from App state ("Ενεργές" when any reminder is on,
+ *   "Ανενεργές" when both are off). Language names are DATA
+ *   (native names), not i18n keys. The appearance choice
+ *   applies through the dark theme (globals.css
+ *   :root[data-theme="dark"], resolved in App.jsx).
+ *   The units choice is stored and shown only — no displayed
+ *   value is converted (kg to lb, cm to in, ml to fl oz); that
+ *   conversion is a separate follow-up job, exactly like the
+ *   language switch and the dark theme were separate steps
+ *   after their pickers. Preview state resets on reload
+ *   (App state, like GLP-1 and meals-per-day).
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --border-soft, --card-bg, --muted.
@@ -47,25 +51,32 @@ const LANGUAGES = [
 ]
 
 // Appearance options: labels are i18n strings (preferences.appearance.*).
-// The choice is stored only — no dark theme exists yet (see header).
+// The choice applies through the dark theme (see header).
 const APPEARANCE_OPTIONS = [
   { id: 'auto', labelKey: 'preferences.appearance.auto' },
   { id: 'light', labelKey: 'preferences.appearance.light' },
   { id: 'dark', labelKey: 'preferences.appearance.dark' },
 ]
 
-// Γλώσσα and Εμφάνιση open a bottom sheet (sheet: 'language' /
-// 'appearance'). Ειδοποιήσεις navigates to /profile/notifications.
-// Μονάδες stays presentational until its picker exists — no
-// sheet, no navigation.
+// Units options: labels are i18n strings (preferences.units.*),
+// like the appearance options. The choice is stored and shown
+// only — no displayed value is converted (see header).
+const UNITS_OPTIONS = [
+  { id: 'metric', labelKey: 'preferences.units.metric' },
+  { id: 'imperial', labelKey: 'preferences.units.imperial' },
+]
+
+// Γλώσσα, Μονάδες and Εμφάνιση open a bottom sheet
+// (sheet: 'language' / 'units' / 'appearance'). Ειδοποιήσεις
+// navigates to /profile/notifications.
 const GENERAL_ROWS = [
   { id: 'language', labelKey: 'preferences.general.language', Icon: Globe, sheet: 'language' },
-  { id: 'units', labelKey: 'preferences.general.units', valueKey: 'preferences.general.unitsValue', Icon: Ruler },
+  { id: 'units', labelKey: 'preferences.general.units', Icon: Ruler, sheet: 'units' },
   { id: 'appearance', labelKey: 'preferences.general.appearance', Icon: Palette, sheet: 'appearance' },
   { id: 'notifications', labelKey: 'preferences.general.notifications', Icon: Bell, href: '/profile/notifications' },
 ]
 
-export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, waterRemindersOn = true, proteinReminderOn = true }) {
+export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true }) {
   const [openSheet, setOpenSheet] = useState(null)
   const navigate = useNavigate()
 
@@ -78,6 +89,8 @@ export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, lang
   const renderGeneralRow = ({ id, labelKey, valueKey, Icon, sheet, href }, index) => {
     const value = id === 'language'
       ? languageName
+      : id === 'units'
+        ? t(`preferences.units.${units}`)
       : id === 'appearance'
         ? t(`preferences.appearance.${appearance}`)
         : id === 'notifications'
@@ -205,6 +218,36 @@ export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, lang
                   <span style={styles.rowName}>{t(option.labelKey)}</span>
                 </span>
                 {appearance === option.id ? (
+                  <Check size={20} strokeWidth={2.4} style={{ color: 'var(--green)', flexShrink: 0 }} />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {openSheet === 'units' ? (
+        <div style={styles.sheetOverlay} role="presentation" onClick={() => setOpenSheet(null)}>
+          <div style={styles.sheet} role="dialog" aria-modal="true"
+            aria-label={t('preferences.units.sheetTitle')}
+            onClick={(e) => e.stopPropagation()}>
+            <div style={styles.sheetHeader}>
+              <h2 style={styles.sheetTitle}>{t('preferences.units.sheetTitle')}</h2>
+              <button type="button" style={styles.sheetClose}
+                onClick={() => setOpenSheet(null)}
+                aria-label={t('preferences.sheet.close')}>
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+            {UNITS_OPTIONS.map((option, index) => (
+              <button key={option.id} type="button"
+                onClick={() => { if (onUnitsChange) onUnitsChange(option.id); setOpenSheet(null) }}
+                style={{ ...styles.sheetRow, ...(index > 0 ? styles.rowDivider : null) }}
+                aria-pressed={units === option.id}>
+                <span style={styles.rowMain}>
+                  <span style={styles.rowName}>{t(option.labelKey)}</span>
+                </span>
+                {units === option.id ? (
                   <Check size={20} strokeWidth={2.4} style={{ color: 'var(--green)', flexShrink: 0 }} />
                 ) : null}
               </button>

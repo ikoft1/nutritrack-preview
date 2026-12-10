@@ -5,9 +5,9 @@
  * (Λογαριασμός / Προτιμήσεις / Δεδομένα / Υποστήριξη).
  * Expanded content (goals detail, GLP-1 toggle, about rows) lives
  * in sub-pages (to be built incrementally).
- * The Γλώσσα and Εμφάνιση rows open their bottom sheets in place
- * on the hub (same sheets as the Preferences page, same App state)
- * — they do not navigate. The "Γεύματα ανά ημέρα" row opens its
+ * The Γλώσσα, Εμφάνιση and Μονάδες rows open their bottom sheets
+ * in place on the hub (same sheets as the Preferences page, same
+ * App state) — they do not navigate. The "Γεύματα ανά ημέρα" row opens its
  * own bottom sheet in place on the hub too (4/5/6 options, same
  * App state as the Preferences pills) — it no longer navigates to
  * the Preferences page. When 5 or 6 meals are selected, the sheet
@@ -46,7 +46,7 @@ const ACCOUNT_ROWS = [
 
 const PREFERENCE_ROWS = [
   { id: 'language', labelKey: 'profile.settings.language', Icon: Globe },
-  { id: 'units', labelKey: 'profile.settings.units', valueKey: 'profile.settings.unitsValue', Icon: Ruler },
+  { id: 'units', labelKey: 'profile.settings.units', Icon: Ruler },
   { id: 'appearance', labelKey: 'profile.settings.appearance', Icon: Palette },
   { id: 'notifications', labelKey: 'profile.settings.notifications', Icon: Bell, href: '/profile/notifications' },
 ]
@@ -81,6 +81,17 @@ const APPEARANCE_OPTIONS = [
   { id: 'dark', labelKey: 'preferences.appearance.dark' },
 ]
 
+// Units options: labels are i18n strings (preferences.units.*),
+// like the appearance options. The choice is stored and shown;
+// no displayed value is converted (kg to lb, cm to in, ml to
+// fl oz) — that conversion is a separate follow-up job, exactly
+// like the language switch and the dark theme were separate
+// steps after their pickers.
+const UNITS_OPTIONS = [
+  { id: 'metric', labelKey: 'preferences.units.metric' },
+  { id: 'imperial', labelKey: 'preferences.units.imperial' },
+]
+
 const DATA_ROWS = [
   { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download, href: '/profile/export' },
   { id: 'privacy', labelKey: 'profile.settings.privacy', Icon: Shield, href: '/profile/privacy' },
@@ -105,7 +116,7 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, waterRemindersOn = true, proteinReminderOn = true }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
@@ -119,17 +130,20 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
   // IN PLACE on the hub too. Ειδοποιήσεις navigates to
   // /profile/notifications; its value is derived from App state —
   // "Ενεργές" when any reminder is on, "Ανενεργές" when both are
-  // off. Μονάδες has no picker yet, so it stays presentational
-  // and navigates nowhere.
-  // Language and appearance values are live: the language row
-  // shows the selected language's native name (DATA), the
-  // appearance row shows the selected option's label via
-  // t('preferences.appearance.*') — the same keys the Preferences
-  // sheet uses.
+  // off. Μονάδες opens its bottom sheet in place on the hub
+  // now (same as Γλώσσα and Εμφάνιση), so no Προτιμήσεις row
+  // is presentational for lack of a picker any more —
+  // Ειδοποιήσεις navigates to its page instead.
+  // Language, appearance and units values are live: the language
+  // row shows the selected language's native name (DATA), the
+  // appearance and units rows show the selected option's label
+  // via t('preferences.appearance.*') / t('preferences.units.*')
+  // — the same keys the Preferences sheets use.
   const preferenceRows = [
     { id: 'mealsPerDay', labelKey: 'profile.settings.mealsPerDay', Icon: UtensilsCrossed, value: mealsPerDay, sheet: 'meals' },
     ...PREFERENCE_ROWS.map((row) => {
       if (row.id === 'language') return { ...row, value: LANGUAGE_NAMES[language] || LANGUAGE_NAMES.el, sheet: 'language' }
+      if (row.id === 'units') return { ...row, value: t(`preferences.units.${units}`), sheet: 'units' }
       if (row.id === 'appearance') return { ...row, value: t(`preferences.appearance.${appearance}`), sheet: 'appearance' }
       if (row.id === 'notifications') return { ...row, value: (waterRemindersOn || proteinReminderOn) ? t('profile.settings.notificationsValue') : t('profile.settings.notificationsValueOff') }
       return row
@@ -150,8 +164,9 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
     const isGlp1Row = pill === 'glp1'
     const rowHref = isGlp1Row ? (glp1Enabled ? href : undefined) : href
     const showChevron = !(isGlp1Row && !glp1Enabled)
-    // Sheet rows (Γλώσσα, Εμφάνιση) open their bottom sheet in place
-    // on the hub; href rows navigate; the rest do nothing.
+    // Sheet rows (Γλώσσα, Μονάδες, Εμφάνιση) open their bottom
+    // sheet in place on the hub; href rows navigate; the rest do
+    // nothing.
     const onRowClick = sheet ? () => setOpenSheet(sheet) : rowHref ? () => navigate(rowHref) : undefined
     return (
       <button key={row.id} type="button"
@@ -316,6 +331,36 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
         </div>
       ) : null}
 
+      {openSheet === 'units' ? (
+        <div style={styles.sheetOverlay} role="presentation" onClick={() => setOpenSheet(null)}>
+          <div style={styles.sheet} role="dialog" aria-modal="true"
+            aria-label={t('preferences.units.sheetTitle')}
+            onClick={(e) => e.stopPropagation()}>
+            <div style={styles.sheetHeader}>
+              <h2 style={styles.sheetTitle}>{t('preferences.units.sheetTitle')}</h2>
+              <button type="button" style={styles.sheetClose}
+                onClick={() => setOpenSheet(null)}
+                aria-label={t('preferences.sheet.close')}>
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+            {UNITS_OPTIONS.map((option, index) => (
+              <button key={option.id} type="button"
+                onClick={() => { if (onUnitsChange) onUnitsChange(option.id); setOpenSheet(null) }}
+                style={{ ...styles.sheetRow, ...(index > 0 ? styles.rowDivider : null) }}
+                aria-pressed={units === option.id}>
+                <span style={styles.rowMain}>
+                  <span style={styles.rowName}>{t(option.labelKey)}</span>
+                </span>
+                {units === option.id ? (
+                  <Check size={20} strokeWidth={2.4} style={{ color: 'var(--green)', flexShrink: 0 }} />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       {openSheet === 'meals' ? (
         <div style={styles.sheetOverlay} role="presentation" onClick={() => setOpenSheet(null)}>
           <div style={styles.sheet} role="dialog" aria-modal="true"
@@ -467,9 +512,9 @@ const styles = {
     justifyContent: 'center', flexShrink: 0, marginTop: -22,
     boxShadow: '0 10px 20px rgba(29,158,117,.35)',
   },
-  // Bottom sheets (Γλώσσα / Εμφάνιση) — same pattern as the
-  // Preferences sheets: overlay click / X close, checkmark on the
-  // selected option, tap selects immediately.
+  // Bottom sheets (Γλώσσα / Μονάδες / Εμφάνιση) — same pattern
+  // as the Preferences sheets: overlay click / X close,
+  // checkmark on the selected option, tap selects immediately.
   sheetOverlay: {
     position: 'fixed', inset: 0, zIndex: 30,
     background: 'rgba(0,0,0,.45)',

@@ -108,6 +108,16 @@ export default function App() {
   const [language, setLanguage] = useState('el')
   const [appearance, setAppearance] = useState('auto')
 
+  // Units live here so Profile (hub row value and hub sheet) and
+  // Preferences (the picker) share them; production value comes
+  // from the profile/preferences. Preview default: metric.
+  // NOTE: the units choice is stored and shown only — no
+  // displayed value is converted (kg to lb, cm to in, ml to
+  // fl oz); that conversion is a separate follow-up job, exactly
+  // like the language switch and the dark theme were separate
+  // steps after their pickers.
+  const [units, setUnits] = useState('metric')
+
   // Notification reminders live here so the hub row value
   // (Ενεργές/Ανενεργές) and the Notifications page share them;
   // production values come from the profile/preferences.
@@ -142,11 +152,11 @@ export default function App() {
   const elementFor = (Component) => {
     if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === ProfileSettings) {
-      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }
     if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === Preferences) {
-      return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
+      return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }
     if (Component === Notifications) {
       return <Notifications waterRemindersOn={waterRemindersOn} onWaterRemindersChange={setWaterRemindersOn} waterIntervalHours={waterIntervalHours} onWaterIntervalChange={setWaterIntervalHours} proteinReminderOn={proteinReminderOn} onProteinReminderChange={setProteinReminderOn} proteinReminderTiming={proteinReminderTiming} onProteinReminderTimingChange={setProteinReminderTiming} mealsPerDay={mealsPerDay} />
