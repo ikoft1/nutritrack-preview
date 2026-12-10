@@ -49,7 +49,8 @@
  *   LowCreditsPopup: 0 credits blocks it (re-warns on every
  *   tap), 1–10 warns once per visit, above 10 no popup.
  *   The manual link is the non-AI path — no gate on it.
- *   Credits line (shared App balance 108/150; 1 plan =
+ *   No credits line on this screen: the shared
+ *   LowCreditsPopup warns when credits run low (1 plan =
  *   1 AI credit, verified against the Worker).
  * - InfoNote at the bottom with the Chef hub's disclaimer
  *   text (production's plan page has no disclaimer of its
@@ -115,7 +116,6 @@ const PROTEIN_GOAL = 144
 
 // Credits balance comes from App (shared with FridgeScan and
 // AiCredits) — default 108 of 150, the preview's canonical DATA.
-const CREDITS_TOTAL = 150
 
 // Example dish names per slot — EXAMPLE DATA, marked with the
 // Παράδειγμα pill. Dishes already established in the app
@@ -358,16 +358,6 @@ export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108 }) {
           {t('mealPlan.controls.manual')}
         </button>
 
-        <div style={styles.creditsRow}>
-          <span style={styles.creditsLeft}>
-            <Sparkles size={13} strokeWidth={2} />
-            <span>{t('mealPlan.controls.creditsLabel')}</span>
-          </span>
-          <span style={styles.creditsRight}>
-            <span style={styles.creditsBalance}>{aiCredits}/{CREDITS_TOTAL}</span>
-            <span style={styles.creditsCost}>{t('mealPlan.controls.creditsCost')}</span>
-          </span>
-        </div>
       </section>
 
       {/* Discreet disclaimer — same shared InfoNote as the Chef
@@ -617,25 +607,6 @@ const styles = {
     textAlign: 'center',
     cursor: 'pointer',
   },
-  creditsRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingTop: 12,
-    borderTop: '1px solid var(--border-soft)',
-  },
-  creditsLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    fontSize: 14,
-    fontWeight: 700,
-    color: 'var(--green)',
-  },
-  creditsRight: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 },
-  creditsBalance: { fontSize: 14, fontWeight: 800, color: 'var(--green)' },
-  creditsCost: { fontSize: 12, fontWeight: 500, color: 'var(--muted)' },
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
