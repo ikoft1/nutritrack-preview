@@ -85,9 +85,15 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
 
   const renderRow = (row, index) => {
     const { labelKey, valueKey, value, pill, Icon, href } = row
+    // The GLP-1 row opens /glp1 only while GLP-1 is ON. With the mode
+    // off there is nothing to open, so the row must not navigate and
+    // must not show a chevron (a chevron promises navigation).
+    const isGlp1Row = pill === 'glp1'
+    const rowHref = isGlp1Row ? (glp1Enabled ? href : undefined) : href
+    const showChevron = !(isGlp1Row && !glp1Enabled)
     return (
       <button key={row.id} type="button"
-        onClick={href ? () => navigate(href) : undefined}
+        onClick={rowHref ? () => navigate(rowHref) : undefined}
         style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
         <span style={styles.rowIcon}>
           <Icon size={19} strokeWidth={2} />
@@ -116,7 +122,11 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
         ) : value ? (
           <span style={styles.rowValue}>{value}</span>
         ) : null}
-        <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+        {showChevron ? (
+          <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+        ) : (
+          <span aria-hidden="true" style={styles.chevronSpacer} />
+        )}
       </button>
     )
   }
@@ -235,6 +245,8 @@ const styles = {
     fontSize: 14, fontWeight: 600, color: 'var(--muted)',
     whiteSpace: 'nowrap', flexShrink: 0,
   },
+  // Keeps the switch aligned when a row has no chevron (GLP-1 off).
+  chevronSpacer: { width: 18, height: 18, flexShrink: 0 },
   pill: {
     background: '#dff2e6', color: '#116644', borderRadius: 999,
     padding: '6px 10px', fontSize: 12, fontWeight: 700,
