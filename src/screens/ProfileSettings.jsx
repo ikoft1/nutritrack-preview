@@ -48,7 +48,7 @@ const PREFERENCE_ROWS = [
   { id: 'language', labelKey: 'profile.settings.language', Icon: Globe },
   { id: 'units', labelKey: 'profile.settings.units', valueKey: 'profile.settings.unitsValue', Icon: Ruler },
   { id: 'appearance', labelKey: 'profile.settings.appearance', Icon: Palette },
-  { id: 'notifications', labelKey: 'profile.settings.notifications', valueKey: 'profile.settings.notificationsValue', Icon: Bell },
+  { id: 'notifications', labelKey: 'profile.settings.notifications', Icon: Bell, href: '/profile/notifications' },
 ]
 
 // Language names are DATA (proper nouns in their native form),
@@ -105,7 +105,7 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, waterRemindersOn = true, proteinReminderOn = true }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
@@ -116,8 +116,11 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
   // not navigate to the Preferences page (tapping it used to open
   // that page, which leads with the meal setting — that was the
   // bug). The Γλώσσα and Εμφάνιση rows open their bottom sheets
-  // IN PLACE on the hub too. Μονάδες and Ειδοποιήσεις have no
-  // pickers yet, so they stay presentational and navigate nowhere.
+  // IN PLACE on the hub too. Ειδοποιήσεις navigates to
+  // /profile/notifications; its value is derived from App state —
+  // "Ενεργές" when any reminder is on, "Ανενεργές" when both are
+  // off. Μονάδες has no picker yet, so it stays presentational
+  // and navigates nowhere.
   // Language and appearance values are live: the language row
   // shows the selected language's native name (DATA), the
   // appearance row shows the selected option's label via
@@ -128,6 +131,7 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
     ...PREFERENCE_ROWS.map((row) => {
       if (row.id === 'language') return { ...row, value: LANGUAGE_NAMES[language] || LANGUAGE_NAMES.el, sheet: 'language' }
       if (row.id === 'appearance') return { ...row, value: t(`preferences.appearance.${appearance}`), sheet: 'appearance' }
+      if (row.id === 'notifications') return { ...row, value: (waterRemindersOn || proteinReminderOn) ? t('profile.settings.notificationsValue') : t('profile.settings.notificationsValueOff') }
       return row
     }),
   ]

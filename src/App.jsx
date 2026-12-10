@@ -15,6 +15,7 @@ import Privacy from './screens/Privacy'
 import Help from './screens/Help'
 import DataExport from './screens/DataExport'
 import About from './screens/About'
+import Notifications from './screens/Notifications'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -37,6 +38,7 @@ const SUB_PAGES = [
   { path: '/profile/export', label: 'Data Export', parent: 'Profile', component: DataExport },
   { path: '/profile/about', label: 'About', parent: 'Profile', component: About },
   { path: '/profile/terms', label: 'Terms', parent: 'Profile', component: Terms },
+  { path: '/profile/notifications', label: '🔔 Notifications', parent: 'Profile', component: Notifications },
 ]
 
 function Index() {
@@ -106,6 +108,20 @@ export default function App() {
   const [language, setLanguage] = useState('el')
   const [appearance, setAppearance] = useState('auto')
 
+  // Notification reminders live here so the hub row value
+  // (Ενεργές/Ανενεργές) and the Notifications page share them;
+  // production values come from the profile/preferences.
+  // Water: every 1–6 hours, 08:00–22:00, only below 80% of the
+  // daily target. Protein: default ON when GLP-1 is ON (the
+  // useState initial value below); after that the user's toggle
+  // wins — flipping GLP-1 does not force it back. Protein
+  // timing: 'afternoon' (one reminder at 18:00) or 'beforeMeals'
+  // (before every meal slot); default afternoon.
+  const [waterRemindersOn, setWaterRemindersOn] = useState(true)
+  const [waterIntervalHours, setWaterIntervalHours] = useState(2)
+  const [proteinReminderOn, setProteinReminderOn] = useState(glp1Enabled)
+  const [proteinReminderTiming, setProteinReminderTiming] = useState('afternoon')
+
   // Theme: resolve the appearance choice to 'light' | 'dark' and
   // set it as data-theme on the document root, so the
   // :root[data-theme="dark"] tokens in globals.css reach every
@@ -126,11 +142,14 @@ export default function App() {
   const elementFor = (Component) => {
     if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === ProfileSettings) {
-      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }
     if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === Preferences) {
-      return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
+      return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
+    }
+    if (Component === Notifications) {
+      return <Notifications waterRemindersOn={waterRemindersOn} onWaterRemindersChange={setWaterRemindersOn} waterIntervalHours={waterIntervalHours} onWaterIntervalChange={setWaterIntervalHours} proteinReminderOn={proteinReminderOn} onProteinReminderChange={setProteinReminderOn} proteinReminderTiming={proteinReminderTiming} onProteinReminderTimingChange={setProteinReminderTiming} mealsPerDay={mealsPerDay} />
     }
     return <Component />
   }

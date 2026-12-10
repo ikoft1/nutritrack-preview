@@ -11,14 +11,15 @@
  *   "Γενικά" — the 4 preference rows from the hub. Γλώσσα and
  *   Εμφάνιση open bottom sheets (same pattern as the PersonalInfo
  *   activity picker); tapping an option selects it immediately
- *   (App-level state in the repo). Μονάδες and Ειδοποιήσεις stay
- *   presentational until their pickers exist.
+ *   (App-level state in the repo). Ειδοποιήσεις navigates to
+ *   /profile/notifications; its value is derived from App state
+ *   ("Ενεργές" when any reminder is on, "Ανενεργές" when both
+ *   are off). Μονάδες stays presentational until its picker exists.
  *   Language names are DATA (native names), not i18n keys.
- *   The appearance choice is stored only — there is no dark
- *   theme in the design system yet, so selecting "Σκοτεινό"
- *   changes nothing visually for now; production applies the
- *   choice later. Preview state resets on reload (App state,
- *   like GLP-1 and meals-per-day).
+ *   The appearance choice applies through the dark theme
+ *   (globals.css :root[data-theme="dark"], resolved in App.jsx).
+ *   Preview state resets on reload (App state, like GLP-1 and
+ *   meals-per-day).
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --border-soft, --card-bg, --muted.
@@ -29,6 +30,7 @@
  * document direction (Arabic).
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Globe, Ruler, Palette, Bell, Check, X } from 'lucide-react'
 import { t } from '../i18n'
 import { MEALS_PER_DAY_OPTIONS } from '../data/mealSlots'
@@ -53,17 +55,19 @@ const APPEARANCE_OPTIONS = [
 ]
 
 // Γλώσσα and Εμφάνιση open a bottom sheet (sheet: 'language' /
-// 'appearance'). Μονάδες and Ειδοποιήσεις stay presentational
-// until their pickers exist — no sheet, no navigation.
+// 'appearance'). Ειδοποιήσεις navigates to /profile/notifications.
+// Μονάδες stays presentational until its picker exists — no
+// sheet, no navigation.
 const GENERAL_ROWS = [
   { id: 'language', labelKey: 'preferences.general.language', Icon: Globe, sheet: 'language' },
   { id: 'units', labelKey: 'preferences.general.units', valueKey: 'preferences.general.unitsValue', Icon: Ruler },
   { id: 'appearance', labelKey: 'preferences.general.appearance', Icon: Palette, sheet: 'appearance' },
-  { id: 'notifications', labelKey: 'preferences.general.notifications', valueKey: 'preferences.general.notificationsValue', Icon: Bell },
+  { id: 'notifications', labelKey: 'preferences.general.notifications', Icon: Bell, href: '/profile/notifications' },
 ]
 
-export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange }) {
+export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, waterRemindersOn = true, proteinReminderOn = true }) {
   const [openSheet, setOpenSheet] = useState(null)
+  const navigate = useNavigate()
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -71,12 +75,14 @@ export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, lang
 
   const languageName = (LANGUAGES.find((l) => l.id === language) || LANGUAGES[0]).name
 
-  const renderGeneralRow = ({ id, labelKey, valueKey, Icon, sheet }, index) => {
+  const renderGeneralRow = ({ id, labelKey, valueKey, Icon, sheet, href }, index) => {
     const value = id === 'language'
       ? languageName
       : id === 'appearance'
         ? t(`preferences.appearance.${appearance}`)
-        : valueKey ? t(valueKey) : null
+        : id === 'notifications'
+          ? (waterRemindersOn || proteinReminderOn) ? t('preferences.general.notificationsValue') : t('preferences.general.notificationsValueOff')
+          : valueKey ? t(valueKey) : null
     const rowInner = (
       <>
         <span style={styles.rowIcon}>
@@ -92,6 +98,14 @@ export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, lang
     if (sheet) {
       return (
         <button key={id} type="button" onClick={() => setOpenSheet(sheet)}
+          style={{ ...styles.row, ...styles.rowButton, ...(index > 0 ? styles.rowDivider : null) }}>
+          {rowInner}
+        </button>
+      )
+    }
+    if (href) {
+      return (
+        <button key={id} type="button" onClick={() => navigate(href)}
           style={{ ...styles.row, ...styles.rowButton, ...(index > 0 ? styles.rowDivider : null) }}>
           {rowInner}
         </button>
