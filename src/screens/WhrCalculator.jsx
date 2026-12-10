@@ -43,6 +43,12 @@
  * BMI is deliberately NOT here: it belongs in the future
  * Weight screen, not in the WHR calculator.
  *
+ * Typed inputs keep a per-field draft while focused: the input
+ * shows the typed text verbatim and the number is rounded and
+ * clamped only on blur. (Formatting the value on every
+ * keystroke corrupted typing — "105" became "1,1", then
+ * clamped to "10,0" on blur. Fixed 2026-12-11.)
+ *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * New strings via t('calculators.whr.*'); sex labels from
  * personalInfo.fields.*; the example pill from recipe.example;
@@ -96,6 +102,22 @@ function categoryFor(whr, sex) {
   return 'high'
 }
 
+// Parse typed text leniently: digits with an optional single
+// decimal separator (',' or '.'). Returns null when the text
+// holds no number yet (empty, or a lone separator).
+function parseTypedNumber(text) {
+  const cleaned = String(text).trim().replace(',', '.')
+  if (cleaned === '' || cleaned === '.') return null
+  if (!/^\d*\.?\d*$/.test(cleaned)) return null
+  const n = parseFloat(cleaned)
+  return Number.isNaN(n) ? null : n
+}
+
+// Plain editable text for a metric value: "88,5", not "88,5 cm".
+const plainMetric = (value) => (value === null ? '' : String(value).replace('.', ','))
+// Plain editable text for an imperial value in inches: "34,6".
+const plainInches = (cm) => String(round1(cmToInches(cm))).replace('.', ',')
+
 const CATEGORY_COLOR = {
   low: 'var(--success)',
   mod: 'var(--warning)',
@@ -109,6 +131,18 @@ export default function WhrCalculator({ units = 'metric' }) {
   const [waist, setWaist] = useState(EXAMPLE.waist)
   const [hip, setHip] = useState(EXAMPLE.hip)
   const [focusedField, setFocusedField] = useState(null)
+  // Draft text per field while it is being typed into. See the
+  // header note: the draft is what the input shows while
+  // focused; the numeric state is updated live from the parse,
+  // and rounded + clamped only on blur.
+  const [drafts, setDrafts] = useState({})
+  const draftFor = (field) => drafts[field]
+  const setDraft = (field, value) => setDrafts((prev) => ({ ...prev, [field]: value }))
+  const clearDraft = (field) => setDrafts((prev) => {
+    const next = { ...prev }
+    delete next[field]
+    return next
+  })
   // Optional measurements: blank by default (null = no value).
   const [chest, setChest] = useState(null)
   const [arm, setArm] = useState(null)
@@ -136,7 +170,21 @@ export default function WhrCalculator({ units = 'metric' }) {
 
   const clamp = (cm) => Math.min(MAX_CM, Math.max(MIN_CM, cm))
 
+  const handleFocus = (field) => {
+    setFocusedField(field)
+    if (field === 'waist' || field === 'hip') {
+      const value = field === 'waist' ? waist : hip
+      setDraft(field, units === 'imperial' ? plainInches(value) : plainMetric(value))
+      return
+    }
+    const value = optValue(field)
+    setDraft(field, value === null
+      ? ''
+      : (units === 'imperial' ? plainInches(value) : plainMetric(value)))
+  }
+
   const handleStep = (field, direction) => {
+    clearDraft(field)
     const current = field === 'waist' ? waist : hip
     const set = field === 'waist' ? setWaist : setHip
     const raw = units === 'imperial'
@@ -146,50 +194,56 @@ export default function WhrCalculator({ units = 'metric' }) {
   }
 
   const handleTyped = (field, rawText) => {
+    if (draftFor(field) !== undefined) setDraft(field, rawText)
+    const parsed = parseTypedNumber(rawText)
     const set = field === 'waist' ? setWaist : setHip
-    const parsed = parseFloat(String(rawText).replace(',', '.'))
-    if (Number.isNaN(parsed)) {
+    if (parsed === null) {
       set(0)
       return
     }
     if (units === 'imperial') {
-      set(round1(inchesToCm(parsed)))
+      set(inchesToCm(parsed))
       return
     }
-    set(round1(parsed))
+    set(parsed)
   }
 
   const handleTypedBlur = (field) => {
     setFocusedField(null)
+    clearDraft(field)
     const current = field === 'waist' ? waist : hip
     const set = field === 'waist' ? setWaist : setHip
-    set(clamp(current))
+    set(clamp(round1(current)))
   }
 
   const optValue = (field) => (field === 'chest' ? chest : field === 'arm' ? arm : thigh)
   const optSet = (field) => (field === 'chest' ? setChest : field === 'arm' ? setArm : setThigh)
 
   const handleOptTyped = (field, rawText) => {
-    const parsed = parseFloat(String(rawText).replace(',', '.'))
-    if (Number.isNaN(parsed)) {
+    if (draftFor(field) !== undefined) setDraft(field, rawText)
+    const parsed = parseTypedNumber(rawText)
+    if (parsed === null) {
       optSet(field)(null)
       return
     }
     if (units === 'imperial') {
-      optSet(field)(round1(inchesToCm(parsed)))
+      optSet(field)(inchesToCm(parsed))
       return
     }
-    optSet(field)(round1(parsed))
+    optSet(field)(parsed)
   }
 
   const handleOptBlur = (field) => {
     setFocusedField(null)
+    clearDraft(field)
     const current = optValue(field)
     if (current === null) return
-    optSet(field)(Math.min(OPT_MAX_CM, Math.max(OPT_MIN_CM, current)))
+    optSet(field)(Math.min(OPT_MAX_CM, Math.max(OPT_MIN_CM, round1(current))))
   }
 
   const displayOptValue = (field) => {
+    const draft = draftFor(field)
+    if (draft !== undefined) return draft
     const value = optValue(field)
     if (value === null || value <= 0) return ''
     if (units === 'imperial') return `${fmt1(cmToInches(value))}"`
@@ -197,6 +251,8 @@ export default function WhrCalculator({ units = 'metric' }) {
   }
 
   const displayValue = (field) => {
+    const draft = draftFor(field)
+    if (draft !== undefined) return draft
     const value = field === 'waist' ? waist : hip
     if (units === 'imperial') {
       return value > 0 ? `${fmt1(cmToInches(value))}"` : ''
@@ -219,7 +275,7 @@ export default function WhrCalculator({ units = 'metric' }) {
           <input type="text" inputMode="decimal"
             value={displayValue(field)}
             onChange={(e) => handleTyped(field, e.target.value)}
-            onFocus={() => setFocusedField(field)}
+            onFocus={() => handleFocus(field)}
             onBlur={() => handleTypedBlur(field)}
             aria-label={t(labelKey)}
             style={{
@@ -252,7 +308,7 @@ export default function WhrCalculator({ units = 'metric' }) {
         <input type="text" inputMode="decimal"
           value={displayOptValue(field)}
           onChange={(e) => handleOptTyped(field, e.target.value)}
-          onFocus={() => setFocusedField(field)}
+          onFocus={() => handleFocus(field)}
           onBlur={() => handleOptBlur(field)}
           aria-label={t(labelKey)}
           style={{

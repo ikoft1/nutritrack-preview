@@ -40,6 +40,12 @@
  * disclaimer lives behind the shared InfoNote trigger
  * (production's exact wording). No credits row anywhere.
  *
+ * Typed inputs keep a per-field draft while focused: the input
+ * shows the typed text verbatim and the number is normalized
+ * only on blur. (Formatting the value on every keystroke
+ * corrupted typing — "87,5" became "8,1", then clamped to
+ * the minimum on blur. Fixed 2026-12-11.)
+ *
  * Units: the state stays metric (kg, cm) — imperial (lb,
  * ft/in) is display-only, via ../lib/units (same as
  * PersonalInfo). Macro grams and kcal never convert.
@@ -144,6 +150,22 @@ function stepInfoFor(row, units) {
     : { step: WEIGHT_STEP_KG, min: 30, decimal: true, unitKey: 'personalInfo.units.kg' }
 }
 
+// Parse typed text leniently: digits with an optional single
+// decimal separator (',' or '.'). Returns null when the text
+// holds no number yet (empty, or a lone separator).
+function parseTypedNumber(text) {
+  const cleaned = String(text).trim().replace(',', '.')
+  if (cleaned === '' || cleaned === '.') return null
+  if (!/^\d*\.?\d*$/.test(cleaned)) return null
+  const n = parseFloat(cleaned)
+  return Number.isNaN(n) ? null : n
+}
+
+// Plain editable text for a metric value: "99,1", not "99,1 kg".
+const plainMetric = (value) => String(value).replace('.', ',')
+// Plain editable text for a weight in lb: "218,5".
+const plainLb = (kg) => String(round1(kgToLb(kg))).replace('.', ',')
+
 // Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Προφίλ active.
 // Στατιστικά stays presentational (no React stats screen yet).
 const NAV_ITEMS = [
@@ -167,6 +189,18 @@ export default function CalorieCalculator({ units = 'metric' }) {
   const [showAgeGate, setShowAgeGate] = useState(false)
   const [showActivitySheet, setShowActivitySheet] = useState(false)
   const [focusedField, setFocusedField] = useState(null)
+  // Draft text per field while it is being typed into. See the
+  // header note: the draft is what the input shows while
+  // focused; the numeric state is updated live from the parse,
+  // and normalized only on blur.
+  const [drafts, setDrafts] = useState({})
+  const draftFor = (field) => drafts[field]
+  const setDraft = (field, value) => setDrafts((prev) => ({ ...prev, [field]: value }))
+  const clearDraft = (field) => setDrafts((prev) => {
+    const next = { ...prev }
+    delete next[field]
+    return next
+  })
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -184,7 +218,22 @@ export default function CalorieCalculator({ units = 'metric' }) {
   const update = (field, value) =>
     setInputs((prev) => ({ ...prev, [field]: value }))
 
+  const handleFocus = (row) => {
+    setFocusedField(row.field)
+    const value = Number(inputs[row.field]) || 0
+    if (row.field === 'height' && units === 'imperial') {
+      setDraft(row.field, formatHeight(value, 'imperial'))
+      return
+    }
+    if (row.field === 'weight' && units === 'imperial') {
+      setDraft(row.field, plainLb(value))
+      return
+    }
+    setDraft(row.field, plainMetric(value))
+  }
+
   const handleStep = (row, direction) => {
+    clearDraft(row.field)
     const info = stepInfoFor(row, units)
     const current = Number(inputs[row.field]) || 0
     let raw
@@ -205,6 +254,7 @@ export default function CalorieCalculator({ units = 'metric' }) {
 
   const handleTyped = (row, rawText) => {
     const info = stepInfoFor(row, units)
+    if (draftFor(row.field) !== undefined) setDraft(row.field, rawText)
     if (row.field === 'height' && units === 'imperial') {
       const inches = parseHeightInches(rawText)
       if (inches === null) {
@@ -214,8 +264,8 @@ export default function CalorieCalculator({ units = 'metric' }) {
       update(row.field, round1(inchesToCm(inches)))
       return
     }
-    const parsed = parseFloat(String(rawText).replace(',', '.'))
-    if (Number.isNaN(parsed)) {
+    const parsed = parseTypedNumber(rawText)
+    if (parsed === null) {
       update(row.field, 0)
       return
     }
@@ -223,20 +273,30 @@ export default function CalorieCalculator({ units = 'metric' }) {
       update(row.field, round2(lbToKg(parsed)))
       return
     }
-    update(row.field, info.decimal ? round1(parsed) : Math.round(parsed))
+    update(row.field, info.decimal ? parsed : Math.round(parsed))
   }
 
   const handleTypedBlur = (row) => {
     setFocusedField(null)
+    clearDraft(row.field)
     const info = stepInfoFor(row, units)
     const current = Number(inputs[row.field]) || 0
-    if (current < info.min) {
+    // Weight (metric) is stored exact while typing; normalize to
+    // 1 decimal on blur, like the old round-on-change behaviour.
+    const normalized = row.field === 'weight' && units !== 'imperial'
+      ? round1(current)
+      : current
+    if (normalized < info.min) {
       update(row.field, info.min)
       if (row.field === 'age') setShowAgeGate(true)
+      return
     }
+    if (normalized !== current) update(row.field, normalized)
   }
 
   const displayValue = (row) => {
+    const draft = draftFor(row.field)
+    if (draft !== undefined) return draft
     const value = Number(inputs[row.field]) || 0
     if (row.field === 'height' && units === 'imperial') return formatHeight(value, 'imperial')
     if (row.field === 'weight' && units === 'imperial') {
@@ -265,7 +325,7 @@ export default function CalorieCalculator({ units = 'metric' }) {
           <input type="text" inputMode={row.field === 'height' && units === 'imperial' ? 'text' : (info.decimal ? 'decimal' : 'numeric')}
             value={displayValue(row)}
             onChange={(e) => handleTyped(row, e.target.value)}
-            onFocus={() => setFocusedField(row.field)}
+            onFocus={() => handleFocus(row)}
             onBlur={() => handleTypedBlur(row)}
             aria-label={t(row.labelKey)}
             style={{
