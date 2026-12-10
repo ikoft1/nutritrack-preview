@@ -32,7 +32,7 @@ import {
   Milk,
   Trash2,
   Home,
-  BarChart3,
+  BarChart3, ChefHat,
   User,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -174,6 +174,7 @@ const selectorIdFor = (slotId) =>
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'editMeal.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'editMeal.nav.stats', Icon: BarChart3 },
+  { id: 'chef', labelKey: 'editMeal.nav.chef', Icon: ChefHat },
   { id: 'profile', labelKey: 'editMeal.nav.profile', Icon: User },
 ]
 
@@ -395,7 +396,6 @@ export default function EditMeal({ meal }) {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <span aria-hidden="true" />
       </nav>
     </div>
   )

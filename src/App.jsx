@@ -25,6 +25,7 @@ const SCREENS = [
   { path: '/meals', label: '🍽️ Meals list', component: MealsList },
   { path: '/food-detail', label: '➕ Add Food (FoodDetail)', component: FoodDetail },
   { path: '/profile', label: '👤 Profile & Settings', component: ProfileSettings },
+  { path: '/chef', label: '👨‍🍳 My Chef', component: ChefScreen },
 ]
 
 // Sub-pages (reached via navigation, listed below with hint)
@@ -42,7 +43,6 @@ const SUB_PAGES = [
   { path: '/profile/about', label: 'About', parent: 'Profile', component: About },
   { path: '/profile/terms', label: 'Terms', parent: 'Profile', component: Terms },
   { path: '/profile/notifications', label: '🔔 Notifications', parent: 'Profile', component: Notifications },
-  { path: '/chef', label: '👨‍🍳 My Chef', parent: 'Home', component: ChefScreen },
 ]
 
 function Index() {

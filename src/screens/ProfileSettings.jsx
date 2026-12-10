@@ -22,7 +22,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Home, BarChart3, Plus, UtensilsCrossed, User,
+  Home, BarChart3, ChefHat, Plus, UtensilsCrossed, User,
   ChevronRight, ChevronLeft,
   Scale, Syringe, Sparkles,
   Globe, Ruler, Palette, Bell,
@@ -115,6 +115,7 @@ const SECTIONS = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
+  { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
@@ -271,7 +272,6 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <span aria-hidden="true" />
       </nav>
 
       {openSheet === 'language' ? (

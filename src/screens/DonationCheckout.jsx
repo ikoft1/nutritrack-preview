@@ -35,7 +35,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Home, BarChart3, Plus, User,
+  Home, BarChart3, ChefHat, Plus, User,
   ChevronLeft, ChevronRight, Check, Lock, Coffee,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -53,6 +53,7 @@ const PAY_METHODS = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'donationCheckout.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'donationCheckout.nav.stats', Icon: BarChart3 },
+  { id: 'chef', labelKey: 'donationCheckout.nav.chef', Icon: ChefHat },
   { id: 'profile', labelKey: 'donationCheckout.nav.profile', Icon: User },
 ]
 
@@ -185,7 +186,6 @@ export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = f
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <span aria-hidden="true" />
       </nav>
     </div>
   )

@@ -52,7 +52,7 @@ import { t } from '../i18n'
 import { slotsFor } from '../data/mealSlots'
 import {
   Home,
-  BarChart3,
+  BarChart3, ChefHat,
   Plus,
   User,
   ChevronRight,
@@ -91,6 +91,7 @@ const MEAL_STYLE = {
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'meals.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'meals.nav.stats', Icon: BarChart3 },
+  { id: 'chef', labelKey: 'meals.nav.chef', Icon: ChefHat, to: '/chef' },
   { id: 'profile', labelKey: 'meals.nav.profile', Icon: User, to: '/profile' },
 ]
 
@@ -213,7 +214,6 @@ export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
             <span style={styles.navLabel}>{t(item.labelKey)}</span>
           </button>
         ))}
-        <span aria-hidden="true" />
       </nav>
     </div>
   )

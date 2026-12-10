@@ -30,7 +30,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Home, BarChart3, Plus, User,
+  Home, BarChart3, ChefHat, Plus, User,
   ChevronLeft, ChevronRight, ChevronDown, Check,
   Sparkles, Camera, CalendarDays, BookOpen, ShieldCheck, Zap,
 } from 'lucide-react'
@@ -69,6 +69,7 @@ const FAQ_ITEMS = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'aiCredits.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'aiCredits.nav.stats', Icon: BarChart3 },
+  { id: 'chef', labelKey: 'aiCredits.nav.chef', Icon: ChefHat },
   { id: 'profile', labelKey: 'aiCredits.nav.profile', Icon: User },
 ]
 
@@ -232,7 +233,6 @@ export default function AiCredits() {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <span aria-hidden="true" />
       </nav>
     </div>
   )
