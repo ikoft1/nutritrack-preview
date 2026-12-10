@@ -32,8 +32,14 @@
  * No disclaimer on this screen: production's flow has none
  * here either — the Chef hub's disclaimer covers it.
  *
- * Route /chef/fridge (SUB_PAGES, parent 'Chef'); back goes
- * to /chef. Bottom nav Σεφ active.
+ * Route /chef/fridge (SUB_PAGES, parent 'Chef'); back
+ * returns to the screen you came from — navigate(-1),
+ * the router's history-back: the Chef hub when opened
+ * from the hub's fridge card, the MealPlan screen when
+ * opened from the plan's Φωτογράφισε button. (The old
+ * hardcoded navigate('/chef') was a bug: plan → fridge
+ * → back landed on the hub instead of the plan.)
+ * Bottom nav Σεφ active.
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --macro-protein: #1D9E75,
@@ -107,10 +113,10 @@ export default function FridgeScan() {
 
   return (
     <div style={styles.screen}>
-      {/* Header — back to the Chef hub + h1 + one-line subtitle */}
+      {/* Header — back to the screen you came from + h1 + one-line subtitle */}
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('fridgeScan.header.back')}
-          onClick={() => navigate('/chef')}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={20} strokeWidth={2} />
         </button>
         <div style={styles.headerText}>
