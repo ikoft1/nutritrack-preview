@@ -7,6 +7,7 @@ import GoalsMacros from './screens/GoalsMacros'
 import PersonalInfo from './screens/PersonalInfo'
 import Glp1Mode from './screens/Glp1Mode'
 import EditMeal from './screens/EditMeal'
+import Preferences from './screens/Preferences'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -21,6 +22,7 @@ const SUB_PAGES = [
   { path: '/profile/goals-macros', label: '⚖️ Goals & Macros', parent: 'Profile', component: GoalsMacros },
   { path: '/glp1', label: 'GLP-1 Mode', parent: 'Profile', component: Glp1Mode },
   { path: '/meal-detail/:slot', label: 'Edit Meal', parent: 'GLP-1', component: EditMeal },
+  { path: '/profile/preferences', label: 'Preferences', parent: 'Profile', component: Preferences },
 ]
 
 function Index() {
@@ -63,10 +65,19 @@ export default function App() {
   // production default is OFF until the user enables it (the value comes from the profile)
   const [glp1Enabled, setGlp1Enabled] = useState(true)
 
+  // Meals per day (4/5/6, default 4) lives here so the Preferences page
+  // (the setting) and Home + GLP-1 (the lists) share it; production
+  // value comes from the profile/preferences
+  const [mealsPerDay, setMealsPerDay] = useState(4)
+
   const elementFor = (Component) => {
-    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} />
+    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} />
     if (Component === ProfileSettings) {
       return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} />
+    }
+    if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} />
+    if (Component === Preferences) {
+      return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} />
     }
     return <Component />
   }

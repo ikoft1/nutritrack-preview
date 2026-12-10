@@ -6,9 +6,14 @@
  * Adaptive: με glp1Enabled το ring γίνεται πρωτεΐνη πρώτα (96/144g),
  * εμφανίζεται η γραμμή δόσης (tap → /glp1), και κάτω από τα macros
  * υπάρχει η γραμμή νερού (1,2 / 3,5 L, +/−200 ml ανά tap, στόχος από τους στόχους: 35 ml/kg).
+ * Meals render from the shared slot table (../data/mealSlots.js),
+ * sliced by the mealsPerDay prop (4/5/6, default 4) from the
+ * Preferences setting; at 4 the snack is 11:00 (was 16:30) so Home
+ * and GLP-1 share one day structure. Meal rows tap → /meal-detail/:slot.
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { slotsFor } from '../data/mealSlots'
 import {
   Home, BarChart3, Plus, Minus, UtensilsCrossed, User,
   Camera, Barcode, Search, Mic,
@@ -53,12 +58,17 @@ const QUICK_ACTIONS = [
   { id: 'voice', label: 'Φωνή', Icon: Mic },
 ]
 
-const MEALS = [
-  { id: 'breakfast', label: 'Πρωινό', kcal: 620, time: '08:30', bg: '#ffe9b8', Icon: Croissant },
-  { id: 'lunch', label: 'Μεσημεριανό', kcal: 890, time: '13:15', bg: '#d4e8d7', Icon: Salad },
-  { id: 'snack', label: 'Σνακ', kcal: 180, time: '16:30', bg: '#e9d5ff', Icon: Apple },
-  { id: 'dinner', label: 'Βραδινό', kcal: 340, time: '—', bg: '#d8e4f5', Icon: Soup },
-]
+// Tile colour + icon per slot (presentation stays per-screen:
+// GLP-1 uses different icons for the same slots). snack2/snack3
+// are snacks, so they reuse the snack tile/icon.
+const MEAL_STYLE = {
+  breakfast: { bg: '#ffe9b8', Icon: Croissant },
+  snack: { bg: '#e9d5ff', Icon: Apple },
+  lunch: { bg: '#d4e8d7', Icon: Salad },
+  dinner: { bg: '#d8e4f5', Icon: Soup },
+  snack2: { bg: '#e9d5ff', Icon: Apple },
+  snack3: { bg: '#e9d5ff', Icon: Apple },
+}
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Αρχική', Icon: Home },
@@ -67,10 +77,14 @@ const NAV_ITEMS = [
   { id: 'profile', label: 'Προφίλ', Icon: User },
 ]
 
-export default function HomeScreen({ glp1Enabled = false }) {
+export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4 }) {
   const [activeTab, setActiveTab] = useState('home')
   const [waterMl, setWaterMl] = useState(WATER_START_ML)
   const navigate = useNavigate()
+
+  // Meal rows come from the shared slot table, sliced to the
+  // "Γεύματα ανά ημέρα" setting (4/5/6, default 4).
+  const visibleMeals = slotsFor(mealsPerDay)
 
   const ringSize = 240
   const strokeWidth = 14
@@ -212,19 +226,26 @@ export default function HomeScreen({ glp1Enabled = false }) {
           <ChevronRight size={20} style={{ color: 'var(--muted)' }} />
         </div>
         <div style={styles.mealList}>
-          {MEALS.map(({ id, label, kcal, time, bg, Icon }) => (
-            <button key={id} type="button" style={styles.mealRow}>
-              <span style={{ ...styles.mealTile, background: bg }}>
-                <Icon size={22} strokeWidth={2} />
-              </span>
-              <span style={styles.mealMain}>
-                <span style={styles.mealName}>{label}</span>
-                {time ? <span style={styles.mealTime}>{time}</span> : null}
-              </span>
-              <span style={styles.mealKcal}>{kcal} kcal</span>
-              <ChevronRight size={18} style={{ color: 'var(--muted)' }} />
-            </button>
-          ))}
+          {visibleMeals.map((slot) => {
+            const { bg, Icon } = MEAL_STYLE[slot.id]
+            // Planned (not yet eaten) slots show "—" for time, the
+            // Home screen's existing convention (cf. dinner).
+            const displayTime = slot.protein != null ? slot.time : '—'
+            return (
+              <button key={slot.id} type="button" style={styles.mealRow}
+                onClick={() => navigate(`/meal-detail/${slot.id}`)}>
+                <span style={{ ...styles.mealTile, background: bg }}>
+                  <Icon size={22} strokeWidth={2} />
+                </span>
+                <span style={styles.mealMain}>
+                  <span style={styles.mealName}>{slot.label}</span>
+                  <span style={styles.mealTime}>{displayTime}</span>
+                </span>
+                <span style={styles.mealKcal}>{slot.kcal} kcal</span>
+                <ChevronRight size={18} style={{ color: 'var(--muted)' }} />
+              </button>
+            )
+          })}
         </div>
       </section>
 

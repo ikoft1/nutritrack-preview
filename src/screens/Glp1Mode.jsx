@@ -4,7 +4,9 @@
  * Ported from the HTML mockup (glp-1-mode-screen): protein-first ring
  * 96/144g with calories line, dose card (next dose Friday 09:00,
  * "in 2 days" pill, cycle day 5 of 7), symptom chips (default 'good'),
- * tip card, meals with protein per meal (3 eaten + 1 planned), bottom nav Αρχική active.
+ * tip card, meals with protein per meal (3 eaten + planned rows from
+ * the shared slot table, sliced by the mealsPerDay prop — 4/5/6,
+ * default 4 — from the Preferences setting), bottom nav Αρχική active.
  * Back button returns (window.history.back()).
  *
  * Production tokens (globals.css):
@@ -21,6 +23,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
+import { slotsFor } from '../data/mealSlots'
 import {
   Home,
   BarChart3,
@@ -63,15 +66,18 @@ const SYMPTOMS = [
   { id: 'hunger', labelKey: 'glp1Mode.symptoms.hunger', Icon: UtensilsCrossed },
 ]
 
-const MEALS = [
-  { id: 'breakfast', labelKey: 'glp1Mode.meals.breakfast', protein: 22, time: '08:30', bg: '#ffe9b8', Icon: Sunrise },
-  { id: 'snack', labelKey: 'glp1Mode.meals.snack', protein: 18, time: '11:00', bg: '#e9d5ff', Icon: Apple },
-  { id: 'lunch', labelKey: 'glp1Mode.meals.lunch', protein: 35, time: '13:15', bg: '#d4e8d7', Icon: UtensilsCrossed },
-  // Planned (not yet eaten): no protein value — the meta line reads
-  // "Προγραμματισμένο · {time}". The day's eaten protein stays 75g
-  // of the 96g in the ring; the rest comes later in the day.
-  { id: 'dinner', labelKey: 'glp1Mode.meals.dinner', time: '19:30', bg: '#eceae1', Icon: UtensilsCrossed, planned: true },
-]
+// Tile colour + icon per slot (presentation stays per-screen:
+// Home uses different icons for the same slots). snack2/snack3
+// are snacks, so they reuse the snack tile/icon; like dinner they
+// are planned (protein null in the shared table) and render muted.
+const MEAL_STYLE = {
+  breakfast: { bg: '#ffe9b8', Icon: Sunrise },
+  snack: { bg: '#e9d5ff', Icon: Apple },
+  lunch: { bg: '#d4e8d7', Icon: UtensilsCrossed },
+  dinner: { bg: '#eceae1', Icon: UtensilsCrossed },
+  snack2: { bg: '#eceae1', Icon: Apple },
+  snack3: { bg: '#eceae1', Icon: Apple },
+}
 
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'glp1Mode.nav.home', Icon: Home },
@@ -80,10 +86,14 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'glp1Mode.nav.profile', Icon: User },
 ]
 
-export default function Glp1Mode() {
+export default function Glp1Mode({ mealsPerDay = 4 }) {
   const navigate = useNavigate()
   const [activeSymptom, setActiveSymptom] = useState('good')
   const [activeTab, setActiveTab] = useState('home')
+
+  // Meal rows come from the shared slot table, sliced to the
+  // "Γεύματα ανά ημέρα" setting (4/5/6, default 4).
+  const visibleMeals = slotsFor(mealsPerDay)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -217,24 +227,31 @@ export default function Glp1Mode() {
       {/* Meals */}
       <h2 style={styles.sectionTitle}>{t('glp1Mode.meals.title')}</h2>
       <div style={styles.meals}>
-        {MEALS.map(({ id, labelKey, protein, time, bg, Icon, planned }) => (
-          <button key={id} type="button"
-            style={{ ...styles.mealRow, ...(planned ? styles.mealRowPlanned : null) }}
-            onClick={() => navigate(`/meal-detail/${id}`)}>
-            <span style={{ ...styles.mealTile, background: bg, ...(planned ? styles.mealTilePlanned : null) }}>
-              <Icon size={19} strokeWidth={2} />
-            </span>
-            <span style={styles.mealText}>
-              <span style={{ ...styles.mealName, ...(planned ? styles.mealNamePlanned : null) }}>{t(labelKey)}</span>
-              <span style={styles.mealMeta}>
-                {planned
-                  ? t('glp1Mode.meals.planned', { time })
-                  : t('glp1Mode.meals.proteinMeta', { protein, time })}
+        {visibleMeals.map((slot) => {
+          const { bg, Icon } = MEAL_STYLE[slot.id]
+          // Planned = no protein eaten yet: muted row, meta line reads
+          // "Προγραμματισμένο · {time}". The day's eaten protein stays
+          // 75g of the 96g in the ring; the rest comes later in the day.
+          const planned = slot.protein == null
+          return (
+            <button key={slot.id} type="button"
+              style={{ ...styles.mealRow, ...(planned ? styles.mealRowPlanned : null) }}
+              onClick={() => navigate(`/meal-detail/${slot.id}`)}>
+              <span style={{ ...styles.mealTile, background: bg, ...(planned ? styles.mealTilePlanned : null) }}>
+                <Icon size={19} strokeWidth={2} />
               </span>
-            </span>
-            <ForwardIcon size={18} style={{ color: 'var(--muted)' }} />
-          </button>
-        ))}
+              <span style={styles.mealText}>
+                <span style={{ ...styles.mealName, ...(planned ? styles.mealNamePlanned : null) }}>{t(slot.labelKey)}</span>
+                <span style={styles.mealMeta}>
+                  {planned
+                    ? t('glp1Mode.meals.planned', { time: slot.time })
+                    : t('glp1Mode.meals.proteinMeta', { protein: slot.protein, time: slot.time })}
+                </span>
+              </span>
+              <ForwardIcon size={18} style={{ color: 'var(--muted)' }} />
+            </button>
+          )
+        })}
       </div>
 
       {/* Bottom navigation */}

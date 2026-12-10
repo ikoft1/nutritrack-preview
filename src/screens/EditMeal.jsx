@@ -121,9 +121,56 @@ const MEAL_DATA = {
       ],
     },
   },
+  snack2: {
+    // Preview example data: same food as the morning snack
+    // (different slot and time); production loads the real diary entry.
+    labelKey: 'editMeal.meals.snack',
+    time: '16:30',
+    food: {
+      name: 'Γιαούρτι στραγγιστό 2%',
+      subtitle: 'στραγγιστό 2% · ανά 100g',
+      kcalPer100g: 59, protein: 10, carbs: 3.6, fat: 2,
+      tileBg: '#d4e8d7', tileColor: 'var(--text)', Icon: Milk,
+      defaultQty: 200,
+      presets: [
+        { id: '150g', grams: 150 },
+        { id: '200g', grams: 200 },
+        { id: '250g', grams: 250 },
+        // '1 μερίδα': in production its grams come from the
+        // smart_default_portion_g field in the database, per food.
+        { id: 'portion', grams: 200 },
+      ],
+    },
+  },
+  snack3: {
+    // Preview example data: same food as the morning snack
+    // (different slot and time); production loads the real diary entry.
+    labelKey: 'editMeal.meals.snack',
+    time: '21:00',
+    food: {
+      name: 'Γιαούρτι στραγγιστό 2%',
+      subtitle: 'στραγγιστό 2% · ανά 100g',
+      kcalPer100g: 59, protein: 10, carbs: 3.6, fat: 2,
+      tileBg: '#d4e8d7', tileColor: 'var(--text)', Icon: Milk,
+      defaultQty: 200,
+      presets: [
+        { id: '150g', grams: 150 },
+        { id: '200g', grams: 200 },
+        { id: '250g', grams: 250 },
+        // '1 μερίδα': in production its grams come from the
+        // smart_default_portion_g field in the database, per food.
+        { id: 'portion', grams: 200 },
+      ],
+    },
+  },
 }
 
 const MEAL_ORDER = ['breakfast', 'lunch', 'snack', 'dinner']
+
+// snack2/snack3 ARE snack slots, so in the 4-option meal selector
+// they map to the 'snack' chip (the selector has no 5th/6th chip).
+const selectorIdFor = (slotId) =>
+  (slotId === 'snack2' || slotId === 'snack3') ? 'snack' : slotId
 
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'editMeal.nav.home', Icon: Home },
@@ -292,7 +339,7 @@ export default function EditMeal({ meal }) {
               onClick={() => handleMealChange(id)}
               style={{
                 ...styles.mealChip,
-                ...(activeMeal === id ? styles.chipActive : null),
+                ...(selectorIdFor(activeMeal) === id ? styles.chipActive : null),
               }}
             >
               {t(MEAL_DATA[id].labelKey)}
