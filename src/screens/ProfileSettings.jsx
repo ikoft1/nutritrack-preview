@@ -33,11 +33,22 @@ const ACCOUNT_ROWS = [
 ]
 
 const PREFERENCE_ROWS = [
-  { id: 'language', labelKey: 'profile.settings.language', valueKey: 'profile.settings.languageValue', Icon: Globe },
+  { id: 'language', labelKey: 'profile.settings.language', Icon: Globe },
   { id: 'units', labelKey: 'profile.settings.units', valueKey: 'profile.settings.unitsValue', Icon: Ruler },
-  { id: 'appearance', labelKey: 'profile.settings.appearance', valueKey: 'profile.settings.appearanceValue', Icon: Palette },
+  { id: 'appearance', labelKey: 'profile.settings.appearance', Icon: Palette },
   { id: 'notifications', labelKey: 'profile.settings.notifications', valueKey: 'profile.settings.notificationsValue', Icon: Bell },
 ]
+
+// Language names are DATA (proper nouns in their native form),
+// not i18n keys — the hub shows the selected language's native name.
+const LANGUAGE_NAMES = {
+  el: 'Ελληνικά',
+  en: 'English',
+  de: 'Deutsch',
+  fr: 'Français',
+  es: 'Español',
+  ar: 'العربية',
+}
 
 const DATA_ROWS = [
   { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download, href: '/profile/export' },
@@ -63,18 +74,26 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4 }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, language = 'el', appearance = 'auto' }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const navigate = useNavigate()
 
-  // The meals-per-day row is the only Preferences row with a destination:
-  // it opens the Preferences page, where the setting lives. The other
-  // preference rows (language, units, appearance, notifications) have no
-  // pickers yet, so they stay presentational and navigate nowhere.
+  // The meals-per-day, language and appearance rows open the
+  // Preferences page (where their settings live). Μονάδες and
+  // Ειδοποιήσεις have no pickers yet, so they stay presentational
+  // and navigate nowhere. Language and appearance values are live:
+  // the language row shows the selected language's native name
+  // (DATA), the appearance row shows the selected option's label
+  // via t('preferences.appearance.*') — the same keys the
+  // Preferences sheet uses.
   const preferenceRows = [
     { id: 'mealsPerDay', labelKey: 'profile.settings.mealsPerDay', Icon: UtensilsCrossed, value: mealsPerDay, href: '/profile/preferences' },
-    ...PREFERENCE_ROWS,
+    ...PREFERENCE_ROWS.map((row) => {
+      if (row.id === 'language') return { ...row, value: LANGUAGE_NAMES[language] || LANGUAGE_NAMES.el, href: '/profile/preferences' }
+      if (row.id === 'appearance') return { ...row, value: t(`preferences.appearance.${appearance}`), href: '/profile/preferences' }
+      return row
+    }),
   ]
   const sections = SECTIONS.map((section) =>
     section.id === 'preferences' ? { ...section, rows: preferenceRows } : section

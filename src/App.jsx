@@ -84,14 +84,24 @@ export default function App() {
   // value comes from the profile/preferences
   const [mealsPerDay, setMealsPerDay] = useState(4)
 
+  // Language + appearance live here so Profile (hub row values) and
+  // Preferences (the pickers) share them; production values come from
+  // the profile/preferences. Preview defaults: Greek, automatic.
+  // NOTE: the language choice is stored and displayed, but the UI
+  // strings still follow ?lang= in this preview (src/i18n.js reads
+  // the URL) — full language switching is a separate step, just as
+  // the appearance choice is stored but no dark theme exists yet.
+  const [language, setLanguage] = useState('el')
+  const [appearance, setAppearance] = useState('auto')
+
   const elementFor = (Component) => {
     if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} />
     if (Component === ProfileSettings) {
-      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} />
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} language={language} appearance={appearance} />
     }
     if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} />
     if (Component === Preferences) {
-      return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} />
+      return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
     }
     return <Component />
   }

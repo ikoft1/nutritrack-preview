@@ -1,10 +1,14 @@
 /**
- * preferences.i18n.js — goNutriTrack · Preferences translations (v1)
+ * preferences.i18n.js — goNutriTrack · Preferences translations (v2)
  *
  * Only keys new to Preferences (preferences.*). No global keys
  * (e.g. appName) — those live in the global i18n file.
  * The 4 "Γενικά" rows reuse the same values as the Profile hub
  * rows (profile.settings.*), under this screen's own keys.
+ * v2: language + appearance pickers (bottom sheets, same pattern
+ * as the PersonalInfo activity picker). Language names are DATA
+ * (native names), not i18n keys; the appearance options are
+ * i18n strings (preferences.appearance.*).
  */
 export default {
   el: {
@@ -15,13 +19,17 @@ export default {
     'preferences.meals.hint': 'Πόσα γεύματα καταγράφεις κάθε μέρα. Για μικρά & συχνά γεύματα διάλεξε 5 ή 6.',
     'preferences.general.title': 'Γενικά',
     'preferences.general.language': 'Γλώσσα',
-    'preferences.general.languageValue': 'Ελληνικά',
     'preferences.general.units': 'Μονάδες',
     'preferences.general.unitsValue': 'Μετρικό',
     'preferences.general.appearance': 'Εμφάνιση',
-    'preferences.general.appearanceValue': 'Αυτόματο',
     'preferences.general.notifications': 'Ειδοποιήσεις',
     'preferences.general.notificationsValue': 'Ενεργές',
+    'preferences.language.sheetTitle': 'Γλώσσα',
+    'preferences.appearance.sheetTitle': 'Εμφάνιση',
+    'preferences.appearance.auto': 'Αυτόματο',
+    'preferences.appearance.light': 'Φωτεινό',
+    'preferences.appearance.dark': 'Σκοτεινό',
+    'preferences.sheet.close': 'Κλείσιμο',
   },
   en: {
     'preferences.header.title': 'Preferences',
@@ -31,13 +39,17 @@ export default {
     'preferences.meals.hint': 'How many meals do you log each day? For small & frequent meals choose 5 or 6.',
     'preferences.general.title': 'General',
     'preferences.general.language': 'Language',
-    'preferences.general.languageValue': 'Greek',
     'preferences.general.units': 'Units',
     'preferences.general.unitsValue': 'Metric',
     'preferences.general.appearance': 'Appearance',
-    'preferences.general.appearanceValue': 'Automatic',
     'preferences.general.notifications': 'Notifications',
     'preferences.general.notificationsValue': 'On',
+    'preferences.language.sheetTitle': 'Language',
+    'preferences.appearance.sheetTitle': 'Appearance',
+    'preferences.appearance.auto': 'Automatic',
+    'preferences.appearance.light': 'Light',
+    'preferences.appearance.dark': 'Dark',
+    'preferences.sheet.close': 'Close',
   },
   de: {
     'preferences.header.title': 'Präferenzen',
@@ -47,13 +59,17 @@ export default {
     'preferences.meals.hint': 'Wie viele Mahlzeiten erfasst du pro Tag? Für kleine & häufige Mahlzeiten wähle 5 oder 6.',
     'preferences.general.title': 'Allgemein',
     'preferences.general.language': 'Sprache',
-    'preferences.general.languageValue': 'Griechisch',
     'preferences.general.units': 'Einheiten',
     'preferences.general.unitsValue': 'Metrisch',
     'preferences.general.appearance': 'Erscheinungsbild',
-    'preferences.general.appearanceValue': 'Automatisch',
     'preferences.general.notifications': 'Benachrichtigungen',
     'preferences.general.notificationsValue': 'Aktiv',
+    'preferences.language.sheetTitle': 'Sprache',
+    'preferences.appearance.sheetTitle': 'Erscheinungsbild',
+    'preferences.appearance.auto': 'Automatisch',
+    'preferences.appearance.light': 'Hell',
+    'preferences.appearance.dark': 'Dunkel',
+    'preferences.sheet.close': 'Schließen',
   },
   fr: {
     'preferences.header.title': 'Préférences',
@@ -63,13 +79,17 @@ export default {
     'preferences.meals.hint': 'Combien de repas enregistres-tu chaque jour ? Pour des repas petits et fréquents, choisis 5 ou 6.',
     'preferences.general.title': 'Général',
     'preferences.general.language': 'Langue',
-    'preferences.general.languageValue': 'Grec',
     'preferences.general.units': 'Unités',
     'preferences.general.unitsValue': 'Métrique',
     'preferences.general.appearance': 'Apparence',
-    'preferences.general.appearanceValue': 'Automatique',
     'preferences.general.notifications': 'Notifications',
     'preferences.general.notificationsValue': 'Activées',
+    'preferences.language.sheetTitle': 'Langue',
+    'preferences.appearance.sheetTitle': 'Apparence',
+    'preferences.appearance.auto': 'Automatique',
+    'preferences.appearance.light': 'Clair',
+    'preferences.appearance.dark': 'Sombre',
+    'preferences.sheet.close': 'Fermer',
   },
   es: {
     'preferences.header.title': 'Preferencias',
@@ -79,13 +99,17 @@ export default {
     'preferences.meals.hint': '¿Cuántas comidas registras cada día? Para comidas pequeñas y frecuentes elige 5 o 6.',
     'preferences.general.title': 'General',
     'preferences.general.language': 'Idioma',
-    'preferences.general.languageValue': 'Griego',
     'preferences.general.units': 'Unidades',
     'preferences.general.unitsValue': 'Métrico',
     'preferences.general.appearance': 'Apariencia',
-    'preferences.general.appearanceValue': 'Automático',
     'preferences.general.notifications': 'Notificaciones',
     'preferences.general.notificationsValue': 'Activadas',
+    'preferences.language.sheetTitle': 'Idioma',
+    'preferences.appearance.sheetTitle': 'Apariencia',
+    'preferences.appearance.auto': 'Automático',
+    'preferences.appearance.light': 'Claro',
+    'preferences.appearance.dark': 'Oscuro',
+    'preferences.sheet.close': 'Cerrar',
   },
   ar: {
     'preferences.header.title': 'التفضيلات',
@@ -95,12 +119,16 @@ export default {
     'preferences.meals.hint': 'كم وجبة تسجّل كل يوم؟ للوجبات الصغيرة والمتكررة اختر 5 أو 6.',
     'preferences.general.title': 'عام',
     'preferences.general.language': 'اللغة',
-    'preferences.general.languageValue': 'اليونانية',
     'preferences.general.units': 'الوحدات',
     'preferences.general.unitsValue': 'متري',
     'preferences.general.appearance': 'المظهر',
-    'preferences.general.appearanceValue': 'تلقائي',
     'preferences.general.notifications': 'الإشعارات',
     'preferences.general.notificationsValue': 'مفعّلة',
+    'preferences.language.sheetTitle': 'اللغة',
+    'preferences.appearance.sheetTitle': 'المظهر',
+    'preferences.appearance.auto': 'تلقائي',
+    'preferences.appearance.light': 'فاتح',
+    'preferences.appearance.dark': 'داكن',
+    'preferences.sheet.close': 'إغلاق',
   },
 }
