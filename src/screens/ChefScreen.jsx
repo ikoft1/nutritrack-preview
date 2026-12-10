@@ -25,13 +25,12 @@
  * presentational here (no real AI calls, no network, no
  * invented results).
  *
- * Header follows the production V2 tab header: title centred,
- * gear at right, Coach bubble omitted (no Coach screen in this
- * preview). The gear goes to /profile — the preview's settings
- * hub (production's gear opens Περισσότερα). No back button:
- * this is a main tab, reached from the bottom nav. The Home
- * entry row is gone — production's LogPage has none; the nav
- * tab is the entry. Bottom nav Σεφ active.
+ * Header is the title only, centred. No subtitle and no gear:
+ * the user asked for both to be removed (2026-12-10).
+ * Coach bubble omitted (no Coach screen in this preview).
+ * No back button: this is a main tab, reached from the bottom
+ * nav. The Home entry row is gone — production's LogPage has
+ * none; the nav tab is the entry. Bottom nav Σεφ active.
  *
  * h1 "Ο Σεφ μου" is the user's chosen title (2026-12-10) — no
  * "AI" in the name. The nav tab label is production's short
@@ -61,7 +60,6 @@ import {
   CalendarDays,
   Camera,
   ChefHat,
-  Settings,
 } from 'lucide-react'
 
 // Production cards: meal plan (calendar tile, green tint) and
@@ -94,19 +92,9 @@ export default function ChefScreen() {
 
   return (
     <div style={styles.screen}>
-      {/* Header — production V2 tab header: centred title, gear
-          at right (→ /profile, the preview's settings hub); the
-          Coach bubble is omitted (no Coach screen in preview). */}
+      {/* Header — title only, centred. No subtitle, no gear. */}
       <header style={styles.header}>
-        <span aria-hidden="true" />
-        <div style={styles.headerText}>
-          <h1 style={styles.title}>{t('chef.header.title')}</h1>
-          <p style={styles.subtitle}>{t('chef.header.subtitle')}</p>
-        </div>
-        <button type="button" style={styles.gearBtn} aria-label={t('chef.header.settings')}
-          onClick={() => navigate('/profile')}>
-          <Settings size={22} strokeWidth={2} />
-        </button>
+        <h1 style={styles.title}>{t('chef.header.title')}</h1>
       </header>
 
       {/* Entry cards — the fridge card navigates to /chef/fridge;
@@ -178,29 +166,8 @@ const styles = {
     color: 'var(--text)',
     background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
-  header: {
-    display: 'grid',
-    gridTemplateColumns: '44px minmax(0, 1fr) 44px',
-    alignItems: 'center',
-    gap: 4,
-  },
-  gearBtn: {
-    flexShrink: 0,
-    width: 44,
-    height: 44,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'transparent',
-    border: 'none',
-    borderRadius: '50%',
-    color: 'var(--text)',
-    cursor: 'pointer',
-    padding: 0,
-  },
-  headerText: { minWidth: 0, textAlign: 'center' },
+  header: { textAlign: 'center' },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15, whiteSpace: 'nowrap' },
-  subtitle: { margin: '3px 0 0', fontSize: 13.5, fontWeight: 500, color: 'var(--muted)', lineHeight: 1.45 },
   entries: { marginTop: 20, display: 'flex', flexDirection: 'column', gap: 14 },
   entryCard: {
     display: 'flex',
