@@ -29,7 +29,7 @@ const APP_VERSION = '1.7.0'
 const ACCOUNT_ROWS = [
   { id: 'goalsMacros', labelKey: 'profile.account.goalsMacros', Icon: Scale, href: '/profile/goals-macros' },
   { id: 'glp1', labelKey: 'profile.account.glp1', Icon: Syringe, pill: 'glp1', href: '/glp1' },
-  { id: 'credits', labelKey: 'profile.settings.aiCredits', Icon: Sparkles, pill: 'credits' },
+  { id: 'credits', labelKey: 'profile.settings.aiCredits', Icon: Sparkles, pill: 'credits', href: '/profile/ai-credits' },
 ]
 
 const PREFERENCE_ROWS = [
