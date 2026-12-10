@@ -9,6 +9,7 @@ import Glp1Mode from './screens/Glp1Mode'
 import EditMeal from './screens/EditMeal'
 import Preferences from './screens/Preferences'
 import AiCredits from './screens/AiCredits'
+import DonationCheckout from './screens/DonationCheckout'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -25,6 +26,7 @@ const SUB_PAGES = [
   { path: '/meal-detail/:slot', label: 'Edit Meal', parent: 'GLP-1', component: EditMeal },
   { path: '/profile/preferences', label: 'Preferences', parent: 'Profile', component: Preferences },
   { path: '/profile/ai-credits', label: 'AI Credits', parent: 'Profile', component: AiCredits },
+  { path: '/donate/:tier', label: 'Donate', parent: 'AI Credits', component: DonationCheckout },
 ]
 
 function Index() {

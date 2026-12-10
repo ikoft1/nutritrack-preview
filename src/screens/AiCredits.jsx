@@ -13,8 +13,8 @@
  * validity, AI features: photo recognition, meal plans, recipe
  * analysis) — not just "support the app".
  *
- * Tier CTAs are PRESENTATIONAL in this preview step — the React
- * donation checkout comes next; do not wire them to any route.
+ * Tier CTAs navigate to /donate/pack5 and /donate/supporter25 (the
+ * tier-aware React donation checkout).
  * Balance and usage numbers are DATA (not i18n keys).
  *
  * Production tokens (globals.css):
@@ -28,6 +28,7 @@
  * document direction (Arabic).
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Home, BarChart3, Plus, UtensilsCrossed, User,
   ChevronLeft, ChevronRight, ChevronDown, Check,
@@ -75,6 +76,7 @@ const NAV_ITEMS = [
 export default function AiCredits() {
   const [activeTab, setActiveTab] = useState('profile')
   const [openFaq, setOpenFaq] = useState(null)
+  const navigate = useNavigate()
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -168,7 +170,7 @@ export default function AiCredits() {
         <p style={styles.tierValidity}>{t('aiCredits.tiers.five.validity')}</p>
         {renderFeatureList(FEATURE_KEYS, false)}
         <p style={styles.tierNote}>{t('aiCredits.tiers.five.note')}</p>
-        <button type="button" style={styles.ctaGreen}>
+        <button type="button" style={styles.ctaGreen} onClick={() => navigate('/donate/pack5')}>
           {t('aiCredits.tiers.cta', { amount: 5 })}
         </button>
       </section>
@@ -182,7 +184,7 @@ export default function AiCredits() {
         <p style={styles.supporterTotal}>{t('aiCredits.tiers.supporter.total')}</p>
         {renderFeatureList(FEATURE_KEYS, true)}
         {renderFeatureList(TRUST_KEYS, true)}
-        <button type="button" style={styles.ctaWhite}>
+        <button type="button" style={styles.ctaWhite} onClick={() => navigate('/donate/supporter25')}>
           {t('aiCredits.tiers.cta', { amount: 25 })}
         </button>
       </section>
