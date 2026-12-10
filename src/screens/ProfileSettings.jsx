@@ -5,6 +5,10 @@
  * (Λογαριασμός / Προτιμήσεις / Δεδομένα / Υποστήριξη).
  * Expanded content (goals detail, GLP-1 toggle, about rows) lives
  * in sub-pages (to be built incrementally).
+ * The Γλώσσα and Εμφάνιση rows open their bottom sheets in place
+ * on the hub (same sheets as the Preferences page, same App state)
+ * — they do not navigate. Only the "Γεύματα ανά ημέρα" row opens
+ * the Preferences page.
  *
  * i18n path '../i18n' (flat preview; production uses '../../i18n').
  */
@@ -16,7 +20,7 @@ import {
   Scale, Syringe, Sparkles,
   Globe, Ruler, Palette, Bell,
   Download, Shield,
-  HelpCircle, Info,
+  HelpCircle, Info, Check, X,
 } from 'lucide-react'
 import { t } from '../i18n'
 
@@ -50,6 +54,25 @@ const LANGUAGE_NAMES = {
   ar: 'العربية',
 }
 
+// The hub sheets reuse the Preferences sheets exactly: same
+// options, same checkmarks, same close behaviour (option tap, X,
+// overlay click). Language names are DATA; appearance labels are
+// i18n strings (preferences.appearance.*).
+const LANGUAGES = [
+  { id: 'el', name: 'Ελληνικά' },
+  { id: 'en', name: 'English' },
+  { id: 'de', name: 'Deutsch' },
+  { id: 'fr', name: 'Français' },
+  { id: 'es', name: 'Español' },
+  { id: 'ar', name: 'العربية' },
+]
+
+const APPEARANCE_OPTIONS = [
+  { id: 'auto', labelKey: 'preferences.appearance.auto' },
+  { id: 'light', labelKey: 'preferences.appearance.light' },
+  { id: 'dark', labelKey: 'preferences.appearance.dark' },
+]
+
 const DATA_ROWS = [
   { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download, href: '/profile/export' },
   { id: 'privacy', labelKey: 'profile.settings.privacy', Icon: Shield, href: '/profile/privacy' },
@@ -74,13 +97,17 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, language = 'el', appearance = 'auto' }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
+  const [openSheet, setOpenSheet] = useState(null)
   const navigate = useNavigate()
 
-  // The meals-per-day, language and appearance rows open the
-  // Preferences page (where their settings live). Μονάδες and
+  // The meals-per-day row opens the Preferences page (where its
+  // setting lives). The Γλώσσα and Εμφάνιση rows open their bottom
+  // sheets IN PLACE on the hub — they must not navigate anywhere
+  // (tapping Γλώσσα used to open the Preferences page, which leads
+  // with the meal setting — that was the bug). Μονάδες and
   // Ειδοποιήσεις have no pickers yet, so they stay presentational
   // and navigate nowhere. Language and appearance values are live:
   // the language row shows the selected language's native name
@@ -90,8 +117,8 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
   const preferenceRows = [
     { id: 'mealsPerDay', labelKey: 'profile.settings.mealsPerDay', Icon: UtensilsCrossed, value: mealsPerDay, href: '/profile/preferences' },
     ...PREFERENCE_ROWS.map((row) => {
-      if (row.id === 'language') return { ...row, value: LANGUAGE_NAMES[language] || LANGUAGE_NAMES.el, href: '/profile/preferences' }
-      if (row.id === 'appearance') return { ...row, value: t(`preferences.appearance.${appearance}`), href: '/profile/preferences' }
+      if (row.id === 'language') return { ...row, value: LANGUAGE_NAMES[language] || LANGUAGE_NAMES.el, sheet: 'language' }
+      if (row.id === 'appearance') return { ...row, value: t(`preferences.appearance.${appearance}`), sheet: 'appearance' }
       return row
     }),
   ]
@@ -103,16 +130,19 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
   const ForwardChevron = isRTL ? ChevronLeft : ChevronRight
 
   const renderRow = (row, index) => {
-    const { labelKey, valueKey, value, pill, Icon, href } = row
+    const { labelKey, valueKey, value, pill, Icon, href, sheet } = row
     // The GLP-1 row opens /glp1 only while GLP-1 is ON. With the mode
     // off there is nothing to open, so the row must not navigate and
     // must not show a chevron (a chevron promises navigation).
     const isGlp1Row = pill === 'glp1'
     const rowHref = isGlp1Row ? (glp1Enabled ? href : undefined) : href
     const showChevron = !(isGlp1Row && !glp1Enabled)
+    // Sheet rows (Γλώσσα, Εμφάνιση) open their bottom sheet in place
+    // on the hub; href rows navigate; the rest do nothing.
+    const onRowClick = sheet ? () => setOpenSheet(sheet) : rowHref ? () => navigate(rowHref) : undefined
     return (
       <button key={row.id} type="button"
-        onClick={rowHref ? () => navigate(rowHref) : undefined}
+        onClick={onRowClick}
         style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
         <span style={styles.rowIcon}>
           <Icon size={19} strokeWidth={2} />
@@ -212,6 +242,66 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
           </button>
         ))}
       </nav>
+
+      {openSheet === 'language' ? (
+        <div style={styles.sheetOverlay} role="presentation" onClick={() => setOpenSheet(null)}>
+          <div style={styles.sheet} role="dialog" aria-modal="true"
+            aria-label={t('preferences.language.sheetTitle')}
+            onClick={(e) => e.stopPropagation()}>
+            <div style={styles.sheetHeader}>
+              <h2 style={styles.sheetTitle}>{t('preferences.language.sheetTitle')}</h2>
+              <button type="button" style={styles.sheetClose}
+                onClick={() => setOpenSheet(null)}
+                aria-label={t('preferences.sheet.close')}>
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+            {LANGUAGES.map((lang, index) => (
+              <button key={lang.id} type="button"
+                onClick={() => { if (onLanguageChange) onLanguageChange(lang.id); setOpenSheet(null) }}
+                style={{ ...styles.sheetRow, ...(index > 0 ? styles.rowDivider : null) }}
+                aria-pressed={language === lang.id}>
+                <span style={styles.rowMain}>
+                  <span style={styles.rowName}>{lang.name}</span>
+                </span>
+                {language === lang.id ? (
+                  <Check size={20} strokeWidth={2.4} style={{ color: 'var(--green)', flexShrink: 0 }} />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {openSheet === 'appearance' ? (
+        <div style={styles.sheetOverlay} role="presentation" onClick={() => setOpenSheet(null)}>
+          <div style={styles.sheet} role="dialog" aria-modal="true"
+            aria-label={t('preferences.appearance.sheetTitle')}
+            onClick={(e) => e.stopPropagation()}>
+            <div style={styles.sheetHeader}>
+              <h2 style={styles.sheetTitle}>{t('preferences.appearance.sheetTitle')}</h2>
+              <button type="button" style={styles.sheetClose}
+                onClick={() => setOpenSheet(null)}
+                aria-label={t('preferences.sheet.close')}>
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+            {APPEARANCE_OPTIONS.map((option, index) => (
+              <button key={option.id} type="button"
+                onClick={() => { if (onAppearanceChange) onAppearanceChange(option.id); setOpenSheet(null) }}
+                style={{ ...styles.sheetRow, ...(index > 0 ? styles.rowDivider : null) }}
+                aria-pressed={appearance === option.id}>
+                <span style={styles.rowMain}>
+                  <span style={styles.rowName}>{t(option.labelKey)}</span>
+                </span>
+                {appearance === option.id ? (
+                  <Check size={20} strokeWidth={2.4} style={{ color: 'var(--green)', flexShrink: 0 }} />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -316,5 +406,39 @@ const styles = {
     background: 'var(--green)', display: 'flex', alignItems: 'center',
     justifyContent: 'center', flexShrink: 0, marginTop: -22,
     boxShadow: '0 10px 20px rgba(29,158,117,.35)',
+  },
+  // Bottom sheets (Γλώσσα / Εμφάνιση) — same pattern as the
+  // Preferences sheets: overlay click / X close, checkmark on the
+  // selected option, tap selects immediately.
+  sheetOverlay: {
+    position: 'fixed', inset: 0, zIndex: 30,
+    background: 'rgba(0,0,0,.45)',
+    display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
+    padding: 0, boxSizing: 'border-box',
+  },
+  sheet: {
+    width: '100%', maxWidth: 430, boxSizing: 'border-box',
+    background: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16,
+    paddingBlockStart: 8, paddingBlockEnd: 24,
+    paddingInlineStart: 0, paddingInlineEnd: 0,
+    maxHeight: '85vh', overflowY: 'auto',
+  },
+  sheetHeader: {
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+    paddingBlock: 8, paddingInlineStart: 14, paddingInlineEnd: 14,
+  },
+  sheetTitle: { margin: 0, fontSize: 18, fontWeight: 800 },
+  sheetClose: {
+    width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    border: '1px solid var(--border-soft)', background: '#fff',
+    color: 'var(--text)', cursor: 'pointer', font: 'inherit', padding: 0,
+  },
+  sheetRow: {
+    display: 'flex', alignItems: 'center', gap: 12, width: '100%',
+    paddingBlock: 12, paddingInlineStart: 14, paddingInlineEnd: 14,
+    minHeight: 52, boxSizing: 'border-box',
+    border: 'none', background: 'transparent', cursor: 'pointer',
+    textAlign: 'start', color: 'var(--text)', font: 'inherit',
   },
 }
