@@ -86,7 +86,7 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'glp1Mode.nav.profile', Icon: User },
 ]
 
-export default function Glp1Mode({ mealsPerDay = 4 }) {
+export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
   const navigate = useNavigate()
   const [activeSymptom, setActiveSymptom] = useState('good')
   const [activeTab, setActiveTab] = useState('home')
@@ -241,7 +241,7 @@ export default function Glp1Mode({ mealsPerDay = 4 }) {
                 <Icon size={19} strokeWidth={2} />
               </span>
               <span style={styles.mealText}>
-                <span style={{ ...styles.mealName, ...(planned ? styles.mealNamePlanned : null) }}>{t(slot.labelKey)}</span>
+                <span style={{ ...styles.mealName, ...(planned ? styles.mealNamePlanned : null) }}>{slotNames[slot.id] || t(slot.labelKey)}</span>
                 <span style={styles.mealMeta}>
                   {planned
                     ? t('glp1Mode.meals.planned', { time: slot.time })

@@ -77,7 +77,7 @@ const NAV_ITEMS = [
   { id: 'profile', label: 'Προφίλ', Icon: User },
 ]
 
-export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4 }) {
+export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {} }) {
   const [activeTab, setActiveTab] = useState('home')
   const [waterMl, setWaterMl] = useState(WATER_START_ML)
   const navigate = useNavigate()
@@ -238,7 +238,7 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4 }) {
                   <Icon size={22} strokeWidth={2} />
                 </span>
                 <span style={styles.mealMain}>
-                  <span style={styles.mealName}>{slot.label}</span>
+                  <span style={styles.mealName}>{slotNames[slot.id] || slot.label}</span>
                   <span style={styles.mealTime}>{displayTime}</span>
                 </span>
                 <span style={styles.mealKcal}>{slot.kcal} kcal</span>

@@ -10,7 +10,12 @@
  * — they do not navigate. The "Γεύματα ανά ημέρα" row opens its
  * own bottom sheet in place on the hub too (4/5/6 options, same
  * App state as the Preferences pills) — it no longer navigates to
- * the Preferences page.
+ * the Preferences page. When 5 or 6 meals are selected, the sheet
+ * also shows a rename field for each extra slot (snack2 16:30,
+ * snack3 21:00) so the user can name it freely; the 4 base meals
+ * keep their fixed names. Custom names live in App state
+ * (slotNames) and are shown on Home and GLP-1; switching back to
+ * 4 meals keeps the names, so returning to 5/6 restores them.
  *
  * i18n path '../i18n' (flat preview; production uses '../../i18n').
  */
@@ -25,7 +30,7 @@ import {
   HelpCircle, Info, Check, X,
 } from 'lucide-react'
 import { t } from '../i18n'
-import { MEALS_PER_DAY_OPTIONS } from '../data/mealSlots'
+import { MEALS_PER_DAY_OPTIONS, MEAL_SLOTS } from '../data/mealSlots'
 
 const USER = { name: 'Γιάννης', email: 'ikoft4@gmail.com', initial: 'Γ' }
 const MEMBER_SINCE = 'Μάιο 2026'
@@ -100,7 +105,7 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
@@ -323,7 +328,7 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
             <p style={styles.sheetHint}>{t('preferences.meals.hint')}</p>
             {MEALS_PER_DAY_OPTIONS.map((n, index) => (
               <button key={n} type="button"
-                onClick={() => { if (onMealsPerDayChange) onMealsPerDayChange(n); setOpenSheet(null) }}
+                onClick={() => { if (onMealsPerDayChange) onMealsPerDayChange(n) }}
                 style={{ ...styles.sheetRow, ...(index > 0 ? styles.rowDivider : null) }}
                 aria-pressed={mealsPerDay === n}>
                 <span style={styles.rowMain}>
@@ -334,6 +339,22 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
                 ) : null}
               </button>
             ))}
+            {mealsPerDay >= 5 ? (
+              <div style={styles.renameSection}>
+                <p style={styles.renameLabel}>{t('preferences.meals.renameLabel')}</p>
+                {MEAL_SLOTS.slice(4, mealsPerDay).map((slot) => (
+                  <div key={slot.id} style={styles.renameRow}>
+                    <span style={styles.renameTime}>{slot.time}</span>
+                    <input type="text"
+                      value={slotNames[slot.id] ?? slot.label}
+                      onChange={(e) => { if (onSlotNameChange) onSlotNameChange(slot.id, e.target.value) }}
+                      placeholder={t('preferences.meals.renamePlaceholder')}
+                      aria-label={`${t('preferences.meals.renameLabel')} · ${slot.time}`}
+                      style={styles.nameInput} />
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -466,6 +487,20 @@ const styles = {
   sheetHint: {
     margin: '2px 0 8px', paddingInlineStart: 14, paddingInlineEnd: 14,
     fontSize: 13, fontWeight: 500, color: 'var(--muted)', lineHeight: 1.45,
+  },
+  // Rename fields for the extra meal slots (snack2/snack3) in the
+  // meals sheet. The input value uses ?? so clearing the field
+  // does not snap back to the default while the user is typing;
+  // the lists fall back to the default label when the name is empty.
+  renameSection: { marginTop: 14, paddingInlineStart: 14, paddingInlineEnd: 14 },
+  renameLabel: { margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: 'var(--muted)' },
+  renameRow: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 },
+  renameTime: { fontSize: 13, fontWeight: 700, color: 'var(--muted)', width: 44, flexShrink: 0 },
+  nameInput: {
+    flex: 1, minHeight: 44, minWidth: 0, boxSizing: 'border-box',
+    borderRadius: 10, border: '1px solid var(--border-soft)',
+    background: 'var(--surface)', color: 'var(--text)',
+    padding: '10px 12px', font: 'inherit', fontSize: 15,
   },
   sheetClose: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,

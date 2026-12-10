@@ -84,6 +84,15 @@ export default function App() {
   // value comes from the profile/preferences
   const [mealsPerDay, setMealsPerDay] = useState(4)
 
+  // Custom names for the EXTRA meal slots only (snack2/snack3) —
+  // the user can rename those freely from the hub meals sheet;
+  // the 4 base meals keep their fixed names. An empty map means
+  // "use the table labels". Switching back to 4 meals keeps the
+  // names in state, so returning to 5/6 restores them; production
+  // value comes from the profile/preferences.
+  const [slotNames, setSlotNames] = useState({})
+  const changeSlotName = (id, name) => setSlotNames((prev) => ({ ...prev, [id]: name }))
+
   // Language + appearance live here so Profile (hub row values
   // and hub sheets, opened in place) and Preferences (the pickers)
   // share them; production values come from the profile/preferences.
@@ -96,11 +105,11 @@ export default function App() {
   const [appearance, setAppearance] = useState('auto')
 
   const elementFor = (Component) => {
-    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} />
+    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === ProfileSettings) {
-      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
     }
-    if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} />
+    if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === Preferences) {
       return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} />
     }
