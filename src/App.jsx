@@ -1,12 +1,12 @@
 import { Routes, Route, Link } from 'react-router-dom'
 import HomeScreen from './screens/HomeScreen'
 import FoodDetail from './screens/FoodDetail'
+import ProfileSettings from './screens/ProfileSettings'
 
 const SCREENS = [
   { path: '/home', label: '🏠 Home', component: HomeScreen },
   { path: '/food-detail', label: '➕ Add Food (FoodDetail)', component: FoodDetail },
-  // Add more pilots as they arrive from Muse:
-  // { path: '/profile', label: '👤 Profile', component: ProfileSettings },
+  { path: '/profile', label: '👤 Profile & Settings', component: ProfileSettings },
 ]
 
 function Index() {

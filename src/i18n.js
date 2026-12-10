@@ -6,8 +6,9 @@
  * ?lang=en|de|fr|es|ar to the URL.
  */
 import foodDetailDict from './screens/foodDetail.i18n'
+import profileSettingsDict from './screens/profileSettings.i18n'
 
-const DICTS = [foodDetailDict]
+const DICTS = [foodDetailDict, profileSettingsDict]
 
 function mergeDicts(dicts) {
   const out = {}
