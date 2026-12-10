@@ -234,7 +234,7 @@ const styles = {
   mealRow: {
     display: 'flex', alignItems: 'center', gap: 12, width: '100%',
     padding: '10px 12px', borderRadius: 12, cursor: 'pointer', textAlign: 'left',
-    border: '1px solid var(--border-soft)', background: '#fff',
+    border: '1px solid var(--border-soft)', background: 'var(--card-bg)',
     color: 'var(--text)', font: 'inherit',
   },
   mealTile: {
