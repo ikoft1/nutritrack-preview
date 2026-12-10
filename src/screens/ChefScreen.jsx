@@ -5,9 +5,11 @@
  * confirmed against the live gonutritrack.com screenshots):
  * the Chef tab holds big cards — Πλάνο Γευμάτων and Συνταγές —
  * each opening its own screen (MealPlannerPage / RecipePage)
- * as a full screen. The Coach is a separate tool (💬 in the
- * production header); the chat bubble is in this header and
- * opens /coach (CoachScreen, built 2026-12-10).
+ * as a full screen. The Coach is a separate tool (a chat
+ * bubble in the production header); in the preview it is the
+ * FIRST card on this hub and opens /coach (CoachScreen,
+ * built 2026-12-10) — the header bubble was removed
+ * 2026-12-11 because the user said it was hidden there.
  *
  * THIRD card (user decision 2026-12-10): "Φωτογράφισε το
  * ψυγείο" is its own entry — photograph the fridge, the AI
@@ -26,9 +28,10 @@
  * presentational here (no real AI calls, no network, no
  * invented results) — its sub-screen is the next build.
  *
- * Header is the title only, centred, with the Coach bubble
- * at the right (navigates to /coach). No subtitle and no gear:
- * the user asked for both to be removed (2026-12-10).
+ * Header is the title only, centred. No subtitle, no gear
+ * and no Coach bubble: the user asked for the subtitle and
+ * gear to be removed (2026-12-10), and for the bubble to be
+ * removed (2026-12-11) once the Coach card became the entry.
  * No back button: this is a main tab, reached from the bottom
  * nav. The Home entry row is gone — production's LogPage has
  * none; the nav tab is the entry. Bottom nav Σεφ active.
@@ -69,6 +72,13 @@ import {
   MessageCircle,
 } from 'lucide-react'
 
+// Coach card FIRST (user decision 2026-12-11 — bring the
+// Coach forward): MessageCircle tile, purple tint —
+// production's Coach purple (user bubbles #534AB7).
+// It opens /coach. Its subtitle is the Coach screen's own
+// short subtitle (coach.header.subtitle) — the full
+// production subtitle ("... & την εβδομάδα προπόνησής σου")
+// does not fit a card body.
 // Production cards: meal plan (calendar tile, green tint) and
 // recipes (chef tile, mint tint — the preview's closest token
 // to production's sage tint). Fridge card (camera tile, sky
@@ -76,6 +86,7 @@ import {
 // The plan card opens /chef/meal-plan (plan-first screen);
 // the recipes card opens /chef/recipes (recipe analysis).
 const ENTRIES = [
+  { id: 'coach', titleKey: 'chef.coach.title', textKey: 'chef.coach.text', Icon: MessageCircle, tint: 'var(--tint-purple)', to: '/coach' },
   { id: 'plan', titleKey: 'chef.plan.title', textKey: 'chef.plan.text', Icon: CalendarDays, tint: 'var(--tint-green)', to: '/chef/meal-plan' },
   { id: 'fridge', titleKey: 'chef.fridge.title', textKey: 'chef.fridge.text', Icon: Camera, tint: 'var(--tint-sky)', to: '/chef/fridge' },
   { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)', to: '/chef/recipes' },
@@ -99,20 +110,16 @@ export default function ChefScreen() {
 
   return (
     <div style={styles.screen}>
-      {/* Header — title centred, Coach bubble at the right
-          (opens /coach). No subtitle, no gear. */}
+      {/* Header — title centred only. No subtitle, no gear,
+          no Coach bubble (the Coach card is the entry). */}
       <header style={styles.header}>
         <h1 style={styles.title}>{t('chef.header.title')}</h1>
-        <button type="button" style={styles.coachButton} aria-label={t('chef.header.coach')}
-          onClick={() => navigate('/coach')}>
-          <MessageCircle size={20} strokeWidth={2} />
-        </button>
       </header>
 
-      {/* Entry cards — the plan card navigates to
-          /chef/meal-plan, the fridge card to /chef/fridge,
-          the recipes card to /chef/recipes; no real
-          AI calls, no network, no results are generated. */}
+      {/* Entry cards — the Coach card navigates to /coach,
+          the plan card to /chef/meal-plan, the fridge card
+          to /chef/fridge, the recipes card to /chef/recipes;
+          no real AI calls, no network, no results are generated. */}
       <div style={styles.entries}>
         {ENTRIES.map(({ id, titleKey, textKey, Icon, tint, to }) => (
           <button key={id} type="button" style={styles.entryCard}
@@ -184,15 +191,8 @@ const styles = {
     color: 'var(--text)',
     background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
-  header: { textAlign: 'center', position: 'relative' },
+  header: { textAlign: 'center' },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15, whiteSpace: 'nowrap' },
-  coachButton: {
-    position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)',
-    width: 38, height: 38, borderRadius: '50%',
-    background: 'var(--surface)', border: '1px solid var(--border-soft)',
-    color: 'var(--text)', display: 'flex', alignItems: 'center',
-    justifyContent: 'center', cursor: 'pointer', padding: 0,
-  },
   entries: { marginTop: 20, display: 'flex', flexDirection: 'column', gap: 14 },
   entryCard: {
     display: 'flex',

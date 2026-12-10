@@ -11,7 +11,8 @@
 export default {
   el: {
     'chef.header.title': 'Ο Σεφ μου',
-    'chef.header.coach': 'Coach',
+    'chef.coach.title': 'AI Coach',
+    'chef.coach.text': 'Γνωρίζω τους στόχους, τα γεύματα',
     'chef.plan.title': 'Πλάνο Γευμάτων',
     'chef.plan.text': 'Ένα πλάνο ημέρας στους στόχους σου, με ό,τι σου αρέσει.',
     'chef.fridge.title': 'Φωτογράφισε το ψυγείο',
@@ -30,7 +31,8 @@ export default {
   },
   en: {
     'chef.header.title': 'My Chef',
-    'chef.header.coach': 'Coach',
+    'chef.coach.title': 'AI Coach',
+    'chef.coach.text': 'I know your goals, meals',
     'chef.plan.title': 'Meal Plan',
     'chef.plan.text': 'A day of meals that fits your goals and what you like.',
     'chef.fridge.title': 'Photograph your fridge',
@@ -49,7 +51,8 @@ export default {
   },
   de: {
     'chef.header.title': 'Mein Koch',
-    'chef.header.coach': 'Coach',
+    'chef.coach.title': 'AI Coach',
+    'chef.coach.text': 'Ich kenne deine Ziele',
     'chef.plan.title': 'Mahlzeitenplan',
     'chef.plan.text': 'Ein Tagesplan passend zu deinen Zielen und deinem Geschmack.',
     'chef.fridge.title': 'Kühlschrank fotografieren',
@@ -68,7 +71,8 @@ export default {
   },
   fr: {
     'chef.header.title': 'Mon Chef',
-    'chef.header.coach': 'Coach',
+    'chef.coach.title': 'AI Coach',
+    'chef.coach.text': 'Je connais tes objectifs',
     'chef.plan.title': 'Plan de repas',
     'chef.plan.text': 'Une journée de repas adaptée à tes objectifs et à tes goûts.',
     'chef.fridge.title': 'Photographier le frigo',
@@ -87,7 +91,8 @@ export default {
   },
   es: {
     'chef.header.title': 'Mi Chef',
-    'chef.header.coach': 'Coach',
+    'chef.coach.title': 'AI Coach',
+    'chef.coach.text': 'Conozco tus objetivos',
     'chef.plan.title': 'Plan de comidas',
     'chef.plan.text': 'Un día de comidas según tus objetivos y tus gustos.',
     'chef.fridge.title': 'Fotografía la nevera',
@@ -106,7 +111,8 @@ export default {
   },
   ar: {
     'chef.header.title': 'الشيف الخاص بي',
-    'chef.header.coach': 'Coach',
+    'chef.coach.title': 'AI Coach',
+    'chef.coach.text': 'أعرف أهدافك ووجباتك',
     'chef.plan.title': 'خطة الوجبات',
     'chef.plan.text': 'يوم من الوجبات يناسب أهدافك وما تحب.',
     'chef.fridge.title': 'صوّر الثلاجة',
