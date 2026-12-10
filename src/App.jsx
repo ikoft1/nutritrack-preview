@@ -20,6 +20,7 @@ import Notifications from './screens/Notifications'
 import ChefScreen from './screens/ChefScreen'
 import FridgeScan from './screens/FridgeScan'
 import MealPlanScreen from './screens/MealPlanScreen'
+import RecipeScreen from './screens/RecipeScreen'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -47,6 +48,7 @@ const SUB_PAGES = [
   { path: '/profile/notifications', label: '🔔 Notifications', parent: 'Profile', component: Notifications },
   { path: '/chef/fridge', label: '📷 Fridge scan', parent: 'Chef', component: FridgeScan },
   { path: '/chef/meal-plan', label: '📅 Meal plan', parent: 'Chef', component: MealPlanScreen },
+  { path: '/chef/recipes', label: '🍳 Recipes', parent: 'Chef', component: RecipeScreen },
 ]
 
 function Index() {
@@ -181,6 +183,7 @@ export default function App() {
       return <Notifications waterRemindersOn={waterRemindersOn} onWaterRemindersChange={setWaterRemindersOn} waterIntervalHours={waterIntervalHours} onWaterIntervalChange={setWaterIntervalHours} proteinReminderOn={proteinReminderOn} onProteinReminderChange={setProteinReminderOn} proteinReminderTiming={proteinReminderTiming} onProteinReminderTimingChange={setProteinReminderTiming} mealsPerDay={mealsPerDay} />
     }
     if (Component === MealPlanScreen) return <MealPlanScreen mealsPerDay={mealsPerDay} aiCredits={aiCredits} />
+    if (Component === RecipeScreen) return <RecipeScreen aiCredits={aiCredits} />
     if (Component === FridgeScan) return <FridgeScan aiCredits={aiCredits} />
     if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
     return <Component />

@@ -72,12 +72,11 @@ import {
 // to production's sage tint). Fridge card (camera tile, sky
 // tint) is the user's own entry — it opens /chef/fridge.
 // The plan card opens /chef/meal-plan (plan-first screen);
-// recipes is presentational in this preview — its sub-screen
-// is the next build.
+// the recipes card opens /chef/recipes (recipe analysis).
 const ENTRIES = [
   { id: 'plan', titleKey: 'chef.plan.title', textKey: 'chef.plan.text', Icon: CalendarDays, tint: 'var(--tint-green)', to: '/chef/meal-plan' },
   { id: 'fridge', titleKey: 'chef.fridge.title', textKey: 'chef.fridge.text', Icon: Camera, tint: 'var(--tint-sky)', to: '/chef/fridge' },
-  { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)' },
+  { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)', to: '/chef/recipes' },
 ]
 
 // Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Σεφ active.
@@ -104,10 +103,9 @@ export default function ChefScreen() {
       </header>
 
       {/* Entry cards — the plan card navigates to
-          /chef/meal-plan and the fridge card to /chef/fridge;
-          recipes is presentational in this preview: no real
-          AI calls, no network, no results are generated. The
-          recipes sub-screen is the next build. */}
+          /chef/meal-plan, the fridge card to /chef/fridge,
+          the recipes card to /chef/recipes; no real
+          AI calls, no network, no results are generated. */}
       <div style={styles.entries}>
         {ENTRIES.map(({ id, titleKey, textKey, Icon, tint, to }) => (
           <button key={id} type="button" style={styles.entryCard}
