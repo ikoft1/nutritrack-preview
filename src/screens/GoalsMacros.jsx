@@ -11,13 +11,19 @@
 import { useState, useEffect } from 'react'
 import {
   ChevronLeft, ChevronRight,
-  Scale, Flame, Beef, Wheat, Droplets, Leaf, Info,
+  Scale, Flame, Beef, Wheat, Droplet, Droplets, Leaf, Info,
 } from 'lucide-react'
 import { t } from '../i18n'
 
 // Body values are DATA (from the profile), not UI copy — out of i18n.
 const WEIGHT_TARGET_VALUE = 'Απώλεια · 90 kg'
 const WEIGHT_NOW_VALUE = '99,1 kg'
+
+// Water target — auto rule: body weight × 35 ml/kg, rounded to the
+// nearest 100 ml (99,1 kg × 35 = 3468,5 → 3500 ml). Same rule as HomeScreen.
+const PROFILE_WEIGHT_KG = 99.1
+const WATER_ML_PER_KG = 35
+const WATER_TARGET_AUTO_ML = Math.round((PROFILE_WEIGHT_KG * WATER_ML_PER_KG) / 100) * 100 // 3500
 
 // Daily-goal rows. `field` keys into goals state; `kcalPerGram` drives
 // live % (protein/carbs 4, fat 9); null = no % shown.
@@ -27,11 +33,12 @@ const MACROS = [
   { id: 'carbs', field: 'carbs', labelKey: 'goalsMacros.daily.carbs', Icon: Wheat, iconColor: 'var(--macro-carbs)', kcalPerGram: 4 },
   { id: 'fat', field: 'fat', labelKey: 'goalsMacros.daily.fat', Icon: Droplets, iconColor: 'var(--macro-fat)', kcalPerGram: 9 },
   { id: 'fiber', field: 'fiber', labelKey: 'goalsMacros.daily.fiber', Icon: Leaf, iconColor: 'var(--macro-fiber)', kcalPerGram: null },
+  { id: 'water', field: 'waterMl', labelKey: 'goalsMacros.daily.water', Icon: Droplet, iconColor: '#2563eb', kcalPerGram: null },
 ]
 
 export default function GoalsMacros() {
   const [mode, setMode] = useState('auto')
-  const [goals, setGoals] = useState({ kcal: 2370, protein: 144, carbs: 260, fat: 80, fiber: 30 })
+  const [goals, setGoals] = useState({ kcal: 2370, protein: 144, carbs: 260, fat: 80, fiber: 30, waterMl: 3500 })
   const [showToast, setShowToast] = useState(false)
   const [focusedField, setFocusedField] = useState(null)
 
@@ -65,6 +72,7 @@ export default function GoalsMacros() {
 
   const autoValueText = (row) => {
     if (row.id === 'kcal') return `${fmt(goals.kcal)} kcal`
+    if (row.id === 'water') return `${fmt(WATER_TARGET_AUTO_ML)} ml`
     if (row.kcalPerGram) return `${fmt(goals[row.field])} g (${percentFor(row.field, row.kcalPerGram)}%)`
     return `${fmt(goals[row.field])} g`
   }
@@ -95,8 +103,11 @@ export default function GoalsMacros() {
               onFocus={() => setFocusedField(row.field)}
               onBlur={() => setFocusedField(null)}
               aria-label={t(labelKey)}
+              step={row.id === 'water' ? 100 : undefined}
+              min={row.id === 'water' ? 0 : undefined}
               style={{
                 ...styles.input,
+                width: row.id === 'water' ? 76 : 60,
                 border: `1px solid ${focusedField === row.field ? 'var(--green)' : 'var(--border-soft)'}`,
               }}
             />

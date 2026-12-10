@@ -5,7 +5,7 @@
  * (outer pale green #eaf5ec + inner darker green circle #c5dcc9 + dark icon #0e4d33).
  * Adaptive: με glp1Enabled το ring γίνεται πρωτεΐνη πρώτα (96/144g),
  * εμφανίζεται η γραμμή δόσης (tap → /glp1), και κάτω από τα macros
- * υπάρχει η γραμμή νερού (1,2 / 2,5 L, +/−250 ml ανά tap).
+ * υπάρχει η γραμμή νερού (1,2 / 3,5 L, +/−250 ml ανά tap, στόχος από τους στόχους: 35 ml/kg).
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -30,8 +30,12 @@ const DOSE_TIME = '09:00'
 const CYCLE_DAY = 5
 const CYCLE_TOTAL = 7
 
-// Water row (both variants)
-const WATER_TARGET_ML = 2500
+// Water row (both variants). The target comes from the goals, not an
+// arbitrary number: auto rule = body weight × 35 ml/kg, rounded to the
+// nearest 100 ml (99,1 kg × 35 = 3468,5 → 3500 ml). Same rule as GoalsMacros.
+const PROFILE_WEIGHT_KG = 99.1
+const WATER_ML_PER_KG = 35
+const WATER_TARGET_ML = Math.round((PROFILE_WEIGHT_KG * WATER_ML_PER_KG) / 100) * 100 // 3500
 const WATER_STEP_ML = 250
 const WATER_START_ML = 1200
 
@@ -108,7 +112,7 @@ export default function HomeScreen({ glp1Enabled = false }) {
                   {PROTEIN_CURRENT}
                   <span style={styles.ringValueUnit}>g</span>
                 </span>
-                <span style={styles.ringUnit}>απομένουν {PROTEIN_REMAINING}g</span>
+                <span style={styles.ringUnit}>πρωτεΐνη · απομένουν {PROTEIN_REMAINING}g</span>
                 <span style={styles.ringSub}>
                   {CALORIE_EATEN.toLocaleString('el-GR')} από {CALORIE_GOAL.toLocaleString('el-GR')} kcal
                 </span>
@@ -177,12 +181,12 @@ export default function HomeScreen({ glp1Enabled = false }) {
           onClick={() => setWaterMl((m) => Math.max(0, m - WATER_STEP_ML))}
           disabled={waterMl === 0}
           aria-label="Αφαίρεση 250 ml νερού">
-          <Minus size={18} strokeWidth={2.4} />
+          <Minus size={14} strokeWidth={2.4} />
         </button>
         <button type="button" style={styles.waterAdd}
           onClick={() => setWaterMl((m) => m + WATER_STEP_ML)}
           aria-label="Προσθήκη 250 ml νερού">
-          <Plus size={18} strokeWidth={2.4} />
+          <Plus size={14} strokeWidth={2.4} />
         </button>
       </section>
 
@@ -308,14 +312,14 @@ const styles = {
   waterLabel: { fontSize: 14, fontWeight: 700, flexShrink: 0 },
   waterValue: { fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 },
   waterAdd: {
-    width: 40, height: 40, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
+    width: 28, height: 28, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#fff', border: '1.5px solid var(--green)', color: 'var(--green)',
+    background: '#fff', border: '1px solid var(--border-soft)', color: 'var(--muted)',
   },
   waterRemove: {
-    width: 40, height: 40, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
+    width: 28, height: 28, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#fff', border: '1.5px solid var(--green)', color: 'var(--green)',
+    background: '#fff', border: '1px solid var(--border-soft)', color: 'var(--muted)',
   },
   waterRemoveDisabled: {
     opacity: 0.45, borderColor: 'var(--border-soft)', color: 'var(--muted)', cursor: 'default',
