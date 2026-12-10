@@ -4,7 +4,7 @@
  * Ported from the HTML mockup (glp-1-mode-screen): protein-first ring
  * 96/144g with calories line, dose card (next dose Friday 09:00,
  * "in 2 days" pill, cycle day 5 of 7), symptom chips (default 'good'),
- * tip card, meals with protein per meal, bottom nav Αρχική active.
+ * tip card, meals with protein per meal (3 eaten + 1 planned), bottom nav Αρχική active.
  * Back button returns (window.history.back()).
  *
  * Production tokens (globals.css):
@@ -67,6 +67,10 @@ const MEALS = [
   { id: 'breakfast', labelKey: 'glp1Mode.meals.breakfast', protein: 22, time: '08:30', bg: '#ffe9b8', Icon: Sunrise },
   { id: 'snack', labelKey: 'glp1Mode.meals.snack', protein: 18, time: '11:00', bg: '#e9d5ff', Icon: Apple },
   { id: 'lunch', labelKey: 'glp1Mode.meals.lunch', protein: 35, time: '13:15', bg: '#d4e8d7', Icon: UtensilsCrossed },
+  // Planned (not yet eaten): no protein value — the meta line reads
+  // "Προγραμματισμένο · {time}". The day's eaten protein stays 75g
+  // of the 96g in the ring; the rest comes later in the day.
+  { id: 'dinner', labelKey: 'glp1Mode.meals.dinner', time: '19:30', bg: '#eceae1', Icon: UtensilsCrossed, planned: true },
 ]
 
 const NAV_ITEMS = [
@@ -213,16 +217,19 @@ export default function Glp1Mode() {
       {/* Meals */}
       <h2 style={styles.sectionTitle}>{t('glp1Mode.meals.title')}</h2>
       <div style={styles.meals}>
-        {MEALS.map(({ id, labelKey, protein, time, bg, Icon }) => (
-          <button key={id} type="button" style={styles.mealRow}
+        {MEALS.map(({ id, labelKey, protein, time, bg, Icon, planned }) => (
+          <button key={id} type="button"
+            style={{ ...styles.mealRow, ...(planned ? styles.mealRowPlanned : null) }}
             onClick={() => navigate(`/meal-detail/${id}`)}>
-            <span style={{ ...styles.mealTile, background: bg }}>
+            <span style={{ ...styles.mealTile, background: bg, ...(planned ? styles.mealTilePlanned : null) }}>
               <Icon size={19} strokeWidth={2} />
             </span>
             <span style={styles.mealText}>
-              <span style={styles.mealName}>{t(labelKey)}</span>
+              <span style={{ ...styles.mealName, ...(planned ? styles.mealNamePlanned : null) }}>{t(labelKey)}</span>
               <span style={styles.mealMeta}>
-                {t('glp1Mode.meals.proteinMeta', { protein, time })}
+                {planned
+                  ? t('glp1Mode.meals.planned', { time })
+                  : t('glp1Mode.meals.proteinMeta', { protein, time })}
               </span>
             </span>
             <ForwardIcon size={18} style={{ color: 'var(--muted)' }} />
@@ -395,6 +402,9 @@ const styles = {
   mealText: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
   mealName: { fontSize: 14.5, fontWeight: 700 },
   mealMeta: { marginTop: 1, fontSize: 12.5, fontWeight: 500, color: 'var(--muted)', display: 'block' },
+  mealRowPlanned: { opacity: 0.7 },
+  mealTilePlanned: { color: 'var(--muted)' },
+  mealNamePlanned: { color: 'var(--muted)' },
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
