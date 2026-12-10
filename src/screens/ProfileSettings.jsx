@@ -1,19 +1,21 @@
 /**
- * ProfileSettings.jsx — goNutriTrack · Προφίλ & Ρυθμίσεις (v2)
+ * ProfileSettings.jsx — goNutriTrack · Προφίλ (Profile hub, v3)
  *
- * Expanded from Muse v2: auto/manual goal mode toggle, 3 extra macro
- * rows (carbs/fat/fiber), Appearance (dark mode), Export data,
- * About section, Delete account link.
+ * Hub page (menu-style): user card + 4 grouped menu sections
+ * (Λογαριασμός / Προτιμήσεις / Δεδομένα / Υποστήριξη).
+ * Expanded content (goals detail, GLP-1 toggle, about rows) lives
+ * in sub-pages (to be built incrementally).
  *
- * i18n path '../i18n' (flat preview layout; production uses '../../i18n').
+ * i18n path '../i18n' (flat preview; production uses '../../i18n').
  */
 import { useState } from 'react'
 import {
   Home, BarChart3, Plus, UtensilsCrossed, User,
   ChevronRight, ChevronLeft,
-  Scale, Flame, Beef, Wheat, Droplets, Leaf, Syringe,
-  Globe, Ruler, Bell, Sparkles, Shield, HelpCircle,
-  Palette, Download,
+  Scale, Syringe, Sparkles,
+  Globe, Ruler, Palette, Bell,
+  Download, Shield,
+  HelpCircle, Info,
 } from 'lucide-react'
 import { t } from '../i18n'
 
@@ -21,34 +23,36 @@ const USER = { name: 'Γιάννης', email: 'ikoft4@gmail.com', initial: 'Γ' 
 const MEMBER_SINCE = 'Μάιο 2026'
 const MEMBER_DAYS = 198
 const CREDITS_REMAINING = 108
-const NEXT_DOSE_TIME = '09:00'
 const APP_VERSION = '1.7.0'
 
-const GOALS = [
-  { id: 'weightTarget', labelKey: 'profile.goals.weightTarget', value: 'Απώλεια · 90 kg', Icon: Scale },
-  { id: 'calories', labelKey: 'profile.goals.caloriesPerDay', value: '2.370 kcal', Icon: Flame },
-  { id: 'protein', labelKey: 'profile.goals.proteinPerDay', value: '144 g', Icon: Beef },
-  { id: 'carbs', labelKey: 'profile.goals.carbs', value: '260 g', Icon: Wheat, iconColor: 'var(--macro-carbs)' },
-  { id: 'fat', labelKey: 'profile.goals.fat', value: '80 g', Icon: Droplets, iconColor: 'var(--macro-fat)' },
-  { id: 'fiber', labelKey: 'profile.goals.fiber', value: '30 g', Icon: Leaf, iconColor: 'var(--macro-fiber)' },
-  { id: 'currentWeight', labelKey: 'profile.goals.currentWeight', value: '99,1 kg', Icon: Scale },
+const ACCOUNT_ROWS = [
+  { id: 'goalsMacros', labelKey: 'profile.account.goalsMacros', Icon: Scale },
+  { id: 'glp1', labelKey: 'profile.account.glp1', Icon: Syringe, pill: 'glp1' },
+  { id: 'credits', labelKey: 'profile.settings.aiCredits', Icon: Sparkles, pill: 'credits' },
 ]
 
-const SETTINGS = [
+const PREFERENCE_ROWS = [
   { id: 'language', labelKey: 'profile.settings.language', valueKey: 'profile.settings.languageValue', Icon: Globe },
   { id: 'units', labelKey: 'profile.settings.units', valueKey: 'profile.settings.unitsValue', Icon: Ruler },
   { id: 'appearance', labelKey: 'profile.settings.appearance', valueKey: 'profile.settings.appearanceValue', Icon: Palette },
   { id: 'notifications', labelKey: 'profile.settings.notifications', valueKey: 'profile.settings.notificationsValue', Icon: Bell },
-  { id: 'credits', labelKey: 'profile.settings.aiCredits', pill: true, Icon: Sparkles },
-  { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download },
-  { id: 'privacy', labelKey: 'profile.settings.privacy', Icon: Shield },
-  { id: 'support', labelKey: 'profile.settings.support', Icon: HelpCircle },
 ]
 
-const ABOUT = [
-  { id: 'version', labelKey: 'profile.about.version', value: APP_VERSION, static: true },
-  { id: 'terms', labelKey: 'profile.about.terms' },
-  { id: 'privacyPolicy', labelKey: 'profile.about.privacyPolicy' },
+const DATA_ROWS = [
+  { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download },
+  { id: 'privacy', labelKey: 'profile.settings.privacy', Icon: Shield },
+]
+
+const SUPPORT_ROWS = [
+  { id: 'help', labelKey: 'profile.support.helpContact', Icon: HelpCircle },
+  { id: 'about', labelKey: 'profile.support.about', Icon: Info, value: `v${APP_VERSION}` },
+]
+
+const SECTIONS = [
+  { id: 'account', titleKey: 'profile.sections.account', rows: ACCOUNT_ROWS },
+  { id: 'preferences', titleKey: 'profile.sections.preferences', rows: PREFERENCE_ROWS },
+  { id: 'data', titleKey: 'profile.sections.data', rows: DATA_ROWS },
+  { id: 'support', titleKey: 'profile.sections.support', rows: SUPPORT_ROWS },
 ]
 
 const NAV_ITEMS = [
@@ -58,56 +62,42 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-function ToggleSwitch({ checked, onToggle, label }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={onToggle}
-      style={{
-        ...styles.toggle,
-        background: checked ? 'var(--green)' : '#d2d2cb',
-      }}
-    >
-      <span
-        style={{
-          ...styles.toggleKnob,
-          ...(checked ? { insetInlineEnd: 3 } : { insetInlineStart: 3 }),
-        }}
-      />
-    </button>
-  )
-}
-
 export default function ProfileSettings() {
-  const [glp1Enabled, setGlp1Enabled] = useState(true)
+  const [glp1Enabled] = useState(true)
   const [activeTab, setActiveTab] = useState('profile')
-  const [goalsMode, setGoalsMode] = useState('auto')
   const [deleteHover, setDeleteHover] = useState(false)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const ForwardChevron = isRTL ? ChevronLeft : ChevronRight
 
-  const renderRowContent = ({ labelKey, valueKey, pill, Icon }) => (
-    <>
-      <span style={styles.rowIcon}>
-        <Icon size={19} strokeWidth={2} />
-      </span>
-      <span style={styles.rowMain}>
-        <span style={styles.rowName}>{t(labelKey)}</span>
-      </span>
-      {pill ? (
-        <span style={styles.pill}>
-          {t('profile.settings.creditsRemaining', { credits: CREDITS_REMAINING })}
+  const renderRow = (row, index) => {
+    const { labelKey, valueKey, value, pill, Icon } = row
+    return (
+      <button key={row.id} type="button"
+        style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
+        <span style={styles.rowIcon}>
+          <Icon size={19} strokeWidth={2} />
         </span>
-      ) : valueKey ? (
-        <span style={styles.rowValue}>{t(valueKey)}</span>
-      ) : null}
-      <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-    </>
-  )
+        <span style={styles.rowMain}>
+          <span style={styles.rowName}>{t(labelKey)}</span>
+        </span>
+        {pill === 'glp1' ? (
+          <span style={styles.pill}>
+            {t(glp1Enabled ? 'profile.account.glp1On' : 'profile.account.glp1Off')}
+          </span>
+        ) : pill === 'credits' ? (
+          <span style={styles.pill}>
+            {t('profile.settings.creditsRemaining', { credits: CREDITS_REMAINING })}
+          </span>
+        ) : valueKey ? (
+          <span style={styles.rowValue}>{t(valueKey)}</span>
+        ) : value ? (
+          <span style={styles.rowValue}>{value}</span>
+        ) : null}
+        <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+      </button>
+    )
+  }
 
   return (
     <div style={styles.screen}>
@@ -127,106 +117,14 @@ export default function ProfileSettings() {
         {t('profile.memberSince', { since: MEMBER_SINCE, days: MEMBER_DAYS })}
       </p>
 
-      <section>
-        <h2 style={styles.sectionTitle}>{t('profile.goals.title')}</h2>
-        <div style={styles.modeToggle}>
-          <button type="button" onClick={() => setGoalsMode('auto')}
-            style={{ ...styles.modePill, ...(goalsMode === 'auto' ? styles.modePillActive : null) }}
-            aria-pressed={goalsMode === 'auto'}>
-            {t('profile.goals.modeAuto')}
-          </button>
-          <button type="button" onClick={() => setGoalsMode('manual')}
-            style={{ ...styles.modePill, ...(goalsMode === 'manual' ? styles.modePillActive : null) }}
-            aria-pressed={goalsMode === 'manual'}>
-            {t('profile.goals.modeManual')}
-          </button>
-        </div>
-        {goalsMode === 'auto' ? (
-          <p style={styles.goalsInfo}>{t('profile.goals.autoInfo')}</p>
-        ) : null}
-        <div style={styles.card}>
-          {GOALS.map(({ id, labelKey, value, Icon, iconColor }, index) => (
-            <button key={id} type="button"
-              style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
-              <span style={{ ...styles.rowIcon, ...(iconColor ? { color: iconColor } : null) }}>
-                <Icon size={19} strokeWidth={2} />
-              </span>
-              <span style={styles.rowMain}>
-                <span style={styles.rowName}>{t(labelKey)}</span>
-              </span>
-              <span style={styles.rowValue}>{value}</span>
-              <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 style={styles.sectionTitle}>{t('profile.glp1.title')}</h2>
-        <div style={styles.card}>
-          <div style={{ ...styles.row, cursor: 'default' }}>
-            <span style={styles.rowIcon}>
-              <Syringe size={19} strokeWidth={2} />
-            </span>
-            <span style={styles.rowMain}>
-              <span style={styles.rowName}>{t('profile.glp1.label')}</span>
-              <span style={styles.rowSub}>{t('profile.glp1.description')}</span>
-            </span>
-            <ToggleSwitch
-              checked={glp1Enabled}
-              onToggle={() => setGlp1Enabled((prev) => !prev)}
-              label={t('profile.glp1.toggleLabel')}
-            />
+      {SECTIONS.map(({ id, titleKey, rows }) => (
+        <section key={id}>
+          <h2 style={styles.sectionTitle}>{t(titleKey)}</h2>
+          <div style={styles.card}>
+            {rows.map((row, index) => renderRow(row, index))}
           </div>
-          <p style={styles.doseLine}>
-            {t('profile.glp1.nextDoseLabel')}{' '}
-            <strong style={styles.doseStrong}>
-              {t('profile.glp1.nextDoseDay')} {NEXT_DOSE_TIME}
-            </strong>
-          </p>
-        </div>
-      </section>
-
-      <section>
-        <h2 style={styles.sectionTitle}>{t('profile.settings.title')}</h2>
-        <div style={styles.card}>
-          {SETTINGS.map((setting, index) => (
-            <button key={setting.id} type="button"
-              style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null) }}>
-              {renderRowContent(setting)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 style={styles.sectionTitle}>{t('profile.about.title')}</h2>
-        <div style={styles.card}>
-          {ABOUT.map((item, index) => {
-            const rowStyle = {
-              ...styles.row,
-              ...(index > 0 ? styles.rowDivider : null),
-              ...(item.static ? { cursor: 'default' } : null),
-            }
-            const content = (
-              <>
-                <span style={styles.rowMain}>
-                  <span style={styles.rowName}>{t(item.labelKey)}</span>
-                </span>
-                {item.value ? <span style={styles.rowValue}>{item.value}</span> : null}
-                {item.static ? null : (
-                  <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-                )}
-              </>
-            )
-            return item.static ? (
-              <div key={item.id} style={rowStyle}>{content}</div>
-            ) : (
-              <button key={item.id} type="button" style={rowStyle}>{content}</button>
-            )
-          })}
-        </div>
-      </section>
+        </section>
+      ))}
 
       <button type="button" style={styles.logout}>{t('profile.logout')}</button>
 
@@ -310,7 +208,6 @@ const styles = {
   },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
   rowName: { fontSize: 15, fontWeight: 700 },
-  rowSub: { fontSize: 12, color: 'var(--muted)', lineHeight: 1.35 },
   rowValue: {
     fontSize: 14, fontWeight: 600, color: 'var(--muted)',
     whiteSpace: 'nowrap', flexShrink: 0,
@@ -319,35 +216,6 @@ const styles = {
     background: '#dff2e6', color: '#116644', borderRadius: 999,
     padding: '6px 10px', fontSize: 12, fontWeight: 700,
     whiteSpace: 'nowrap', flexShrink: 0, lineHeight: 1,
-  },
-  toggle: {
-    width: 50, height: 30, borderRadius: 999, border: 'none',
-    cursor: 'pointer', padding: 0, position: 'relative',
-    flexShrink: 0, font: 'inherit',
-  },
-  toggleKnob: {
-    position: 'absolute', top: 3, width: 24, height: 24,
-    borderRadius: '50%', background: '#fff', display: 'block',
-  },
-  doseLine: {
-    margin: 0, paddingBlock: 11, paddingInlineStart: 14, paddingInlineEnd: 14,
-    borderTop: '1px solid var(--border-soft)',
-    fontSize: 13, color: 'var(--muted)',
-  },
-  doseStrong: { fontWeight: 700, color: 'var(--text)' },
-  modeToggle: { display: 'flex', gap: 8, marginBottom: 10 },
-  modePill: {
-    border: '1px solid var(--border-soft)', background: '#fff',
-    color: 'var(--text)', borderRadius: 999, padding: '8px 16px',
-    fontSize: 13, fontWeight: 700, cursor: 'pointer', font: 'inherit',
-  },
-  modePillActive: {
-    background: 'var(--green)', color: '#fff',
-    border: '1px solid var(--green)',
-  },
-  goalsInfo: {
-    margin: '0 0 10px', fontSize: 13, color: 'var(--muted)',
-    lineHeight: 1.4,
   },
   logout: {
     width: '100%', minHeight: 54, marginTop: 24, cursor: 'pointer',
