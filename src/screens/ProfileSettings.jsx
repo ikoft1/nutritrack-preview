@@ -33,10 +33,10 @@ const ACCOUNT_ROWS = [
 ]
 
 const PREFERENCE_ROWS = [
-  { id: 'language', labelKey: 'profile.settings.language', valueKey: 'profile.settings.languageValue', Icon: Globe, href: '/profile/preferences' },
-  { id: 'units', labelKey: 'profile.settings.units', valueKey: 'profile.settings.unitsValue', Icon: Ruler, href: '/profile/preferences' },
-  { id: 'appearance', labelKey: 'profile.settings.appearance', valueKey: 'profile.settings.appearanceValue', Icon: Palette, href: '/profile/preferences' },
-  { id: 'notifications', labelKey: 'profile.settings.notifications', valueKey: 'profile.settings.notificationsValue', Icon: Bell, href: '/profile/preferences' },
+  { id: 'language', labelKey: 'profile.settings.language', valueKey: 'profile.settings.languageValue', Icon: Globe },
+  { id: 'units', labelKey: 'profile.settings.units', valueKey: 'profile.settings.unitsValue', Icon: Ruler },
+  { id: 'appearance', labelKey: 'profile.settings.appearance', valueKey: 'profile.settings.appearanceValue', Icon: Palette },
+  { id: 'notifications', labelKey: 'profile.settings.notifications', valueKey: 'profile.settings.notificationsValue', Icon: Bell },
 ]
 
 const DATA_ROWS = [
@@ -63,10 +63,22 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4 }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const navigate = useNavigate()
+
+  // The meals-per-day row is the only Preferences row with a destination:
+  // it opens the Preferences page, where the setting lives. The other
+  // preference rows (language, units, appearance, notifications) have no
+  // pickers yet, so they stay presentational and navigate nowhere.
+  const preferenceRows = [
+    { id: 'mealsPerDay', labelKey: 'profile.settings.mealsPerDay', Icon: UtensilsCrossed, value: mealsPerDay, href: '/profile/preferences' },
+    ...PREFERENCE_ROWS,
+  ]
+  const sections = SECTIONS.map((section) =>
+    section.id === 'preferences' ? { ...section, rows: preferenceRows } : section
+  )
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const ForwardChevron = isRTL ? ChevronLeft : ChevronRight
@@ -128,7 +140,7 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change }) {
         {t('profile.memberSince', { since: MEMBER_SINCE, days: MEMBER_DAYS })}
       </p>
 
-      {SECTIONS.map(({ id, titleKey, rows }) => (
+      {sections.map(({ id, titleKey, rows }) => (
         <section key={id}>
           <h2 style={styles.sectionTitle}>{t(titleKey)}</h2>
           <div style={styles.card}>
