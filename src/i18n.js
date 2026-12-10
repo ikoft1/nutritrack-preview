@@ -1,0 +1,42 @@
+/**
+ * Minimal i18n helper for the preview sandbox.
+ * Merges per-screen translation dicts, exposes t(key, values).
+ *
+ * Current language: el (hardcoded). For testing other locales append
+ * ?lang=en|de|fr|es|ar to the URL.
+ */
+import foodDetailDict from './screens/foodDetail.i18n'
+
+const DICTS = [foodDetailDict]
+
+function mergeDicts(dicts) {
+  const out = {}
+  for (const dict of dicts) {
+    for (const lang of Object.keys(dict)) {
+      out[lang] = { ...(out[lang] || {}), ...dict[lang] }
+    }
+  }
+  return out
+}
+
+const T = mergeDicts(DICTS)
+
+function getLang() {
+  if (typeof window === 'undefined') return 'el'
+  const urlLang = new URLSearchParams(window.location.search).get('lang')
+  if (urlLang && T[urlLang]) return urlLang
+  return 'el'
+}
+
+function interpolate(str, values) {
+  if (!values) return str
+  return str.replace(/\{(\w+)\}/g, (_, k) =>
+    values[k] !== undefined ? String(values[k]) : `{${k}}`
+  )
+}
+
+export function t(key, values) {
+  const lang = getLang()
+  const raw = (T[lang] && T[lang][key]) || (T.el && T.el[key]) || key
+  return interpolate(raw, values)
+}
