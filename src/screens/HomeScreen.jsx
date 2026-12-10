@@ -73,11 +73,14 @@ const MEAL_STYLE = {
   snack3: { bg: 'var(--tint-purple)', Icon: Apple },
 }
 
+// Bottom nav: Αρχική, Γεύματα and Προφίλ navigate to their
+// routes; Στατιστικά stays presentational (no React stats
+// screen yet).
 const NAV_ITEMS = [
-  { id: 'home', label: 'Αρχική', Icon: Home },
+  { id: 'home', label: 'Αρχική', Icon: Home, to: '/home' },
   { id: 'stats', label: 'Στατιστικά', Icon: BarChart3 },
-  { id: 'meals', label: 'Γεύματα', Icon: UtensilsCrossed },
-  { id: 'profile', label: 'Προφίλ', Icon: User },
+  { id: 'meals', label: 'Γεύματα', Icon: UtensilsCrossed, to: '/meals' },
+  { id: 'profile', label: 'Προφίλ', Icon: User, to: '/profile' },
 ]
 
 export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric' }) {
@@ -258,8 +261,8 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
       </section>
 
       <nav style={styles.bottomNav} aria-label="Κύρια πλοήγηση">
-        {NAV_ITEMS.slice(0, 2).map(({ id, label, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(0, 2).map(({ id, label, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />
@@ -269,8 +272,8 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         <button type="button" style={styles.fab} aria-label="Προσθήκη γεύματος">
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
-        {NAV_ITEMS.slice(2).map(({ id, label, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(2).map(({ id, label, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />

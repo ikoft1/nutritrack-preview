@@ -6,6 +6,7 @@ import ProfileSettings from './screens/ProfileSettings'
 import GoalsMacros from './screens/GoalsMacros'
 import PersonalInfo from './screens/PersonalInfo'
 import Glp1Mode from './screens/Glp1Mode'
+import MealsList from './screens/MealsList'
 import EditMeal from './screens/EditMeal'
 import Preferences from './screens/Preferences'
 import AiCredits from './screens/AiCredits'
@@ -20,6 +21,7 @@ import Notifications from './screens/Notifications'
 // Top-level screens (shown in the index)
 const SCREENS = [
   { path: '/home', label: '🏠 Home', component: HomeScreen },
+  { path: '/meals', label: '🍽️ Meals list', component: MealsList },
   { path: '/food-detail', label: '➕ Add Food (FoodDetail)', component: FoodDetail },
   { path: '/profile', label: '👤 Profile & Settings', component: ProfileSettings },
 ]
@@ -156,6 +158,7 @@ export default function App() {
       return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }
     if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} />
+    if (Component === MealsList) return <MealsList mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === Preferences) {
       return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }

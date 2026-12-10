@@ -109,11 +109,14 @@ const SECTIONS = [
   { id: 'support', titleKey: 'profile.sections.support', rows: SUPPORT_ROWS },
 ]
 
+// Bottom nav: Αρχική, Γεύματα and Προφίλ navigate to their
+// routes; Στατιστικά stays presentational (no React stats
+// screen yet).
 const NAV_ITEMS = [
-  { id: 'home', labelKey: 'profile.nav.home', Icon: Home },
+  { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
-  { id: 'meals', labelKey: 'profile.nav.meals', Icon: UtensilsCrossed },
-  { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
+  { id: 'meals', labelKey: 'profile.nav.meals', Icon: UtensilsCrossed, to: '/meals' },
+  { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true }) {
@@ -250,8 +253,8 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
       <p style={styles.version}>{t('profile.version', { version: APP_VERSION })}</p>
 
       <nav style={styles.bottomNav} aria-label={t('profile.nav.ariaLabel')}>
-        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />
@@ -261,8 +264,8 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
         <button type="button" style={styles.fab} aria-label={t('profile.nav.addMeal')}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
-        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />
