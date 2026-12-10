@@ -21,6 +21,7 @@ import ChefScreen from './screens/ChefScreen'
 import FridgeScan from './screens/FridgeScan'
 import MealPlanScreen from './screens/MealPlanScreen'
 import RecipeScreen from './screens/RecipeScreen'
+import CoachScreen from './screens/CoachScreen'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -49,6 +50,7 @@ const SUB_PAGES = [
   { path: '/chef/fridge', label: '📷 Fridge scan', parent: 'Chef', component: FridgeScan },
   { path: '/chef/meal-plan', label: '📅 Meal plan', parent: 'Chef', component: MealPlanScreen },
   { path: '/chef/recipes', label: '🍳 Recipes', parent: 'Chef', component: RecipeScreen },
+  { path: '/coach', label: '💬 AI Coach', parent: 'Chef', component: CoachScreen },
 ]
 
 function Index() {
@@ -185,6 +187,7 @@ export default function App() {
     if (Component === MealPlanScreen) return <MealPlanScreen mealsPerDay={mealsPerDay} aiCredits={aiCredits} />
     if (Component === RecipeScreen) return <RecipeScreen aiCredits={aiCredits} />
     if (Component === FridgeScan) return <FridgeScan aiCredits={aiCredits} />
+    if (Component === CoachScreen) return <CoachScreen aiCredits={aiCredits} />
     if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
     return <Component />
   }

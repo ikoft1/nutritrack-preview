@@ -6,7 +6,8 @@
  * the Chef tab holds big cards — Πλάνο Γευμάτων and Συνταγές —
  * each opening its own screen (MealPlannerPage / RecipePage)
  * as a full screen. The Coach is a separate tool (💬 in the
- * production header) and is not on this screen.
+ * production header); the chat bubble is in this header and
+ * opens /coach (CoachScreen, built 2026-12-10).
  *
  * THIRD card (user decision 2026-12-10): "Φωτογράφισε το
  * ψυγείο" is its own entry — photograph the fridge, the AI
@@ -25,9 +26,9 @@
  * presentational here (no real AI calls, no network, no
  * invented results) — its sub-screen is the next build.
  *
- * Header is the title only, centred. No subtitle and no gear:
+ * Header is the title only, centred, with the Coach bubble
+ * at the right (navigates to /coach). No subtitle and no gear:
  * the user asked for both to be removed (2026-12-10).
- * Coach bubble omitted (no Coach screen in this preview).
  * No back button: this is a main tab, reached from the bottom
  * nav. The Home entry row is gone — production's LogPage has
  * none; the nav tab is the entry. Bottom nav Σεφ active.
@@ -65,6 +66,7 @@ import {
   CalendarDays,
   Camera,
   ChefHat,
+  MessageCircle,
 } from 'lucide-react'
 
 // Production cards: meal plan (calendar tile, green tint) and
@@ -97,9 +99,14 @@ export default function ChefScreen() {
 
   return (
     <div style={styles.screen}>
-      {/* Header — title only, centred. No subtitle, no gear. */}
+      {/* Header — title centred, Coach bubble at the right
+          (opens /coach). No subtitle, no gear. */}
       <header style={styles.header}>
         <h1 style={styles.title}>{t('chef.header.title')}</h1>
+        <button type="button" style={styles.coachButton} aria-label={t('chef.header.coach')}
+          onClick={() => navigate('/coach')}>
+          <MessageCircle size={20} strokeWidth={2} />
+        </button>
       </header>
 
       {/* Entry cards — the plan card navigates to
@@ -177,8 +184,15 @@ const styles = {
     color: 'var(--text)',
     background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
-  header: { textAlign: 'center' },
+  header: { textAlign: 'center', position: 'relative' },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15, whiteSpace: 'nowrap' },
+  coachButton: {
+    position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)',
+    width: 38, height: 38, borderRadius: '50%',
+    background: 'var(--surface)', border: '1px solid var(--border-soft)',
+    color: 'var(--text)', display: 'flex', alignItems: 'center',
+    justifyContent: 'center', cursor: 'pointer', padding: 0,
+  },
   entries: { marginTop: 20, display: 'flex', flexDirection: 'column', gap: 14 },
   entryCard: {
     display: 'flex',
