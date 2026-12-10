@@ -18,7 +18,7 @@ export default {
     'chef.recipes.title': 'Συνταγές',
     'chef.recipes.text': 'Ανάλυσε μια συνταγή ανά μερίδα και κράτησέ τη για να την καταγράφεις.',
     'chef.disclaimer': 'Μη ιατρική συμβουλή. Το Πλάνο Γευμάτων και η Ανάλυση Συνταγών δίνουν γενική ενημέρωση, όχι επαγγελματική διατροφική συμβουλή.',
-    'chef.disclaimerNote': 'Disclaimer',
+    'chef.disclaimerNote': 'Αποποίηση',
     'chef.disclaimer.close': 'Κλείσιμο',
     'chef.nav.home': 'Αρχική',
     'chef.nav.stats': 'Στατιστικά',
