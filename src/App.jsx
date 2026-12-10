@@ -10,6 +10,10 @@ import EditMeal from './screens/EditMeal'
 import Preferences from './screens/Preferences'
 import AiCredits from './screens/AiCredits'
 import DonationCheckout from './screens/DonationCheckout'
+import Privacy from './screens/Privacy'
+import Help from './screens/Help'
+import DataExport from './screens/DataExport'
+import About from './screens/About'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -27,6 +31,10 @@ const SUB_PAGES = [
   { path: '/profile/preferences', label: 'Preferences', parent: 'Profile', component: Preferences },
   { path: '/profile/ai-credits', label: 'AI Credits', parent: 'Profile', component: AiCredits },
   { path: '/donate/:tier', label: 'Donate', parent: 'AI Credits', component: DonationCheckout },
+  { path: '/profile/privacy', label: 'Privacy', parent: 'Profile', component: Privacy },
+  { path: '/profile/help', label: 'Help', parent: 'Profile', component: Help },
+  { path: '/profile/export', label: 'Data Export', parent: 'Profile', component: DataExport },
+  { path: '/profile/about', label: 'About', parent: 'Profile', component: About },
 ]
 
 function Index() {

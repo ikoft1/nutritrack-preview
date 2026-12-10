@@ -40,13 +40,13 @@ const PREFERENCE_ROWS = [
 ]
 
 const DATA_ROWS = [
-  { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download },
-  { id: 'privacy', labelKey: 'profile.settings.privacy', Icon: Shield },
+  { id: 'exportData', labelKey: 'profile.settings.exportData', Icon: Download, href: '/profile/export' },
+  { id: 'privacy', labelKey: 'profile.settings.privacy', Icon: Shield, href: '/profile/privacy' },
 ]
 
 const SUPPORT_ROWS = [
-  { id: 'help', labelKey: 'profile.support.helpContact', Icon: HelpCircle },
-  { id: 'about', labelKey: 'profile.support.about', Icon: Info, value: `v${APP_VERSION}` },
+  { id: 'help', labelKey: 'profile.support.helpContact', Icon: HelpCircle, href: '/profile/help' },
+  { id: 'about', labelKey: 'profile.support.about', Icon: Info, value: `v${APP_VERSION}`, href: '/profile/about' },
 ]
 
 const SECTIONS = [
