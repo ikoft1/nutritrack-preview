@@ -77,13 +77,12 @@ export default function HomeScreen() {
           </svg>
           <div style={styles.ringCenter}>
             <span style={styles.ringValue}>{CALORIE_REMAINING}</span>
-            <span style={styles.ringUnit}>kcal</span>
-            <span style={styles.ringLabel}>απομένουν</span>
+            <span style={styles.ringUnit}>kcal απομένουν</span>
+            <span style={styles.ringSub}>
+              {CALORIE_EATEN.toLocaleString('el-GR')} / {CALORIE_GOAL.toLocaleString('el-GR')}
+            </span>
           </div>
         </div>
-        <p style={styles.ringCaption}>
-          Φάγατε {CALORIE_EATEN.toLocaleString('el-GR')} από {CALORIE_GOAL.toLocaleString('el-GR')}
-        </p>
       </section>
 
       <section style={styles.macroGrid}>
@@ -198,10 +197,14 @@ const styles = {
     position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
     alignItems: 'center', justifyContent: 'center', lineHeight: 1,
   },
-  ringValue: { fontSize: 68, fontWeight: 800 },
-  ringUnit: { fontSize: 16, fontWeight: 700, marginTop: 4 },
-  ringLabel: { fontSize: 13, color: 'var(--muted)', marginTop: 6 },
-  ringCaption: { margin: '14px 0 0', fontSize: 14, color: 'var(--muted)' },
+  ringValue: { fontSize: 64, fontWeight: 800, lineHeight: 1 },
+  ringUnit: { fontSize: 13, fontWeight: 600, marginTop: 6, color: 'var(--muted)' },
+  ringSub: {
+    marginTop: 10, paddingTop: 8,
+    borderTop: '1px solid var(--border-soft)',
+    fontSize: 12, fontWeight: 600, color: 'var(--muted)',
+    minWidth: 100, textAlign: 'center',
+  },
   macroGrid: { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 },
   macroCard: {
     background: 'var(--card-bg)', border: '1px solid var(--border-soft)',
