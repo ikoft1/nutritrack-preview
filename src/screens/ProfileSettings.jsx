@@ -35,7 +35,8 @@ import { MEALS_PER_DAY_OPTIONS, MEAL_SLOTS } from '../data/mealSlots'
 const USER = { name: 'Γιάννης', email: 'ikoft4@gmail.com', initial: 'Γ' }
 const MEMBER_SINCE = 'Μάιο 2026'
 const MEMBER_DAYS = 198
-const CREDITS_REMAINING = 108
+// Credits pill value comes from App (shared balance) — see the
+// aiCredits prop below; default 108, the preview's canonical DATA.
 const APP_VERSION = '1.7.0'
 
 const ACCOUNT_ROWS = [
@@ -119,7 +120,7 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true, aiCredits = 108 }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
@@ -195,7 +196,7 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
           </span>
         ) : pill === 'credits' ? (
           <span style={styles.pill}>
-            {t('profile.settings.creditsRemaining', { credits: CREDITS_REMAINING })}
+            {t('profile.settings.creditsRemaining', { credits: aiCredits })}
           </span>
         ) : valueKey ? (
           <span style={styles.rowValue}>{t(valueKey)}</span>

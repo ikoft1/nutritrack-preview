@@ -45,8 +45,12 @@
  *   tappable); primary CTA "Δημιούργησε πλάνο" and the quiet
  *   "ή φτιάξε το πλάνο μόνος σου (χωρίς AI)" link — both
  *   presentational (no network, no real generation, no fake
- *   success state); credits line (preview balance 108/150;
- *   1 plan = 1 AI credit, verified against the Worker).
+ *   success state). The CTA is gated by the shared
+ *   LowCreditsPopup: 0 credits blocks it (re-warns on every
+ *   tap), 1–10 warns once per visit, above 10 no popup.
+ *   The manual link is the non-AI path — no gate on it.
+ *   Credits line (shared App balance 108/150; 1 plan =
+ *   1 AI credit, verified against the Worker).
  * - InfoNote at the bottom with the Chef hub's disclaimer
  *   text (production's plan page has no disclaimer of its
  *   own). Same shared component as the Chef screen.
@@ -90,6 +94,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
 import InfoNote from '../components/InfoNote'
+import LowCreditsPopup, { LOW_CREDITS_THRESHOLD } from '../components/LowCreditsPopup'
 import { slotsFor } from '../data/mealSlots'
 import {
   Home,
@@ -108,8 +113,8 @@ import {
 const KCAL_GOAL = 2370
 const PROTEIN_GOAL = 144
 
-// Preview's canonical credits balance (DATA, same as AiCredits/FridgeScan).
-const CREDITS_REMAINING = 108
+// Credits balance comes from App (shared with FridgeScan and
+// AiCredits) — default 108 of 150, the preview's canonical DATA.
 const CREDITS_TOTAL = 150
 
 // Example dish names per slot — EXAMPLE DATA, marked with the
@@ -159,7 +164,7 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'mealPlan.nav.profile', Icon: User, to: '/profile' },
 ]
 
-export default function MealPlanScreen({ mealsPerDay = 4 }) {
+export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108 }) {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('chef')
   const [selectedDay, setSelectedDay] = useState(0)
@@ -167,6 +172,23 @@ export default function MealPlanScreen({ mealsPerDay = 4 }) {
   const [selectedChips, setSelectedChips] = useState(
     () => PROFILE_CHIPS.map((chip) => chip.id)
   )
+
+  // Low-credits warning for the Δημιούργησε πλάνο CTA (1 credit
+  // per plan, verified against the Worker). 0 credits blocks the
+  // action and re-warns on every tap; 1–10 warns once per visit
+  // (dismissing lets the action run); above 10 no popup at all.
+  // The manual link is the non-AI path — no gate on it.
+  const [creditsPopup, setCreditsPopup] = useState(null) // 'low' | 'empty' | null
+  const [lowWarnDismissed, setLowWarnDismissed] = useState(false)
+  const handleCreatePlan = () => {
+    if (aiCredits <= 0) { setCreditsPopup('empty'); return }
+    if (aiCredits <= LOW_CREDITS_THRESHOLD && !lowWarnDismissed) { setCreditsPopup('low'); return }
+    // Presentational: the AI call itself is a later build.
+  }
+  const closeCreditsPopup = () => {
+    if (creditsPopup === 'low') setLowWarnDismissed(true)
+    setCreditsPopup(null)
+  }
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -328,7 +350,7 @@ export default function MealPlanScreen({ mealsPerDay = 4 }) {
           })}
         </div>
 
-        <button type="button" style={styles.cta}>
+        <button type="button" style={styles.cta} onClick={handleCreatePlan}>
           <Sparkles size={18} strokeWidth={2} />
           <span>{t('mealPlan.controls.cta')}</span>
         </button>
@@ -342,7 +364,7 @@ export default function MealPlanScreen({ mealsPerDay = 4 }) {
             <span>{t('mealPlan.controls.creditsLabel')}</span>
           </span>
           <span style={styles.creditsRight}>
-            <span style={styles.creditsBalance}>{CREDITS_REMAINING}/{CREDITS_TOTAL}</span>
+            <span style={styles.creditsBalance}>{aiCredits}/{CREDITS_TOTAL}</span>
             <span style={styles.creditsCost}>{t('mealPlan.controls.creditsCost')}</span>
           </span>
         </div>
@@ -355,6 +377,25 @@ export default function MealPlanScreen({ mealsPerDay = 4 }) {
         label={t('chef.disclaimerNote')}
         text={t('chef.disclaimer')}
         closeLabel={t('chef.disclaimer.close')}
+      />
+
+      {/* Low-credits warning — same shared popup as FridgeScan.
+          Opens only from the Δημιούργησε πλάνο CTA (never on
+          navigation); 'Δες τα πακέτα' goes to the AI Credits page. */}
+      <LowCreditsPopup
+        variant={creditsPopup}
+        remaining={aiCredits}
+        cost={1}
+        labels={{
+          title: creditsPopup === 'empty' ? t('lowCredits.empty.title') : t('lowCredits.low.title'),
+          body: creditsPopup === 'empty' ? t('lowCredits.empty.body') : t('lowCredits.low.body'),
+          cost: t('lowCredits.cost'),
+          viewPackages: t('lowCredits.viewPackages'),
+          dismiss: t('lowCredits.dismiss'),
+          close: t('lowCredits.close'),
+        }}
+        onViewPackages={() => navigate('/profile/ai-credits')}
+        onClose={closeCreditsPopup}
       />
 
       {/* Bottom navigation */}

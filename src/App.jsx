@@ -139,6 +139,15 @@ export default function App() {
   const [proteinReminderOn, setProteinReminderOn] = useState(glp1Enabled)
   const [proteinReminderTiming, setProteinReminderTiming] = useState('afternoon')
 
+  // AI credits balance lives here so the screens that show or
+  // spend credits share ONE value (MealPlan, FridgeScan,
+  // AiCredits) instead of three separate hardcoded 108s;
+  // production value comes from the profile/Worker. Preview
+  // default: 108 of 150. (No setter yet — nothing deducts
+  // credits in this preview; the setter comes when an AI
+  // action spends a credit.)
+  const [aiCredits] = useState(108)
+
   // Theme: resolve the appearance choice to 'light' | 'dark' and
   // set it as data-theme on the document root, so the
   // :root[data-theme="dark"] tokens in globals.css reach every
@@ -161,7 +170,7 @@ export default function App() {
     if (Component === PersonalInfo) return <PersonalInfo units={units} />
     if (Component === GoalsMacros) return <GoalsMacros units={units} />
     if (Component === ProfileSettings) {
-      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} aiCredits={aiCredits} />
     }
     if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} />
     if (Component === MealsList) return <MealsList mealsPerDay={mealsPerDay} slotNames={slotNames} />
@@ -171,6 +180,9 @@ export default function App() {
     if (Component === Notifications) {
       return <Notifications waterRemindersOn={waterRemindersOn} onWaterRemindersChange={setWaterRemindersOn} waterIntervalHours={waterIntervalHours} onWaterIntervalChange={setWaterIntervalHours} proteinReminderOn={proteinReminderOn} onProteinReminderChange={setProteinReminderOn} proteinReminderTiming={proteinReminderTiming} onProteinReminderTimingChange={setProteinReminderTiming} mealsPerDay={mealsPerDay} />
     }
+    if (Component === MealPlanScreen) return <MealPlanScreen mealsPerDay={mealsPerDay} aiCredits={aiCredits} />
+    if (Component === FridgeScan) return <FridgeScan aiCredits={aiCredits} />
+    if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
     return <Component />
   }
 

@@ -27,10 +27,10 @@
  * και σαλάτα, 340 kcal · 38g/32g/8g) — no new nutritional
  * values are invented. Suggestion rows are presentational:
  * logging a suggested dish into the diary is a later build.
- * Credits balance is the preview's canonical DATA (108/150,
- * same as AiCredits); 1 scan = 1 AI credit, verified.
- * No disclaimer on this screen: production's flow has none
- * here either — the Chef hub's disclaimer covers it.
+ * Credits balance is the shared App value (108/150 by default);
+ * 1 scan = 1 AI credit, verified. No disclaimer on this
+ * screen: production's flow has none here either — the Chef
+ * hub's disclaimer covers it.
  *
  * Route /chef/fridge (SUB_PAGES, parent 'Chef'); back
  * returns to the screen you came from — navigate(-1),
@@ -54,6 +54,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
+import LowCreditsPopup, { LOW_CREDITS_THRESHOLD } from '../components/LowCreditsPopup'
 import {
   Home,
   BarChart3,
@@ -91,8 +92,8 @@ const SUGGESTED_DISH = {
   fat: 8,
 }
 
-// Preview's canonical credits balance (DATA, same as AiCredits).
-const CREDITS_REMAINING = 108
+// Credits balance comes from App (shared with MealPlan and
+// AiCredits) — default 108 of 150, the preview's canonical DATA.
 const CREDITS_TOTAL = 150
 
 // Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Σεφ active.
@@ -104,9 +105,26 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'fridgeScan.nav.profile', Icon: User, to: '/profile' },
 ]
 
-export default function FridgeScan() {
+export default function FridgeScan({ aiCredits = 108 }) {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('chef')
+
+  // Low-credits warning for both photo buttons (1 scan =
+  // 1 credit, verified against the Worker). 0 credits blocks
+  // the action and re-warns on every tap; 1–10 warns once
+  // per visit (one shared flag for both buttons — dismissing
+  // on one does not re-warn on the other); above 10 no popup.
+  const [creditsPopup, setCreditsPopup] = useState(null) // 'low' | 'empty' | null
+  const [lowWarnDismissed, setLowWarnDismissed] = useState(false)
+  const handleAiAction = () => {
+    if (aiCredits <= 0) { setCreditsPopup('empty'); return }
+    if (aiCredits <= LOW_CREDITS_THRESHOLD && !lowWarnDismissed) { setCreditsPopup('low'); return }
+    // Presentational: the camera/file input is a later build.
+  }
+  const closeCreditsPopup = () => {
+    if (creditsPopup === 'low') setLowWarnDismissed(true)
+    setCreditsPopup(null)
+  }
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -128,9 +146,11 @@ export default function FridgeScan() {
       {/* Photo step — drawn SVG fridge scene (placeholder, not a
           real photo) with an AI badge, in the style of the AI
           Recognition screen's SVG plate placeholder. The two
-          buttons are presentational here: in production the
-          camera/file input opens here and /fridge-scan fills the
-          detected list; no network calls in this preview. */}
+          buttons are gated by the shared LowCreditsPopup (0
+          credits blocks, 1–10 warns once per visit); in
+          production the camera/file input opens here and
+          /fridge-scan fills the detected list; no network
+          calls in this preview. */}
       <section style={styles.photoCard} aria-label={t('fridgeScan.photo.alt')}>
         <svg viewBox="0 0 400 300" role="img" aria-label={t('fridgeScan.photo.alt')} style={styles.scene}>
           <rect x="0" y="0" width="400" height="300" style={{ fill: 'var(--tint-green)' }} />
@@ -159,11 +179,11 @@ export default function FridgeScan() {
       </section>
 
       <div style={styles.photoButtons}>
-        <button type="button" style={styles.photoPrimary}>
+        <button type="button" style={styles.photoPrimary} onClick={handleAiAction}>
           <Camera size={18} strokeWidth={2} />
           {t('fridgeScan.photo.take')}
         </button>
-        <button type="button" style={styles.photoSecondary}>
+        <button type="button" style={styles.photoSecondary} onClick={handleAiAction}>
           <ImagePlus size={18} strokeWidth={2} />
           {t('fridgeScan.photo.upload')}
         </button>
@@ -177,7 +197,7 @@ export default function FridgeScan() {
           {t('fridgeScan.credits.label')}
         </span>
         <span style={styles.creditsRight}>
-          <span style={styles.creditsBalance}>{CREDITS_REMAINING}/{CREDITS_TOTAL}</span>
+          <span style={styles.creditsBalance}>{aiCredits}/{CREDITS_TOTAL}</span>
           <span style={styles.creditsCost}>{t('fridgeScan.credits.cost')}</span>
         </span>
       </div>
@@ -223,6 +243,25 @@ export default function FridgeScan() {
         </div>
         <p style={styles.logLater}>{t('fridgeScan.suggestions.logLater')}</p>
       </section>
+
+      {/* Low-credits warning — same shared popup as MealPlan.
+          Opens only from the two photo buttons (never on
+          navigation); 'Δες τα πακέτα' goes to the AI Credits page. */}
+      <LowCreditsPopup
+        variant={creditsPopup}
+        remaining={aiCredits}
+        cost={1}
+        labels={{
+          title: creditsPopup === 'empty' ? t('lowCredits.empty.title') : t('lowCredits.low.title'),
+          body: creditsPopup === 'empty' ? t('lowCredits.empty.body') : t('lowCredits.low.body'),
+          cost: t('lowCredits.cost'),
+          viewPackages: t('lowCredits.viewPackages'),
+          dismiss: t('lowCredits.dismiss'),
+          close: t('lowCredits.close'),
+        }}
+        onViewPackages={() => navigate('/profile/ai-credits')}
+        onClose={closeCreditsPopup}
+      />
 
       {/* Bottom navigation */}
       <nav style={styles.bottomNav} aria-label={t('fridgeScan.nav.ariaLabel')}>

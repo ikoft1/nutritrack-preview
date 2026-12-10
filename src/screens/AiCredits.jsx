@@ -36,9 +36,7 @@ import {
 } from 'lucide-react'
 import { t } from '../i18n'
 
-const CREDITS_REMAINING = 108
 const CREDITS_TOTAL = 150
-const CREDITS_PERCENT = 72
 
 const USAGE_ROWS = [
   { id: 'photos', value: 28, Icon: Camera },
@@ -73,10 +71,15 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'aiCredits.nav.profile', Icon: User },
 ]
 
-export default function AiCredits() {
+export default function AiCredits({ aiCredits = 108 }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [openFaq, setOpenFaq] = useState(null)
   const navigate = useNavigate()
+
+  // Balance comes from App (shared with MealPlan and
+  // FridgeScan) — default 108 of 150, the preview's
+  // canonical DATA. Percent is computed, not hardcoded.
+  const CREDITS_PERCENT = Math.round((aiCredits / CREDITS_TOTAL) * 100)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -113,14 +116,14 @@ export default function AiCredits() {
             <Sparkles size={26} strokeWidth={2} />
           </span>
           <div>
-            <div style={styles.balanceNumber}>{CREDITS_REMAINING.toLocaleString('el-GR')}</div>
+            <div style={styles.balanceNumber}>{aiCredits.toLocaleString('el-GR')}</div>
             <div style={styles.balanceLabel}>{t('aiCredits.balance.label')}</div>
           </div>
         </div>
         <div
           style={styles.progress}
           role="img"
-          aria-label={t('aiCredits.balance.progressAria', { remaining: CREDITS_REMAINING, total: CREDITS_TOTAL, percent: CREDITS_PERCENT })}
+          aria-label={t('aiCredits.balance.progressAria', { remaining: aiCredits, total: CREDITS_TOTAL, percent: CREDITS_PERCENT })}
         >
           <span style={{ ...styles.progressFill, width: `${CREDITS_PERCENT}%` }} />
         </div>
