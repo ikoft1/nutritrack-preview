@@ -276,7 +276,7 @@ export default function PersonalInfo() {
               <div style={styles.pillRow}>
                 {RATE_OPTIONS.map((option) => (
                   <button key={option.id} type="button" onClick={() => update('rateKgPerWeek', option.value)}
-                    style={{ ...styles.pill, ...(profile.rateKgPerWeek === option.value ? styles.pillActive : null) }}
+                    style={{ ...styles.pill, whiteSpace: 'nowrap', ...(profile.rateKgPerWeek === option.value ? styles.pillActive : null) }}
                     aria-pressed={profile.rateKgPerWeek === option.value}>
                     {t(option.labelKey)}
                   </button>
