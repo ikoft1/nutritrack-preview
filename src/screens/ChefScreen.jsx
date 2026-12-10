@@ -35,7 +35,11 @@
  * h1 "Ο Σεφ μου" is the user's chosen title (2026-12-10) — no
  * "AI" in the name. The nav tab label is production's short
  * "Σεφ" (chef.nav.chef). Card titles/subtitles and the
- * disclaimer use production's exact wording.
+ * disclaimer use production's exact wording. The disclaimer
+ * paragraph itself is hidden behind the shared InfoNote
+ * trigger (src/components/InfoNote.jsx): a small muted
+ * "Σημείωση" at the bottom — tap opens the popup card.
+ * (The visible paragraph was off-putting, 2026-12-10.)
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --macro-protein: #1D9E75,
@@ -50,6 +54,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
+import InfoNote from '../components/InfoNote'
 import {
   Home,
   BarChart3,
@@ -117,8 +122,14 @@ export default function ChefScreen() {
         ))}
       </div>
 
-      {/* Disclaimer — production's exact wording */}
-      <p style={styles.disclaimer}>{t('chef.disclaimer')}</p>
+      {/* Discreet disclaimer — the visible paragraph was
+          off-putting, so it lives behind the shared InfoNote
+          trigger (src/components/InfoNote.jsx). */}
+      <InfoNote
+        label={t('chef.disclaimerNote')}
+        text={t('chef.disclaimer')}
+        closeLabel={t('chef.disclaimer.close')}
+      />
 
       {/* Bottom navigation */}
       <nav style={styles.bottomNav} aria-label={t('chef.nav.ariaLabel')}>
@@ -198,14 +209,6 @@ const styles = {
   entryText: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 },
   entryTitle: { fontSize: 18, fontWeight: 600, lineHeight: 1.2 },
   entryBody: { fontSize: 13, fontWeight: 500, color: 'var(--muted)', lineHeight: 1.45 },
-  disclaimer: {
-    margin: '18px 0 0',
-    padding: '0 4px',
-    fontSize: 12,
-    fontWeight: 500,
-    color: 'var(--muted)',
-    lineHeight: 1.5,
-  },
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
