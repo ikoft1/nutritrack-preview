@@ -108,7 +108,8 @@ export default function ProfileSettings() {
         <h1 style={styles.title}>{t('profile.header.title')}</h1>
       </header>
 
-      <button type="button" style={styles.userCard} aria-label={t('profile.user.openProfile')}>
+      <button type="button" style={styles.userCard} aria-label={t('profile.user.openProfile')}
+        onClick={() => navigate('/profile/personal-info')}>
         <span style={styles.avatar} aria-hidden="true">{USER.initial}</span>
         <span style={styles.userMain}>
           <span style={styles.userName}>{USER.name}</span>

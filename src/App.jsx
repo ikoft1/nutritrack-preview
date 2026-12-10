@@ -3,6 +3,7 @@ import HomeScreen from './screens/HomeScreen'
 import FoodDetail from './screens/FoodDetail'
 import ProfileSettings from './screens/ProfileSettings'
 import GoalsMacros from './screens/GoalsMacros'
+import PersonalInfo from './screens/PersonalInfo'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -13,6 +14,7 @@ const SCREENS = [
 
 // Sub-pages (reached via navigation, listed below with hint)
 const SUB_PAGES = [
+  { path: '/profile/personal-info', label: '👤 Personal Info', parent: 'Profile', component: PersonalInfo },
   { path: '/profile/goals-macros', label: '⚖️ Goals & Macros', parent: 'Profile', component: GoalsMacros },
 ]
 
