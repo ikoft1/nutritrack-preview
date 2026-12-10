@@ -12,9 +12,9 @@
  */
 export default {
   el: {
-    'fridgeScan.header.title': 'Φωτογράφισε το ψυγείο',
+    'fridgeScan.header.title': 'Φωτογράφησε τα τρόφιμα στο ψυγείο σου',
     'fridgeScan.header.back': 'Πίσω',
-    'fridgeScan.header.subtitle': 'Φωτογράφισε το ψυγείο και πάρε προτάσεις φαγητού.',
+    'fridgeScan.header.subtitle': 'Φωτογράφησε τα τρόφιμα μέσα στο ψυγείο σου και πάρε προτάσεις φαγητού.',
     'fridgeScan.photo.alt': 'Παράδειγμα: εσωτερικό ψυγείου',
     'fridgeScan.photo.take': 'Φωτογράφισε',
     'fridgeScan.photo.upload': 'Ανέβασε φωτογραφία',
@@ -31,9 +31,9 @@ export default {
     'fridgeScan.nav.ariaLabel': 'Κύρια πλοήγηση',
   },
   en: {
-    'fridgeScan.header.title': 'Photograph your fridge',
+    'fridgeScan.header.title': 'Photograph the food in your fridge',
     'fridgeScan.header.back': 'Back',
-    'fridgeScan.header.subtitle': 'Photograph your fridge and get food suggestions.',
+    'fridgeScan.header.subtitle': 'Photograph the food in your fridge and get food suggestions.',
     'fridgeScan.photo.alt': 'Example: fridge interior',
     'fridgeScan.photo.take': 'Take a photo',
     'fridgeScan.photo.upload': 'Upload a photo',
@@ -50,9 +50,9 @@ export default {
     'fridgeScan.nav.ariaLabel': 'Main navigation',
   },
   de: {
-    'fridgeScan.header.title': 'Kühlschrank fotografieren',
+    'fridgeScan.header.title': 'Essen im Kühlschrank fotografieren',
     'fridgeScan.header.back': 'Zurück',
-    'fridgeScan.header.subtitle': 'Fotografiere deinen Kühlschrank und erhalte Essensvorschläge.',
+    'fridgeScan.header.subtitle': 'Fotografiere das Essen in deinem Kühlschrank und erhalte Essensvorschläge.',
     'fridgeScan.photo.alt': 'Beispiel: Kühlschrank von innen',
     'fridgeScan.photo.take': 'Fotografieren',
     'fridgeScan.photo.upload': 'Foto hochladen',
@@ -69,9 +69,9 @@ export default {
     'fridgeScan.nav.ariaLabel': 'Hauptnavigation',
   },
   fr: {
-    'fridgeScan.header.title': 'Photographier le frigo',
+    'fridgeScan.header.title': 'Photographier la nourriture dans ton frigo',
     'fridgeScan.header.back': 'Retour',
-    'fridgeScan.header.subtitle': 'Photographie ton frigo et reçois des idées de repas.',
+    'fridgeScan.header.subtitle': 'Photographie la nourriture dans ton frigo et reçois des idées de repas.',
     'fridgeScan.photo.alt': 'Exemple : intérieur du frigo',
     'fridgeScan.photo.take': 'Prendre une photo',
     'fridgeScan.photo.upload': 'Importer une photo',
@@ -88,9 +88,9 @@ export default {
     'fridgeScan.nav.ariaLabel': 'Navigation principale',
   },
   es: {
-    'fridgeScan.header.title': 'Fotografía la nevera',
+    'fridgeScan.header.title': 'Fotografía la comida de tu nevera',
     'fridgeScan.header.back': 'Atrás',
-    'fridgeScan.header.subtitle': 'Fotografía tu nevera y recibe ideas de comidas.',
+    'fridgeScan.header.subtitle': 'Fotografía la comida de tu nevera y recibe ideas de comidas.',
     'fridgeScan.photo.alt': 'Ejemplo: interior de la nevera',
     'fridgeScan.photo.take': 'Hacer una foto',
     'fridgeScan.photo.upload': 'Subir una foto',
@@ -107,9 +107,9 @@ export default {
     'fridgeScan.nav.ariaLabel': 'Navegación principal',
   },
   ar: {
-    'fridgeScan.header.title': 'صوّر الثلاجة',
+    'fridgeScan.header.title': 'صوّر الطعام في ثلاجتك',
     'fridgeScan.header.back': 'رجوع',
-    'fridgeScan.header.subtitle': 'صوّر ثلاجتك واحصل على اقتراحات وجبات.',
+    'fridgeScan.header.subtitle': 'صوّر الطعام في ثلاجتك واحصل على اقتراحات طعام.',
     'fridgeScan.photo.alt': 'مثال: داخل الثلاجة',
     'fridgeScan.photo.take': 'التقط صورة',
     'fridgeScan.photo.upload': 'ارفع صورة',

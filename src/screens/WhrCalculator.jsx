@@ -36,6 +36,13 @@
  * unit-free. Steps: 0.5 cm / 0.5 in; range 40–200 cm
  * (production's ranges).
  *
+ * Optional measurements (user's call 2026-12-11): chest, arm
+ * and thigh — blank by default, local state only, nothing
+ * saved anywhere (the preview has no backend). They are
+ * recorded measurements only and never change the WHR result.
+ * BMI is deliberately NOT here: it belongs in the future
+ * Weight screen, not in the WHR calculator.
+ *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * New strings via t('calculators.whr.*'); sex labels from
  * personalInfo.fields.*; the example pill from recipe.example;
@@ -70,6 +77,8 @@ const MIN_CM = 40
 const MAX_CM = 200
 const STEP_CM = 0.5
 const STEP_IN = 0.5
+const OPT_MIN_CM = 10
+const OPT_MAX_CM = 200
 
 // Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Προφίλ active.
 // Στατιστικά stays presentational (no React stats screen yet).
@@ -100,6 +109,10 @@ export default function WhrCalculator({ units = 'metric' }) {
   const [waist, setWaist] = useState(EXAMPLE.waist)
   const [hip, setHip] = useState(EXAMPLE.hip)
   const [focusedField, setFocusedField] = useState(null)
+  // Optional measurements: blank by default (null = no value).
+  const [chest, setChest] = useState(null)
+  const [arm, setArm] = useState(null)
+  const [thigh, setThigh] = useState(null)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -153,6 +166,36 @@ export default function WhrCalculator({ units = 'metric' }) {
     set(clamp(current))
   }
 
+  const optValue = (field) => (field === 'chest' ? chest : field === 'arm' ? arm : thigh)
+  const optSet = (field) => (field === 'chest' ? setChest : field === 'arm' ? setArm : setThigh)
+
+  const handleOptTyped = (field, rawText) => {
+    const parsed = parseFloat(String(rawText).replace(',', '.'))
+    if (Number.isNaN(parsed)) {
+      optSet(field)(null)
+      return
+    }
+    if (units === 'imperial') {
+      optSet(field)(round1(inchesToCm(parsed)))
+      return
+    }
+    optSet(field)(round1(parsed))
+  }
+
+  const handleOptBlur = (field) => {
+    setFocusedField(null)
+    const current = optValue(field)
+    if (current === null) return
+    optSet(field)(Math.min(OPT_MAX_CM, Math.max(OPT_MIN_CM, current)))
+  }
+
+  const displayOptValue = (field) => {
+    const value = optValue(field)
+    if (value === null || value <= 0) return ''
+    if (units === 'imperial') return `${fmt1(cmToInches(value))}"`
+    return fmt1(value)
+  }
+
   const displayValue = (field) => {
     const value = field === 'waist' ? waist : hip
     if (units === 'imperial') {
@@ -191,6 +234,34 @@ export default function WhrCalculator({ units = 'metric' }) {
           style={styles.stepButton} aria-label={`${t(labelKey)} +`}>
           <PlusIcon size={18} strokeWidth={2.4} />
         </button>
+      </span>
+    </div>
+  )
+
+  // Optional measurement row: label + how-to hint on the left,
+  // a plain typed input on the right (no steppers — blank by
+  // default, the value is recorded, nothing is computed from it).
+  const renderOptRow = (field, labelKey, howKey, index) => (
+    <div key={field}
+      style={{ ...styles.row, ...(index > 0 ? styles.rowDivider : null), alignItems: 'flex-start' }}>
+      <span style={styles.rowMain}>
+        <span style={styles.rowName}>{t(labelKey)}</span>
+        <span style={styles.rowHint}>{t(howKey)}</span>
+      </span>
+      <span style={styles.optInputWrap}>
+        <input type="text" inputMode="decimal"
+          value={displayOptValue(field)}
+          onChange={(e) => handleOptTyped(field, e.target.value)}
+          onFocus={() => setFocusedField(field)}
+          onBlur={() => handleOptBlur(field)}
+          aria-label={t(labelKey)}
+          style={{
+            ...styles.optInput,
+            borderColor: focusedField === field ? 'var(--green)' : 'transparent',
+          }} />
+        {units === 'imperial'
+          ? <span style={styles.stepUnit} aria-hidden="true" />
+          : <span style={styles.stepUnit}>{t('personalInfo.units.cm')}</span>}
       </span>
     </div>
   )
@@ -280,6 +351,14 @@ export default function WhrCalculator({ units = 'metric' }) {
         </section>
       )}
 
+      <section style={{ ...styles.card, marginTop: 16 }}>
+        <div style={styles.optHead}>{t('calculators.whr.opt.title')}</div>
+        <p style={styles.optHint}>{t('calculators.whr.opt.hint')}</p>
+        {renderOptRow('chest', 'calculators.whr.opt.chest', 'calculators.whr.opt.howChest', 0)}
+        {renderOptRow('arm', 'calculators.whr.opt.arm', 'calculators.whr.opt.howArm', 1)}
+        {renderOptRow('thigh', 'calculators.whr.opt.thigh', 'calculators.whr.opt.howThigh', 2)}
+      </section>
+
       <InfoNote
         label={t('chef.disclaimerNote')}
         text={t('calculators.whr.disclaimer')}
@@ -346,6 +425,20 @@ const styles = {
   rowDivider: { borderTop: '1px solid var(--border-soft)' },
   rowMain: { flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 },
   rowName: { fontSize: 15, fontWeight: 700 },
+  rowHint: { fontSize: 12, color: 'var(--muted)', lineHeight: 1.4 },
+  optHead: {
+    padding: '14px 14px 0', fontSize: 12, fontWeight: 700, letterSpacing: '.8px',
+    textTransform: 'uppercase', color: 'var(--muted)',
+  },
+  optHint: { margin: '6px 14px 0', fontSize: 13, color: 'var(--muted)', lineHeight: 1.45 },
+  optInputWrap: { display: 'flex', alignItems: 'baseline', gap: 4, flexShrink: 0, width: 96 },
+  optInput: {
+    width: 56, boxSizing: 'border-box', padding: '6px 4px', flexShrink: 0,
+    borderRadius: 8, background: 'transparent', color: 'var(--text)',
+    border: '1px solid transparent',
+    font: 'inherit', fontSize: 15, fontWeight: 700, textAlign: 'end',
+    outline: 'none',
+  },
   stepper: { display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, width: 200 },
   stepButton: {
     width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
