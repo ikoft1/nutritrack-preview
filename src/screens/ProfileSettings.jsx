@@ -1,8 +1,8 @@
 /**
  * ProfileSettings.jsx — goNutriTrack · Προφίλ (Profile hub, v3)
  *
- * Hub page (menu-style): user card + 4 grouped menu sections
- * (Λογαριασμός / Προτιμήσεις / Δεδομένα / Υποστήριξη).
+ * Hub page (menu-style): user card + 5 grouped menu sections
+ * (Λογαριασμός / Εργαλεία / Προτιμήσεις / Δεδομένα / Υποστήριξη).
  * Expanded content (goals detail, GLP-1 toggle, about rows) lives
  * in sub-pages (to be built incrementally).
  * The Γλώσσα, Εμφάνιση and Μονάδες rows open their bottom sheets
@@ -24,7 +24,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   Home, BarChart3, ChefHat, Plus, UtensilsCrossed, User,
   ChevronRight, ChevronLeft,
-  Scale, Syringe, Sparkles,
+  Scale, Syringe, Sparkles, Calculator,
   Globe, Ruler, Palette, Bell,
   Download, Shield,
   HelpCircle, Info, Check, X,
@@ -50,6 +50,14 @@ const PREFERENCE_ROWS = [
   { id: 'units', labelKey: 'profile.settings.units', Icon: Ruler },
   { id: 'appearance', labelKey: 'profile.settings.appearance', Icon: Palette },
   { id: 'notifications', labelKey: 'profile.settings.notifications', Icon: Bell, href: '/profile/notifications' },
+]
+
+// Tools section: the calculators hub is a full visible row —
+// not an icon. The user already complained once about a hidden
+// Coach entry, so tools get the same treatment as the Chef
+// cards: visible, labelled, one tap away.
+const TOOLS_ROWS = [
+  { id: 'calculators', labelKey: 'calculators.hub.title', Icon: Calculator, href: '/calculators' },
 ]
 
 // Language names are DATA (proper nouns in their native form),
@@ -105,6 +113,7 @@ const SUPPORT_ROWS = [
 
 const SECTIONS = [
   { id: 'account', titleKey: 'profile.sections.account', rows: ACCOUNT_ROWS },
+  { id: 'tools', titleKey: 'profile.sections.tools', rows: TOOLS_ROWS },
   { id: 'preferences', titleKey: 'profile.sections.preferences', rows: PREFERENCE_ROWS },
   { id: 'data', titleKey: 'profile.sections.data', rows: DATA_ROWS },
   { id: 'support', titleKey: 'profile.sections.support', rows: SUPPORT_ROWS },

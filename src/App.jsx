@@ -22,6 +22,9 @@ import FridgeScan from './screens/FridgeScan'
 import MealPlanScreen from './screens/MealPlanScreen'
 import RecipeScreen from './screens/RecipeScreen'
 import CoachScreen from './screens/CoachScreen'
+import CalculatorsHub from './screens/CalculatorsHub'
+import CalorieCalculator from './screens/CalorieCalculator'
+import WhrCalculator from './screens/WhrCalculator'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -51,6 +54,9 @@ const SUB_PAGES = [
   { path: '/chef/meal-plan', label: '📅 Meal plan', parent: 'Chef', component: MealPlanScreen },
   { path: '/chef/recipes', label: '🍳 Recipes', parent: 'Chef', component: RecipeScreen },
   { path: '/coach', label: '💬 AI Coach', parent: 'Chef', component: CoachScreen },
+  { path: '/calculators', label: '🧮 Calculators', parent: 'Profile', component: CalculatorsHub },
+  { path: '/calculators/calories', label: '🔥 Daily calories', parent: 'Profile', component: CalorieCalculator },
+  { path: '/calculators/whr', label: '📏 WHR', parent: 'Profile', component: WhrCalculator },
 ]
 
 function Index() {
@@ -188,6 +194,9 @@ export default function App() {
     if (Component === RecipeScreen) return <RecipeScreen aiCredits={aiCredits} />
     if (Component === FridgeScan) return <FridgeScan aiCredits={aiCredits} />
     if (Component === CoachScreen) return <CoachScreen aiCredits={aiCredits} />
+    if (Component === CalculatorsHub) return <CalculatorsHub />
+    if (Component === CalorieCalculator) return <CalorieCalculator units={units} />
+    if (Component === WhrCalculator) return <WhrCalculator units={units} />
     if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
     return <Component />
   }

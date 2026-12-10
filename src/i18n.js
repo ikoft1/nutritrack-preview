@@ -27,8 +27,9 @@ import mealPlanDict from './screens/mealPlan.i18n'
 import lowCreditsDict from './screens/lowCredits.i18n'
 import recipeDict from './screens/recipe.i18n'
 import coachDict from './screens/coach.i18n'
+import calculatorsDict from './screens/calculators.i18n'
 
-const DICTS = [foodDetailDict, profileSettingsDict, goalsMacrosDict, personalInfoDict, glp1ModeDict, editMealDict, preferencesDict, aiCreditsDict, donationCheckoutDict, privacyDict, helpDict, dataExportDict, aboutDict, termsDict, notificationsDict, mealsDict, chefDict, fridgeScanDict, mealPlanDict, lowCreditsDict, recipeDict, coachDict]
+const DICTS = [foodDetailDict, profileSettingsDict, goalsMacrosDict, personalInfoDict, glp1ModeDict, editMealDict, preferencesDict, aiCreditsDict, donationCheckoutDict, privacyDict, helpDict, dataExportDict, aboutDict, termsDict, notificationsDict, mealsDict, chefDict, fridgeScanDict, mealPlanDict, lowCreditsDict, recipeDict, coachDict, calculatorsDict]
 
 function mergeDicts(dicts) {
   const out = {}
