@@ -42,7 +42,7 @@ const SUB_PAGES = [
   { path: '/profile/about', label: 'About', parent: 'Profile', component: About },
   { path: '/profile/terms', label: 'Terms', parent: 'Profile', component: Terms },
   { path: '/profile/notifications', label: '🔔 Notifications', parent: 'Profile', component: Notifications },
-  { path: '/chef', label: '👨‍🍳 AI Chef', parent: 'Home', component: ChefScreen },
+  { path: '/chef', label: '👨‍🍳 My Chef', parent: 'Home', component: ChefScreen },
 ]
 
 function Index() {

@@ -5,11 +5,11 @@
  * (e.g. appName) — those live in the global i18n file.
  * Dish/meal names are DATA — not translated here. Week-day
  * abbreviations are DATA too (Greek, like the Home date line).
- * "Σεφ AI" / "AI Chef" stays as a term in every language.
+ * Title is "Ο Σεφ μου" ("My Chef") — no "AI" in the name, per the user's choice (2026-12-10).
  */
 export default {
   el: {
-    'chef.header.title': 'Σεφ AI',
+    'chef.header.title': 'Ο Σεφ μου',
     'chef.header.back': 'Πίσω',
     'chef.header.subtitle': 'Μαγειρεύει με ό,τι έχεις στο ψυγείο — στους στόχους σου.',
     'chef.fridge.title': 'Φωτογράφισε το ψυγείο',
@@ -32,7 +32,7 @@ export default {
     'chef.nav.ariaLabel': 'Κύρια πλοήγηση',
   },
   en: {
-    'chef.header.title': 'AI Chef',
+    'chef.header.title': 'My Chef',
     'chef.header.back': 'Back',
     'chef.header.subtitle': 'Cooks with what’s in your fridge — to your goals.',
     'chef.fridge.title': 'Photograph your fridge',
@@ -55,7 +55,7 @@ export default {
     'chef.nav.ariaLabel': 'Main navigation',
   },
   de: {
-    'chef.header.title': 'KI-Koch',
+    'chef.header.title': 'Mein Koch',
     'chef.header.back': 'Zurück',
     'chef.header.subtitle': 'Kocht mit dem, was im Kühlschrank ist — passend zu deinen Zielen.',
     'chef.fridge.title': 'Kühlschrank fotografieren',
@@ -78,7 +78,7 @@ export default {
     'chef.nav.ariaLabel': 'Hauptnavigation',
   },
   fr: {
-    'chef.header.title': 'Chef IA',
+    'chef.header.title': 'Mon Chef',
     'chef.header.back': 'Retour',
     'chef.header.subtitle': 'Cuisine avec ce qu’il y a dans ton frigo — selon tes objectifs.',
     'chef.fridge.title': 'Photographier le frigo',
@@ -101,7 +101,7 @@ export default {
     'chef.nav.ariaLabel': 'Navigation principale',
   },
   es: {
-    'chef.header.title': 'Chef IA',
+    'chef.header.title': 'Mi Chef',
     'chef.header.back': 'Atrás',
     'chef.header.subtitle': 'Cocina con lo que hay en tu nevera, según tus objetivos.',
     'chef.fridge.title': 'Fotografía la nevera',
@@ -124,7 +124,7 @@ export default {
     'chef.nav.ariaLabel': 'Navegación principal',
   },
   ar: {
-    'chef.header.title': 'الشيف الذكي',
+    'chef.header.title': 'الشيف الخاص بي',
     'chef.header.back': 'رجوع',
     'chef.header.subtitle': 'يطبخ بما لديك في الثلاجة — بما يناسب أهدافك.',
     'chef.fridge.title': 'صوّر الثلاجة',

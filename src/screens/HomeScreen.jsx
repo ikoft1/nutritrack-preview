@@ -240,7 +240,7 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
           <ChefHat size={22} strokeWidth={2} />
         </span>
         <span style={styles.chefMain}>
-          <span style={styles.chefName}>Σεφ AI</span>
+          <span style={styles.chefName}>Ο Σεφ μου</span>
           <span style={styles.chefSub}>Μαγείρεψε με ό,τι έχεις στο ψυγείο</span>
         </span>
         <ChevronRight size={18} style={{ color: 'var(--muted)' }} />

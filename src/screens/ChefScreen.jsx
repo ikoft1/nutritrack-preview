@@ -1,5 +1,5 @@
 /**
- * ChefScreen.jsx — goNutriTrack · Σεφ AI (AI Chef, v1)
+ * ChefScreen.jsx — goNutriTrack · Ο Σεφ μου (My Chef, v1)
  *
  * Ported from the production Chef flows (features/chef/ChefPage,
  * pages/MealPlannerPage, pages/RecipePage): the production Chef
@@ -9,7 +9,7 @@
  * was already eaten today. The Coach is a separate tool and is
  * not on this screen.
  *
- * Header: back button + h1 "Σεφ AI" + one-line subtitle.
+ * Header: back button + h1 "Ο Σεφ μου" + one-line subtitle.
  * Three entry cards (presentational in this preview — no real
  * AI calls, no network, no invented results): (1) Φωτογράφισε
  * το ψυγείο — photo the fridge, get meal suggestions;
@@ -25,7 +25,7 @@
  * the production disclaimer (not medical advice), in the
  * screen's own words.
  *
- * Reached from Home (slim "Σεφ AI" entry row under the quick
+ * Reached from Home (slim "Ο Σεφ μου" entry row under the quick
  * actions) — there is no Chef tab in the bottom nav. Bottom
  * nav Αρχική active, like GLP-1. Back button returns
  * (window.history.back()).
