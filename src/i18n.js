@@ -9,8 +9,9 @@ import foodDetailDict from './screens/foodDetail.i18n'
 import profileSettingsDict from './screens/profileSettings.i18n'
 import goalsMacrosDict from './screens/goalsMacros.i18n'
 import personalInfoDict from './screens/personalInfo.i18n'
+import glp1ModeDict from './screens/glp1Mode.i18n'
 
-const DICTS = [foodDetailDict, profileSettingsDict, goalsMacrosDict, personalInfoDict]
+const DICTS = [foodDetailDict, profileSettingsDict, goalsMacrosDict, personalInfoDict, glp1ModeDict]
 
 function mergeDicts(dicts) {
   const out = {}
