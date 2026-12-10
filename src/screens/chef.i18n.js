@@ -12,7 +12,7 @@ export default {
   el: {
     'chef.header.title': 'Ο Σεφ μου',
     'chef.header.settings': 'Ρυθμίσεις',
-    'chef.header.subtitle': 'Μαγειρεύει με ό,τι έχεις στο ψυγείο — στους στόχους σου.',
+    'chef.header.subtitle': 'Μαγείρεψε με ό,τι έχεις στο ψυγείο.',
     'chef.plan.title': 'Πλάνο Γευμάτων',
     'chef.plan.text': 'Ένα πλάνο ημέρας στους στόχους σου, με ό,τι σου αρέσει.',
     'chef.recipes.title': 'Συνταγές',
@@ -28,7 +28,7 @@ export default {
   en: {
     'chef.header.title': 'My Chef',
     'chef.header.settings': 'Settings',
-    'chef.header.subtitle': 'Cooks with what’s in your fridge — to your goals.',
+    'chef.header.subtitle': 'Cook with what’s in your fridge.',
     'chef.plan.title': 'Meal Plan',
     'chef.plan.text': 'A day of meals that fits your goals and what you like.',
     'chef.recipes.title': 'Recipes',
@@ -44,7 +44,7 @@ export default {
   de: {
     'chef.header.title': 'Mein Koch',
     'chef.header.settings': 'Einstellungen',
-    'chef.header.subtitle': 'Kocht mit dem, was im Kühlschrank ist — passend zu deinen Zielen.',
+    'chef.header.subtitle': 'Koche mit dem, was im Kühlschrank ist.',
     'chef.plan.title': 'Mahlzeitenplan',
     'chef.plan.text': 'Ein Tagesplan passend zu deinen Zielen und deinem Geschmack.',
     'chef.recipes.title': 'Rezepte',
@@ -60,7 +60,7 @@ export default {
   fr: {
     'chef.header.title': 'Mon Chef',
     'chef.header.settings': 'Réglages',
-    'chef.header.subtitle': 'Cuisine avec ce qu’il y a dans ton frigo — selon tes objectifs.',
+    'chef.header.subtitle': 'Cuisine avec ce qu’il y a dans ton frigo.',
     'chef.plan.title': 'Plan de repas',
     'chef.plan.text': 'Une journée de repas adaptée à tes objectifs et à tes goûts.',
     'chef.recipes.title': 'Recettes',
@@ -76,7 +76,7 @@ export default {
   es: {
     'chef.header.title': 'Mi Chef',
     'chef.header.settings': 'Ajustes',
-    'chef.header.subtitle': 'Cocina con lo que hay en tu nevera, según tus objetivos.',
+    'chef.header.subtitle': 'Cocina con lo que hay en tu nevera.',
     'chef.plan.title': 'Plan de comidas',
     'chef.plan.text': 'Un día de comidas según tus objetivos y tus gustos.',
     'chef.recipes.title': 'Recetas',
@@ -92,7 +92,7 @@ export default {
   ar: {
     'chef.header.title': 'الشيف الخاص بي',
     'chef.header.settings': 'الإعدادات',
-    'chef.header.subtitle': 'يطبخ بما لديك في الثلاجة — بما يناسب أهدافك.',
+    'chef.header.subtitle': 'اطبخ بما لديك في الثلاجة.',
     'chef.plan.title': 'خطة الوجبات',
     'chef.plan.text': 'يوم من الوجبات يناسب أهدافك وما تحب.',
     'chef.recipes.title': 'الوصفات',
