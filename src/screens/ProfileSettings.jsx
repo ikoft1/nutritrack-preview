@@ -63,8 +63,7 @@ const NAV_ITEMS = [
   { id: 'profile', labelKey: 'profile.nav.profile', Icon: User },
 ]
 
-export default function ProfileSettings() {
-  const [glp1Enabled] = useState(true)
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const navigate = useNavigate()
@@ -85,7 +84,13 @@ export default function ProfileSettings() {
           <span style={styles.rowName}>{t(labelKey)}</span>
         </span>
         {pill === 'glp1' ? (
-          <span style={styles.pill}>
+          <span
+            style={{ ...styles.pill, ...(glp1Enabled ? null : styles.pillOff) }}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (onGlp1Change) onGlp1Change(!glp1Enabled)
+            }}
+          >
             {t(glp1Enabled ? 'profile.account.glp1On' : 'profile.account.glp1Off')}
           </span>
         ) : pill === 'credits' ? (
@@ -219,8 +224,9 @@ const styles = {
   pill: {
     background: '#dff2e6', color: '#116644', borderRadius: 999,
     padding: '6px 10px', fontSize: 12, fontWeight: 700,
-    whiteSpace: 'nowrap', flexShrink: 0, lineHeight: 1,
+    whiteSpace: 'nowrap', flexShrink: 0, lineHeight: 1, cursor: 'pointer',
   },
+  pillOff: { background: 'var(--border-soft)', color: 'var(--muted)' },
   logout: {
     width: '100%', minHeight: 54, marginTop: 24, cursor: 'pointer',
     border: '1px solid #dc2626', background: '#fff', color: '#dc2626',

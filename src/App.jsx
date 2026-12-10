@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Routes, Route, Link } from 'react-router-dom'
 import HomeScreen from './screens/HomeScreen'
 import FoodDetail from './screens/FoodDetail'
@@ -55,11 +56,22 @@ function Index() {
 }
 
 export default function App() {
+  // GLP-1 mode lives here so Profile (toggle) and Home (variant) share it
+  const [glp1Enabled, setGlp1Enabled] = useState(false)
+
+  const elementFor = (Component) => {
+    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} />
+    if (Component === ProfileSettings) {
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} />
+    }
+    return <Component />
+  }
+
   return (
     <Routes>
       <Route path="/" element={<Index />} />
       {[...SCREENS, ...SUB_PAGES].map(s => (
-        <Route key={s.path} path={s.path} element={<s.component />} />
+        <Route key={s.path} path={s.path} element={elementFor(s.component)} />
       ))}
     </Routes>
   )

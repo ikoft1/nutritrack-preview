@@ -1,21 +1,39 @@
 /**
- * HomeScreen.jsx — goNutriTrack · Αρχική (Home pilot v3)
+ * HomeScreen.jsx — goNutriTrack · Αρχική (Home pilot v3 + GLP-1 variant)
  *
  * Muse-generated, με user review fix: quick actions πλέον nested circle pattern
- * (outer pale green #eaf5ec + inner darker green circle #c5dcc9 + dark icon #0e4d33)
+ * (outer pale green #eaf5ec + inner darker green circle #c5dcc9 + dark icon #0e4d33).
+ * Adaptive: με glp1Enabled το ring γίνεται πρωτεΐνη πρώτα (96/144g),
+ * εμφανίζεται η γραμμή δόσης (tap → /glp1), και κάτω από τα macros
+ * υπάρχει η γραμμή νερού (1,2 / 2,5 L, +250 ml ανά tap).
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Home, BarChart3, Plus, UtensilsCrossed, User,
   Camera, Barcode, Search, Mic,
   Beef, Wheat, Droplets, Leaf,
   Croissant, Salad, Apple, Soup,
-  ChevronRight,
+  ChevronRight, Syringe,
 } from 'lucide-react'
 
 const CALORIE_GOAL = 2370
 const CALORIE_EATEN = 2030
 const CALORIE_REMAINING = 340
+
+// GLP-1 variant (same values as Glp1Mode.jsx)
+const PROTEIN_CURRENT = 96
+const PROTEIN_TARGET = 144
+const PROTEIN_REMAINING = PROTEIN_TARGET - PROTEIN_CURRENT // 48
+const DOSE_DAY = 'Παρ'
+const DOSE_TIME = '09:00'
+const CYCLE_DAY = 5
+const CYCLE_TOTAL = 7
+
+// Water row (both variants)
+const WATER_TARGET_ML = 2500
+const WATER_STEP_ML = 250
+const WATER_START_ML = 1200
 
 const MACROS = [
   { id: 'protein', label: 'Πρωτεΐνη', current: 96, target: 144, unit: 'g', color: 'var(--macro-protein)', tint: '#dff2e6', Icon: Beef },
@@ -45,15 +63,23 @@ const NAV_ITEMS = [
   { id: 'profile', label: 'Προφίλ', Icon: User },
 ]
 
-export default function HomeScreen() {
+export default function HomeScreen({ glp1Enabled = false }) {
   const [activeTab, setActiveTab] = useState('home')
+  const [waterMl, setWaterMl] = useState(WATER_START_ML)
+  const navigate = useNavigate()
 
   const ringSize = 240
   const strokeWidth = 14
   const radius = (ringSize - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
-  const ringPercent = CALORIE_EATEN / CALORIE_GOAL
+  const ringPercent = glp1Enabled
+    ? PROTEIN_CURRENT / PROTEIN_TARGET // ~0.67
+    : CALORIE_EATEN / CALORIE_GOAL // ~0.86
   const dashOffset = circumference * (1 - ringPercent)
+  const waterPercent = Math.min(Math.round((waterMl / WATER_TARGET_ML) * 100), 100)
+  // Litres with one decimal, via integer math so 1450 ml shows 1,5 (not 1,4)
+  const waterLitres = (Math.round(waterMl / 100) / 10).toLocaleString('el-GR', { maximumFractionDigits: 1 })
+  const waterTargetLitres = (Math.round(WATER_TARGET_ML / 100) / 10).toLocaleString('el-GR', { maximumFractionDigits: 1 })
 
   return (
     <div style={styles.screen}>
@@ -76,14 +102,41 @@ export default function HomeScreen() {
               transform={`rotate(-90 ${ringSize / 2} ${ringSize / 2})`} />
           </svg>
           <div style={styles.ringCenter}>
-            <span style={styles.ringValue}>{CALORIE_REMAINING}</span>
-            <span style={styles.ringUnit}>kcal απομένουν</span>
-            <span style={styles.ringSub}>
-              {CALORIE_EATEN.toLocaleString('el-GR')} / {CALORIE_GOAL.toLocaleString('el-GR')}
-            </span>
+            {glp1Enabled ? (
+              <>
+                <span style={styles.ringValue}>
+                  {PROTEIN_CURRENT}
+                  <span style={styles.ringValueUnit}>g</span>
+                </span>
+                <span style={styles.ringUnit}>απομένουν {PROTEIN_REMAINING}g</span>
+                <span style={styles.ringSub}>
+                  {CALORIE_EATEN.toLocaleString('el-GR')} από {CALORIE_GOAL.toLocaleString('el-GR')} kcal
+                </span>
+              </>
+            ) : (
+              <>
+                <span style={styles.ringValue}>{CALORIE_REMAINING}</span>
+                <span style={styles.ringUnit}>kcal απομένουν</span>
+                <span style={styles.ringSub}>
+                  {CALORIE_EATEN.toLocaleString('el-GR')} / {CALORIE_GOAL.toLocaleString('el-GR')}
+                </span>
+              </>
+            )}
           </div>
         </div>
       </section>
+
+      {glp1Enabled ? (
+        <button type="button" style={styles.doseStrip} onClick={() => navigate('/glp1')}>
+          <span style={styles.doseStripIcon}>
+            <Syringe size={18} strokeWidth={2} />
+          </span>
+          <span style={styles.doseStripText}>
+            Επόμενη δόση {DOSE_DAY} {DOSE_TIME} · Ημέρα {CYCLE_DAY}/{CYCLE_TOTAL}
+          </span>
+          <ChevronRight size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+        </button>
+      ) : null}
 
       <section style={styles.macroGrid}>
         {MACROS.map(({ id, label, current, target, unit, color, tint, Icon }) => {
@@ -108,6 +161,22 @@ export default function HomeScreen() {
             </div>
           )
         })}
+      </section>
+
+      <section style={styles.waterRow} aria-label="Νερό">
+        <span style={styles.waterIcon}>
+          <Droplets size={18} strokeWidth={2.2} />
+        </span>
+        <span style={styles.waterLabel}>Νερό</span>
+        <div style={styles.progressTrack}>
+          <div style={{ ...styles.progressFill, width: `${waterPercent}%`, background: '#2563eb' }} />
+        </div>
+        <span style={styles.waterValue}>{waterLitres} / {waterTargetLitres} L</span>
+        <button type="button" style={styles.waterAdd}
+          onClick={() => setWaterMl((m) => m + WATER_STEP_ML)}
+          aria-label="Προσθήκη 250 ml νερού">
+          <Plus size={18} strokeWidth={2.4} />
+        </button>
       </section>
 
       <section>
@@ -198,12 +267,43 @@ const styles = {
     alignItems: 'center', justifyContent: 'center', lineHeight: 1,
   },
   ringValue: { fontSize: 64, fontWeight: 800, lineHeight: 1 },
+  ringValueUnit: { fontSize: 22, fontWeight: 700, color: 'var(--muted)', marginLeft: 2 },
   ringUnit: { fontSize: 13, fontWeight: 600, marginTop: 6, color: 'var(--muted)' },
   ringSub: {
     marginTop: 10, paddingTop: 8,
     borderTop: '1px solid var(--border-soft)',
     fontSize: 12, fontWeight: 600, color: 'var(--muted)',
     minWidth: 100, textAlign: 'center',
+  },
+  doseStrip: {
+    display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+    marginTop: 10, padding: '10px 12px', boxSizing: 'border-box',
+    background: 'var(--card-bg)', border: '1px solid var(--border-soft)',
+    borderRadius: 12, cursor: 'pointer', textAlign: 'left',
+    color: 'var(--text)', font: 'inherit',
+  },
+  doseStripIcon: {
+    width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: '#dff2e6', color: 'var(--green)',
+  },
+  doseStripText: { flex: 1, fontSize: 14, fontWeight: 700, minWidth: 0 },
+  waterRow: {
+    background: 'var(--card-bg)', border: '1px solid var(--border-soft)',
+    borderRadius: 12, padding: 12, marginTop: 10,
+    display: 'flex', alignItems: 'center', gap: 10,
+  },
+  waterIcon: {
+    width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: '#dbeafe', color: '#2563eb',
+  },
+  waterLabel: { fontSize: 13, fontWeight: 700, flexShrink: 0 },
+  waterValue: { fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 },
+  waterAdd: {
+    width: 34, height: 34, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: '#fff', border: '1.5px solid var(--green)', color: 'var(--green)',
   },
   macroGrid: { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 },
   macroCard: {
