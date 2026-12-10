@@ -111,15 +111,20 @@ export default function HomeScreen() {
         })}
       </section>
 
-      <section style={styles.quickRow}>
-        {QUICK_ACTIONS.map(({ id, label, Icon }) => (
-          <button key={id} type="button" style={styles.quickButton}>
-            <span style={styles.quickIcon}>
-              <Icon size={20} strokeWidth={2} />
-            </span>
-            <span style={styles.quickLabel}>{label}</span>
-          </button>
-        ))}
+      <section>
+        <div style={styles.sectionHead}>
+          <h2 style={styles.sectionTitle}>Γρήγορη καταγραφή</h2>
+        </div>
+        <div style={styles.quickRow}>
+          {QUICK_ACTIONS.map(({ id, label, Icon }) => (
+            <button key={id} type="button" style={styles.quickButton}>
+              <span style={styles.quickIcon}>
+                <Icon size={22} strokeWidth={2.2} />
+              </span>
+              <span style={styles.quickLabel}>{label}</span>
+            </button>
+          ))}
+        </div>
       </section>
 
       <section>
@@ -215,19 +220,19 @@ const styles = {
   progressTrack: { flex: 1, height: 7, borderRadius: 999, background: 'var(--border-soft)', overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 999 },
   macroPercent: { fontSize: 12, color: 'var(--muted)', minWidth: 34, textAlign: 'right' },
-  quickRow: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginTop: 20 },
+  quickRow: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 },
   quickButton: {
-    border: 'none', background: '#eaf5ec', borderRadius: 14,
-    padding: '9px 4px 8px', minHeight: 76, cursor: 'pointer',
-    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+    border: 'none', background: '#dff2e6', borderRadius: 14,
+    padding: '10px 4px 9px', minHeight: 80, cursor: 'pointer',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7,
     color: 'var(--text)', font: 'inherit',
   },
   quickIcon: {
-    width: 40, height: 40, borderRadius: '50%',
-    background: '#c5dcc9', color: '#0e4d33',
+    width: 42, height: 42, borderRadius: '50%',
+    background: '#8fc29b', color: '#073620',
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
   },
-  quickLabel: { fontSize: 12, fontWeight: 600 },
+  quickLabel: { fontSize: 12.5, fontWeight: 700, color: 'var(--text)' },
   sectionHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '24px 0 10px' },
   sectionTitle: { margin: 0, fontSize: 18, fontWeight: 800 },
   mealList: { display: 'flex', flexDirection: 'column', gap: 10 },
