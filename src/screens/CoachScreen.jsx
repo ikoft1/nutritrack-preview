@@ -107,7 +107,7 @@
  * not production's 'Γνωρίζω τους στόχους, τα γεύματα'.
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import InfoNote from '../components/InfoNote'
 import LowCreditsPopup, { LOW_CREDITS_THRESHOLD } from '../components/LowCreditsPopup'
@@ -145,7 +145,7 @@ const NAV_ITEMS = [
 ]
 
 export default function CoachScreen({ aiCredits = 108 }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
   const [input, setInput] = useState('')
   const [sentMessages, setSentMessages] = useState([])

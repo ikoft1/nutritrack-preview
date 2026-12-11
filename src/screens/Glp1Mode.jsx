@@ -7,7 +7,7 @@
  * tip card, meals with protein per meal (3 eaten + planned rows from
  * the shared slot table, sliced by the mealsPerDay prop — 4/5/6,
  * default 4 — from the Preferences setting), bottom nav Αρχική active.
- * Back button returns (window.history.back()).
+ * Back button returns (navigate(-1)).
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --macro-protein: #1D9E75,
@@ -21,7 +21,7 @@
  * document direction (Arabic).
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import { slotsFor } from '../data/mealSlots'
 import {
@@ -90,7 +90,7 @@ const NAV_ITEMS = [
 ]
 
 export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeSymptom, setActiveSymptom] = useState('good')
   const [activeTab, setActiveTab] = useState('home')
 
@@ -115,7 +115,7 @@ export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
       {/* Header */}
       <header style={styles.header}>
         <button type="button" style={styles.backBtn} aria-label={t('glp1Mode.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={24} strokeWidth={2} />
         </button>
         <div style={styles.headerText}>

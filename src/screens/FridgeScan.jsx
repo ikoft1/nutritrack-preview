@@ -54,7 +54,7 @@
  * Chevrons flip with document direction (Arabic).
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import LowCreditsPopup, { LOW_CREDITS_THRESHOLD } from '../components/LowCreditsPopup'
 import {
@@ -108,7 +108,7 @@ const NAV_ITEMS = [
 ]
 
 export default function FridgeScan({ aiCredits = 108 }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('chef')
 
   // Low-credits warning for both photo buttons (1 scan =

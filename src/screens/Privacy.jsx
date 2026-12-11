@@ -2,7 +2,7 @@
  * Privacy.jsx — goNutriTrack · Απόρρητο (Profile sub-page, v1)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
- * (window.history.back()). Content uses ONLY verified claims about
+ * (navigate(-1)). Content uses ONLY verified claims about
  * the app: the same EU-level protection standards (GDPR Article 9
  * for health data) for every user, wherever they are; EU servers
  * (Supabase Frankfurt), no ads, no tracking cookies, data never
@@ -15,6 +15,7 @@
  */
 import { ChevronLeft, ChevronRight, Shield, Server, MegaphoneOff, Cookie, Ban, EyeOff, Ghost, Trash2 } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 
 const ROWS = [
   { id: 'gdpr', titleKey: 'privacy.rows.gdpr.title', descKey: 'privacy.rows.gdpr.desc', Icon: Shield },
@@ -28,6 +29,7 @@ const ROWS = [
 ]
 
 export default function Privacy() {
+  const navigate = useNavTransition()
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
 
@@ -35,7 +37,7 @@ export default function Privacy() {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('privacy.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('privacy.header.title')}</h1>

@@ -56,7 +56,7 @@
  * direction (Arabic).
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import InfoNote from '../components/InfoNote'
 import {
@@ -102,7 +102,7 @@ const NAV_ITEMS = [
 ]
 
 export default function ChefScreen() {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('chef')
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'

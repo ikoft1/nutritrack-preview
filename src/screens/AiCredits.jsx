@@ -28,7 +28,7 @@
  * document direction (Arabic).
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import {
   Home, BarChart3, ChefHat, Plus, User,
   ChevronLeft, ChevronRight, ChevronDown, Check,
@@ -74,7 +74,7 @@ const NAV_ITEMS = [
 export default function AiCredits({ aiCredits = 108 }) {
   const [activeTab, setActiveTab] = useState('profile')
   const [openFaq, setOpenFaq] = useState(null)
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
 
   // Balance comes from App (shared with MealPlan and
   // FridgeScan) — default 108 of 150, the preview's
@@ -101,7 +101,7 @@ export default function AiCredits({ aiCredits = 108 }) {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('aiCredits.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <div>

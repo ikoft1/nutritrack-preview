@@ -2,7 +2,7 @@
  * Preferences.jsx — goNutriTrack · Προτιμήσεις (Profile sub-page, v2)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
- * (window.history.back()). Two sections:
+ * (navigate(-1)). Two sections:
  *   "Γεύματα" — the "Γεύματα ανά ημέρα" setting (4/5/6, default 4):
  *   tapping a pill changes the value immediately; App holds the
  *   state so Home and GLP-1 lists adapt from the shared slot table.
@@ -34,7 +34,7 @@
  * document direction (Arabic).
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { ChevronLeft, ChevronRight, Globe, Ruler, Palette, Bell, Check, X } from 'lucide-react'
 import { t } from '../i18n'
 import { MEALS_PER_DAY_OPTIONS } from '../data/mealSlots'
@@ -78,7 +78,7 @@ const GENERAL_ROWS = [
 
 export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true }) {
   const [openSheet, setOpenSheet] = useState(null)
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -135,7 +135,7 @@ export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, lang
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('preferences.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('preferences.header.title')}</h1>

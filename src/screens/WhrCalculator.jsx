@@ -56,7 +56,7 @@
  * and close label from chef.disclaimerNote / chef.disclaimer.close.
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import {
   Home, BarChart3, ChefHat, Plus, User,
   ChevronLeft, ChevronRight,
@@ -125,7 +125,7 @@ const CATEGORY_COLOR = {
 }
 
 export default function WhrCalculator({ units = 'metric' }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('profile')
   const [sex, setSex] = useState(EXAMPLE.sex)
   const [waist, setWaist] = useState(EXAMPLE.waist)

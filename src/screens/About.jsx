@@ -2,7 +2,7 @@
  * About.jsx — goNutriTrack · Σχετικά (Profile sub-page, v2)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
- * (window.history.back()). Content uses ONLY verified facts: app
+ * (navigate(-1)). Content uses ONLY verified facts: app
  * name goNutriTrack, version 1.7.0 (DATA), the one-line description,
  * and the 6 languages (DATA, not i18n keys). Nothing beyond the
  * verified facts. The Privacy row navigates to
@@ -13,7 +13,7 @@
  * All UI strings via t('about.*'). Chevrons flip with
  * document direction (Arabic).
  */
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { ChevronLeft, ChevronRight, Shield, FileText } from 'lucide-react'
 import { t } from '../i18n'
 
@@ -21,7 +21,7 @@ const APP_VERSION = '1.7.0'
 const LANGUAGES = ['Ελληνικά', 'English', 'Deutsch', 'Français', 'Español', 'العربية']
 
 export default function About() {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
   const ForwardIcon = isRTL ? ChevronLeft : ChevronRight
@@ -30,7 +30,7 @@ export default function About() {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('about.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('about.header.title')}</h1>

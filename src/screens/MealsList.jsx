@@ -47,7 +47,7 @@
  * Chevrons flip with document direction (Arabic).
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import { slotsFor } from '../data/mealSlots'
 import {
@@ -96,7 +96,7 @@ const NAV_ITEMS = [
 ]
 
 export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
 
   // Meal rows come from the shared slot table, sliced to the

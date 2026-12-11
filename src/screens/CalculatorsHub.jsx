@@ -24,7 +24,7 @@
  * are reused from profile.nav.*.
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import {
   Home,
@@ -53,7 +53,7 @@ const NAV_ITEMS = [
 ]
 
 export default function CalculatorsHub() {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('profile')
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'

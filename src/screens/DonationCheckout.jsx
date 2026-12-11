@@ -33,7 +33,8 @@
  * All UI strings via t('donationCheckout.*').
  */
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import {
   Home, BarChart3, ChefHat, Plus, User,
   ChevronLeft, ChevronRight, Check, Lock, Coffee,
@@ -59,7 +60,7 @@ const NAV_ITEMS = [
 
 export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = false }) {
   const { tier: tierParam } = useParams()
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const resolvedTier = TIERS[tierParam] ? tierParam : (TIERS[tierProp] ? tierProp : 'supporter25')
   const amount = TIERS[resolvedTier].amount
   const isPack = resolvedTier === 'pack5'
@@ -100,7 +101,7 @@ export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = f
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('donationCheckout.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <div>

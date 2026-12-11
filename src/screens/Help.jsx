@@ -2,7 +2,7 @@
  * Help.jsx — goNutriTrack · Βοήθεια & επαφή (Profile sub-page, v2)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
- * (window.history.back()). Order: How it works first (new users
+ * (navigate(-1)). Order: How it works first (new users
  * read it first), then the FAQ (state-driven, one open at a time —
  * answers reuse the verified donation model), then Contact. The
  * contact row is a mailto link to the verified address
@@ -19,6 +19,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, ChevronDown, Mail, Camera, LayoutDashboard, Sparkles, Target, Syringe } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 
 const CONTACT_EMAIL = 'info@gonutritrack.com'
 
@@ -38,6 +39,7 @@ const FAQ_ITEMS = [
 ]
 
 export default function Help() {
+  const navigate = useNavTransition()
   const [openFaq, setOpenFaq] = useState(null)
   const [formName, setFormName] = useState('')
   const [formEmail, setFormEmail] = useState('')
@@ -51,7 +53,7 @@ export default function Help() {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('help.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('help.header.title')}</h1>

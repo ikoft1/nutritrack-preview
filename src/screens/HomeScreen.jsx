@@ -16,7 +16,7 @@
  * header taps → /meals.
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { slotsFor } from '../data/mealSlots'
 import { WATER_STEP_ML, WATER_STEP_IMPERIAL_ML, formatWaterValue, formatWaterUnit } from '../lib/units'
 import {
@@ -88,7 +88,7 @@ const NAV_ITEMS = [
 export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric' }) {
   const [activeTab, setActiveTab] = useState('home')
   const [waterMl, setWaterMl] = useState(WATER_START_ML)
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
 
   // Meal rows come from the shared slot table, sliced to the
   // "Γεύματα ανά ημέρα" setting (4/5/6, default 4).

@@ -8,7 +8,7 @@
  * Opens from a meal row's chevron (e.g. on the GLP-1 screen);
  * the route param :slot selects the meal (useParams), with
  * fallback to the optional meal prop, then to lunch.
- * Back button returns (window.history.back()).
+ * Back button returns (navigate(-1)).
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --macro-protein: #1D9E75,
@@ -36,6 +36,7 @@ import {
   User,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 
 // Preview example data: in production the diary entry (food,
 // quantity, meal slot, time) comes from the database. The lunch
@@ -184,6 +185,7 @@ const presetIdFor = (presets, grams) => {
 }
 
 export default function EditMeal({ meal }) {
+  const navigate = useNavTransition()
   const { slot } = useParams()
   // Route param wins, then the optional meal prop, then lunch.
   const initialSlot = (slot && MEAL_DATA[slot])
@@ -255,7 +257,7 @@ export default function EditMeal({ meal }) {
       {/* Header */}
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('editMeal.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackChevron size={22} strokeWidth={2.2} />
         </button>
         <div style={styles.headerText}>

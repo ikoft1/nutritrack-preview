@@ -4,27 +4,35 @@
  * One wrapper around the routes: on a top-level tab page a
  * horizontal swipe moves to the next/previous tab; on any other
  * page a swipe right goes back. No wrapping past the first/last
- * tab, no page-transition animation (the app has none).
+ * tab. Navigation runs through useNavTransition, so the page
+ * change slides (forward = in from the right, back = in from
+ * the left) instead of jumping.
  *
  * Tab order: Αρχική (/home) → Σεφ (/chef) → Προφίλ (/profile).
  * Στατιστικά has no route (presentational tab only), so swiping
  * skips it; the [+] FAB is a button, not a page.
  *
- * Gesture: touch only, horizontal distance >= 60px and clearly
- * dominant over vertical (|dx| > |dy| * 1.5). Swipes starting on
- * inputs, textareas, selects, buttons, links or inside a
- * horizontally scrollable container are ignored, so those
- * controls keep working. Once a swipe is recognised as
- * horizontal, touchmove is prevented (non-passive listener) so
- * iOS Safari's own edge-swipe back/forward does not fire.
+ * Gesture: touch only. A light swipe counts from 40px
+ * horizontal, clearly dominant over vertical
+ * (|dx| > |dy| * 1.2); a quick flick counts from 25px when it
+ * lands within 300ms. Swipes starting on inputs, textareas,
+ * selects, buttons, links or inside a horizontally scrollable
+ * container are ignored, so those controls keep working. Once
+ * a swipe is recognised as horizontal, touchmove is prevented
+ * (non-passive listener) so iOS Safari's own edge-swipe
+ * back/forward does not fire. A mostly-vertical gesture is
+ * still a scroll and never navigates.
  */
 import { useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
 const TAB_ROUTES = ['/home', '/chef', '/profile']
-const SWIPE_MIN_DX = 60
-const SWIPE_DOMINANCE = 1.5
+const SWIPE_MIN_DX = 40
+const SWIPE_DOMINANCE = 1.2
+const SWIPE_FLICK_MIN_DX = 25
+const SWIPE_FLICK_MAX_MS = 300
 const SWIPE_LOCK_DX = 10
 
 function isIgnoredTarget(target, root) {
@@ -44,7 +52,7 @@ function isIgnoredTarget(target, root) {
 }
 
 export default function SwipeNav({ children }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const location = useLocation()
   const wrapRef = useRef(null)
   const gestureRef = useRef(null)
@@ -63,6 +71,7 @@ export default function SwipeNav({ children }) {
       gestureRef.current = {
         startX: t.clientX,
         startY: t.clientY,
+        startTime: Date.now(),
         ignored: isIgnoredTarget(e.target, el),
         locked: false,
       }
@@ -90,8 +99,16 @@ export default function SwipeNav({ children }) {
       const t = touches[0]
       const dx = t.clientX - g.startX
       const dy = t.clientY - g.startY
-      if (Math.abs(dx) < SWIPE_MIN_DX) return
-      if (Math.abs(dx) <= Math.abs(dy) * SWIPE_DOMINANCE) return
+      const adx = Math.abs(dx)
+      const ady = Math.abs(dy)
+      // A light swipe counts from 40px; a quick flick counts from
+      // 25px when it lands within 300ms. Either way the movement
+      // must stay clearly horizontal, so a scroll never navigates.
+      const dt = Date.now() - g.startTime
+      const isFlick = dt <= SWIPE_FLICK_MAX_MS && adx >= SWIPE_FLICK_MIN_DX
+      const isSwipe = adx >= SWIPE_MIN_DX
+      if (!isFlick && !isSwipe) return
+      if (adx <= ady * SWIPE_DOMINANCE) return
       const path = location.pathname
       const tabIdx = TAB_ROUTES.indexOf(path)
       if (tabIdx !== -1) {

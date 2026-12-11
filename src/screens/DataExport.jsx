@@ -2,7 +2,7 @@
  * DataExport.jsx — goNutriTrack · Εξαγωγή δεδομένων (Profile sub-page, v1)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
- * (window.history.back()). PDF export is the verified format (the
+ * (navigate(-1)). PDF export is the verified format (the
  * live site has PDF export); no other format is offered because
  * none is verified as existing. The button is PRESENTATIONAL in the
  * preview — no real file is generated here.
@@ -13,8 +13,10 @@
  */
 import { ChevronLeft, ChevronRight, FileText, Check, Download } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 
 export default function DataExport() {
+  const navigate = useNavTransition()
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
 
@@ -22,7 +24,7 @@ export default function DataExport() {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('dataExport.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('dataExport.header.title')}</h1>

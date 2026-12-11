@@ -18,6 +18,7 @@ import {
   Scale, Flame, Beef, Wheat, Droplet, Droplets, Leaf, Info,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 import {
   WATER_MANUAL_STEP_ML, WATER_MANUAL_STEP_FL_OZ,
   formatWeight, formatVolumeMl, mlToFlOz, flOzToMl,
@@ -46,6 +47,7 @@ const MACROS = [
 ]
 
 export default function GoalsMacros({ units = 'metric' }) {
+  const navigate = useNavTransition()
   const [mode, setMode] = useState('auto')
   const [goals, setGoals] = useState({ kcal: 2370, protein: 144, carbs: 260, fat: 80, fiber: 30, waterMl: 3500 })
   const [showToast, setShowToast] = useState(false)
@@ -159,7 +161,7 @@ export default function GoalsMacros({ units = 'metric' }) {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('goalsMacros.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('goalsMacros.title')}</h1>

@@ -2,7 +2,7 @@
  * Notifications.jsx — goNutriTrack · Ειδοποιήσεις (Profile sub-page, v1)
  *
  * Sub-page of the Profile hub — no bottom nav; back button returns
- * (window.history.back(), same as Preferences).
+ * (navigate(-1), same as Preferences).
  *
  * Two sections, both from the user's own spec:
  *   "Νερό" — water reminders every 1–6 hours (user's choice, a
@@ -38,6 +38,7 @@
  */
 import { ChevronLeft, ChevronRight, Droplets, Beef, Clock, Info } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 import { slotsFor } from '../data/mealSlots'
 
 // Water window, fixed by the user: 08:00–22:00 local time.
@@ -70,6 +71,7 @@ const Toggle = ({ on, onChange, label }) => (
 )
 
 export default function Notifications({ waterRemindersOn = true, onWaterRemindersChange, waterIntervalHours = 2, onWaterIntervalChange, proteinReminderOn = true, onProteinReminderChange, proteinReminderTiming = 'afternoon', onProteinReminderTimingChange, mealsPerDay = 4 }) {
+  const navigate = useNavTransition()
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
 
@@ -85,7 +87,7 @@ export default function Notifications({ waterRemindersOn = true, onWaterReminder
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('notifications.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('notifications.header.title')}</h1>

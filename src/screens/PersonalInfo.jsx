@@ -50,6 +50,7 @@ import {
   Check, X,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 import {
   WEIGHT_STEP_KG, WEIGHT_STEP_LB, HEIGHT_STEP_CM, HEIGHT_STEP_INCH,
   kgToLb, lbToKg, cmToInches, inchesToCm, formatHeight, parseHeightInches,
@@ -135,6 +136,7 @@ function ToggleSwitch({ on, onToggle, label }) {
 }
 
 export default function PersonalInfo({ units = 'metric' }) {
+  const navigate = useNavTransition()
   const [profile, setProfile] = useState(DEFAULT_PROFILE)
   const [showAgeGate, setShowAgeGate] = useState(false)
   const [showActivitySheet, setShowActivitySheet] = useState(false)
@@ -309,7 +311,7 @@ export default function PersonalInfo({ units = 'metric' }) {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('personalInfo.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('personalInfo.title')}</h1>

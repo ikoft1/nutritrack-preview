@@ -20,7 +20,7 @@
  * i18n path '../i18n' (flat preview; production uses '../../i18n').
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import {
   Home, BarChart3, ChefHat, Plus, UtensilsCrossed, User,
   ChevronRight, ChevronLeft,
@@ -133,7 +133,7 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
   const [activeTab, setActiveTab] = useState('profile')
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
 
   // The meals-per-day row opens its bottom sheet IN PLACE on the
   // hub (4/5/6, same App state as the Preferences pills) — it must

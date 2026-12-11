@@ -58,7 +58,7 @@
  * labels from goalsMacros.daily.*; nav labels from profile.nav.*.
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import {
   Home, BarChart3, ChefHat, Plus, User,
   ChevronLeft, ChevronRight,
@@ -183,7 +183,7 @@ const MACRO_ROWS = [
 ]
 
 export default function CalorieCalculator({ units = 'metric' }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('profile')
   const [inputs, setInputs] = useState(DEFAULT_INPUTS)
   const [showAgeGate, setShowAgeGate] = useState(false)

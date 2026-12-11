@@ -2,7 +2,7 @@
  * Terms.jsx — goNutriTrack · Όροι χρήσης (Profile sub-page, v1)
  *
  * Sub-page of the Profile hub, reached from the About page —
- * no bottom nav; back button returns (window.history.back()).
+ * no bottom nav; back button returns (navigate(-1)).
  * The summary points follow ONLY the live Terms of Service at
  * gonutritrack.com/terms (last updated June 2026): free app
  * forever, not a medical service, AI results are estimates,
@@ -17,6 +17,7 @@
  */
 import { ChevronLeft, ChevronRight, ExternalLink, Gift, Stethoscope, Sparkles, KeyRound, Wallet, ShieldAlert } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 
 const TERMS_URL = 'https://gonutritrack.com/terms'
 
@@ -30,6 +31,7 @@ const POINTS = [
 ]
 
 export default function Terms() {
+  const navigate = useNavTransition()
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
   const ForwardIcon = isRTL ? ChevronLeft : ChevronRight
@@ -38,7 +40,7 @@ export default function Terms() {
     <div style={styles.screen}>
       <header style={styles.header}>
         <button type="button" style={styles.backButton} aria-label={t('terms.header.back')}
-          onClick={() => window.history.back()}>
+          onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('terms.header.title')}</h1>

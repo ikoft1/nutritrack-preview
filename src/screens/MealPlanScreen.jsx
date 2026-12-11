@@ -92,7 +92,7 @@
  * direction (Arabic).
  */
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import InfoNote from '../components/InfoNote'
 import LowCreditsPopup, { LOW_CREDITS_THRESHOLD } from '../components/LowCreditsPopup'
@@ -165,7 +165,7 @@ const NAV_ITEMS = [
 ]
 
 export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108 }) {
-  const navigate = useNavigate()
+  const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('chef')
   const [selectedDay, setSelectedDay] = useState(0)
   const [fridgeText, setFridgeText] = useState('')
