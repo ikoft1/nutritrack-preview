@@ -62,10 +62,17 @@
  * locked drag ends), the synthetic click Safari/Chrome fires
  * after the touch is swallowed by a one-shot capture guard, so
  * the button under the finger never also fires; a plain tap
- * still clicks normally, and the guard retires on the next
- * touchstart. Once a swipe is recognised as horizontal,
- * touchmove is prevented (non-passive listener) so iOS
- * Safari's own edge-swipe back/forward does not fire. A
+ * still clicks normally. The guard retires on the next
+ * touchstart only when that touch starts away from the swipe's
+ * start/end point — a touch at the same point is the same thumb
+ * bouncing, and retiring for it would let its click land on the
+ * page the swipe just revealed, at the same point (after a back
+ * navigation an exercise row sits exactly there, scroll
+ * restored, and the form would reopen — the back-arrow loop);
+ * a guard from a committed swipe also lives on for a settle
+ * window after the new page mounts. Once a swipe is recognised
+ * as horizontal, touchmove is prevented (non-passive listener)
+ * so iOS Safari's own edge-swipe back/forward does not fire. A
  * mostly-vertical gesture is still a scroll and never
  * navigates. prefers-reduced-motion keeps the drag-follow
  * (direct manipulation) but the release slide falls back to
@@ -366,8 +373,20 @@ export default function SwipeNav({ children, previewFor }) {
     // itself. It is installed on the wrapper, so it survives the
     // navigation (the wrapper never remounts), and the effect
     // cleanup below deliberately never touches it. A new touchstart
-    // retires it at once, so a fast second tap is never blocked,
-    // and a 350ms timer is the backstop in case no click arrives.
+    // retires it at once ONLY when the touch starts away from the
+    // swipe's start/end point (a deliberate tap elsewhere) — a
+    // touch at (near) the same point is the same thumb bouncing
+    // (or an impatient re-tap on the same control), and retiring
+    // the guard for it would let its click land on the page the
+    // swipe just revealed, at the same point: after a back
+    // navigation the picker restores its scroll, so an exercise
+    // row sits exactly at the back arrow's point and the form
+    // would reopen (the back-arrow loop). A guard installed by a
+    // swipe that just committed also lives on for a settle window
+    // after the new page mounts (the timer is reset on location
+    // change), because on a real phone the new page mounts slowly
+    // and a late click must still be swallowed. A 350ms timer is
+    // the backstop in case no click arrives.
     const removeClickGuard = () => {
       const guard = clickGuardRef.current
       if (!guard) return
@@ -375,7 +394,7 @@ export default function SwipeNav({ children, previewFor }) {
       if (guard.timer) window.clearTimeout(guard.timer)
       el.removeEventListener('click', guard.fn, true)
     }
-    const installClickGuard = () => {
+    const installClickGuard = (x0, y0, x1, y1) => {
       if (clickGuardRef.current) return
       const fn = (e) => {
         e.preventDefault()
@@ -383,8 +402,27 @@ export default function SwipeNav({ children, previewFor }) {
         removeClickGuard()
       }
       const timer = window.setTimeout(() => removeClickGuard(), 350)
-      clickGuardRef.current = { fn, timer }
+      // The swipe's start and end points: a later touch at (near)
+      // either one is the same thumb bouncing, not a deliberate
+      // tap elsewhere (see onTouchStart).
+      clickGuardRef.current = { fn, timer, x0, y0, x1, y1 }
       el.addEventListener('click', fn, true)
+    }
+
+    // A guard installed by a swipe that just committed lives on
+    // for a settle window after the new page mounts: on a real
+    // phone the new page mounts slowly (the picker renders 156
+    // rows), and a late or bounced click at the swipe's point
+    // would otherwise land on the revealed page — after a back
+    // navigation the picker restores its scroll, so an exercise
+    // row sits exactly at the back arrow's point and the form
+    // would reopen (the back-arrow loop). This runs on every
+    // location change while a guard is alive; a guard from a
+    // snap-back (no navigation) keeps its original 350ms timer.
+    const committedGuard = clickGuardRef.current
+    if (committedGuard) {
+      if (committedGuard.timer) window.clearTimeout(committedGuard.timer)
+      committedGuard.timer = window.setTimeout(() => removeClickGuard(), 350)
     }
 
     // Snap the page back after a release that does not commit.
@@ -420,12 +458,22 @@ export default function SwipeNav({ children, previewFor }) {
       // navigation has not run yet) is ignored — the old page is
       // mid-flight and the new page is about to mount.
       if (committingRef.current) return
-      // A new touch retires any pending click guard at once (the
-      // synthetic click from a previous swipe has already fired by
-      // now, and a deliberate new tap must never be swallowed), and
-      // clears a still-running fallback entrance animation so the
-      // drag-follow transform is not overridden by it.
-      removeClickGuard()
+      // A new touch retires any pending click guard at once ONLY
+      // when it starts away from the swipe's start/end point (a
+      // deliberate tap elsewhere), and clears a still-running
+      // fallback entrance animation so the drag-follow transform
+      // is not overridden by it. A touch at (near) the same point
+      // is the same thumb bouncing (or an impatient re-tap on the
+      // same control): the guard stays, or the touch's click lands
+      // on the page the swipe just revealed, at the same point —
+      // after a back navigation an exercise row sits exactly there
+      // (scroll restored) and the form would reopen.
+      const pendingGuard = clickGuardRef.current
+      if (pendingGuard) {
+        const t0 = e.touches && e.touches[0]
+        const near = (x, y) => x !== undefined && t0 && Math.abs(t0.clientX - x) <= 24 && Math.abs(t0.clientY - y) <= 24
+        if (!t0 || (!near(pendingGuard.x0, pendingGuard.y0) && !near(pendingGuard.x1, pendingGuard.y1))) removeClickGuard()
+      }
       clearNavFallback()
       // A snap-back still animating from the previous gesture:
       // cancel it and restore that drag's visuals at once, so the
@@ -533,12 +581,17 @@ export default function SwipeNav({ children, previewFor }) {
       const isSwipe = adx >= SWIPE_MIN_DX
       const target = dragTarget(location.pathname, dx)
       const shouldNavigate = commit && (isFlick || isSwipe) && adx > ady * SWIPE_DOMINANCE && !!target
-      // A locked drag or a committing swipe started on a button,
-      // link or card: swallow the synthetic click that follows the
+      // A committing swipe, or a real drag (locked and moved at
+      // least the swipe threshold) that snapped back or had no
+      // target: swallow the synthetic click that follows the
       // touch, or the control under the finger would fire as well
       // as the navigation (a flick never had a touchmove to
-      // preventDefault, so the browser would click through).
-      if (g.locked || shouldNavigate) installClickGuard()
+      // preventDefault, so the browser would click through). A
+      // short drift below the swipe threshold installs no guard:
+      // it is a tap with a drifting thumb, and its click must
+      // still fire the control (a leftward 30px drift on a picker
+      // row used to do nothing at all — dead tap).
+      if (shouldNavigate || (g.locked && adx >= SWIPE_MIN_DX)) installClickGuard(g.startX, g.startY, t.clientX, t.clientY)
       if (!shouldNavigate) {
         if (g.locked && g.pageEl) snapBack(g)
         return
