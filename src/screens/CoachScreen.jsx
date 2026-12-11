@@ -555,7 +555,10 @@ const styles = {
     position: 'fixed', inset: 0, zIndex: 50,
     background: 'rgba(0,0,0,0.45)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    padding: 20, boxSizing: 'border-box',
+    // The bottom padding grows by --keyboard-height while the iOS
+    // keyboard is open, so the centred card (and its name input)
+    // lifts above the keyboard instead of hiding behind it.
+    padding: '20px 20px calc(20px + var(--keyboard-height, 0px))', boxSizing: 'border-box',
   },
   promptCard: {
     width: '100%', maxWidth: 340, boxSizing: 'border-box',
@@ -608,9 +611,13 @@ const styles = {
   // through behind the input. The screen's bottom padding
   // (150px) clears bar + nav so the last scrollable content
   // (the disclaimer trigger) never hides behind the bar.
+  // The bar rides up by --keyboard-height (set by
+  // keyboardScroll.js while the iOS keyboard is open) so the
+  // input stays visible above the keyboard; window scrolling
+  // cannot move a fixed element.
   inputBar: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
-    bottom: 66, width: '100%', maxWidth: 430, boxSizing: 'border-box',
+    bottom: 'calc(66px + var(--keyboard-height, 0px))', width: '100%', maxWidth: 430, boxSizing: 'border-box',
     padding: '10px 20px 12px', background: 'var(--surface)',
     borderTop: '1px solid var(--border-soft)',
   },

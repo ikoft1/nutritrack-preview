@@ -30,6 +30,7 @@ import GymPicker from './screens/GymPicker'
 import GymLogForm from './screens/GymLogForm'
 import { entriesFromTemplate } from './screens/GymTemplates'
 import SwipeNav from './components/SwipeNav'
+import { installKeyboardScroll } from './lib/keyboardScroll'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -230,6 +231,13 @@ export default function App() {
     mq.addEventListener('change', apply)
     return () => mq.removeEventListener('change', apply)
   }, [appearance])
+
+  // iOS keyboard: keep a focused text field visible above the
+  // keyboard (pre-emptive scroll + visualViewport correction +
+  // fixed-bar lift). Installed once, globally — the focusin
+  // listener covers every screen's inputs, so no screen wires
+  // its own onFocus for this.
+  useEffect(() => installKeyboardScroll(), [])
 
   const elementFor = (Component) => {
     if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} units={units} />
