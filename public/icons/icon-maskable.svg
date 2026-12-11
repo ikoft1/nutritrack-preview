@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- goNutriTrack maskable icon — same plate + leaf artwork as icon.svg,
+       but full-bleed square green (no rounded corners: the OS applies the
+       mask). The mark sits inside the central 80% safe zone
+       (plate diameter 296/512 = 58%), so no cropping on any mask shape. -->
+  <rect x="0" y="0" width="512" height="512" fill="#1D9E75"/>
+  <!-- plate -->
+  <circle cx="256" cy="256" r="148" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="112" fill="#E9F5F0"/>
+  <!-- leaf, tilted -15 degrees around the plate centre -->
+  <g transform="rotate(-15 256 250)">
+    <path d="M256 168 C 312 206, 316 286, 256 332 C 196 286, 200 206, 256 168 Z" fill="#1D9E75"/>
+    <path d="M256 322 L 256 188" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M256 330 C 252 342, 244 350, 234 354" stroke="#1D9E75" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

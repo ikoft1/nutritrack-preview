@@ -1,0 +1,32 @@
+{
+  "background_color": "#f5f5f3",
+  "description": "Δωρεάν AI tracker διατροφής με αναγνώριση φαγητού από φωτογραφία, ημερολόγιο γευμάτων και λειτουργία GLP-1.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "el",
+  "name": "goNutriTrack",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "goNutriTrack",
+  "start_url": "/",
+  "theme_color": "#1D9E75"
+}
