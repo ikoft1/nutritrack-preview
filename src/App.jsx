@@ -202,8 +202,22 @@ export default function App() {
     return <Component />
   }
 
+  // Element for a route path, reused by the swipe preview: the
+  // drag mounts the page it would land on live behind the outgoing
+  // page (see SwipeNav.jsx). Only the tab pages and the hub parents
+  // are ever previewed. It delegates to elementFor, so the preview
+  // gets exactly the same props (App state) as the real route.
+  const previewElementFor = (path) => {
+    if (path === '/home') return elementFor(HomeScreen)
+    if (path === '/chef') return elementFor(ChefScreen)
+    if (path === '/profile') return elementFor(ProfileSettings)
+    if (path === '/calculators') return elementFor(CalculatorsHub)
+    if (path === '/meals') return elementFor(MealsList)
+    return null
+  }
+
   return (
-    <SwipeNav>
+    <SwipeNav previewFor={previewElementFor}>
       <Routes>
         <Route path="/" element={<Index />} />
         {[...SCREENS, ...SUB_PAGES].map(s => (

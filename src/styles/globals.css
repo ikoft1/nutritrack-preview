@@ -175,3 +175,15 @@ html[data-nav-fallback="back"] .swipe-nav > :first-child { animation: nav-fallba
   html[data-nav-fallback="forward"] .swipe-nav > :first-child,
   html[data-nav-fallback="back"] .swipe-nav > :first-child { animation: none; }
 }
+
+/* Swipe push: the live preview of the page a drag would land on
+   sits absolutely positioned inside .swipe-nav (position:
+   relative is its containing block — it does not re-anchor any
+   screen content, because every absolutely-positioned element in
+   the screens is anchored to a positioned container inside its
+   own screen). The preview is z-index -1 so it paints behind the
+   current page — the page roots are opaque (gradient background)
+   — and pointer-events none so it never steals touches or clicks.
+   Its top and transform are set imperatively per drag. */
+.swipe-nav { position: relative; }
+.swipe-preview { position: absolute; left: 0; width: 100%; z-index: -1; pointer-events: none; }

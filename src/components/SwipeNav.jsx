@@ -7,18 +7,29 @@
  *
  * The page follows the finger during the drag: once the gesture
  * locks as horizontal, the current page translates 1:1 with the
- * finger (transform only, GPU-friendly). Fixed chrome — the
- * bottom nav, the Coach input bar, sheets and popups — stays
- * put: each fixed descendant is pinned in place (its viewport
- * rect frozen, counter-translated) for the length of the drag,
- * because a transformed ancestor would otherwise become its
- * containing block and drop it to the bottom of the page. On
- * release past the commit rules the navigation runs through
- * useNavTransition, which starts the incoming page's slide from
- * exactly where the dragged page ends (see navTransition.js),
- * so there is no jump between drag and slide; below the rules
- * the page snaps back with a short ease-out. At an edge with
- * nowhere to go the drag rubber-bands (0.35x) instead.
+ * finger (transform only, GPU-friendly) — and the page the drag
+ * would land on is mounted live behind it, sliding in from
+ * off-screen at the same rate, so the swipe is a true push: one
+ * page pushes the other and no white blank ever shows behind the
+ * outgoing page. The preview is only visual: it mounts when the
+ * drag locks, unmounts on release, and its fixed chrome (a second
+ * bottom nav, pinned input bars, sheets) is hidden while it is a
+ * preview, so only the current page's fixed chrome is ever
+ * visible. Fixed chrome — the bottom nav, the Coach input bar,
+ * sheets and popups — stays put: each fixed descendant is pinned
+ * in place (its viewport rect frozen, counter-translated) for
+ * the length of the drag, because a transformed ancestor would
+ * otherwise become its containing block and drop it to the bottom
+ * of the page. On release past the commit rules the navigation
+ * runs through useNavTransition, which starts the incoming
+ * page's slide from exactly where the dragged page ends (see
+ * navTransition.js), so there is no jump between drag and slide;
+ * without the View Transitions API the two pages are first
+ * animated to their end positions and the plain navigation runs
+ * after, so the fresh mount swaps in at the same offsets. Below
+ * the rules the page snaps back with a short ease-out and the
+ * preview unmounts. At an edge with nowhere to go the drag
+ * rubber-bands (0.35x) instead and no preview mounts.
  *
  * Tab order: Αρχική (/home) → Σεφ (/chef) → Προφίλ (/profile).
  * Στατιστικά has no route (presentational tab only), so swiping
@@ -47,9 +58,21 @@
  * navigates. prefers-reduced-motion keeps the drag-follow
  * (direct manipulation) but the release slide falls back to
  * an instant change, same as tab taps.
+ *
+ * The preview mount is safe: the preview is frontend-only (no
+ * network calls in the preview), and every screen it can show
+ * mounts cleanly — the only effects among the preview targets
+ * are GoalsMacros' 3-second auto-mode toast timer and
+ * EditMeal's route-param reset, and neither screen is ever a
+ * preview target (only the three tabs and the hub parents are).
+ * The preview is inert besides rendering: pointer-events are
+ * off, it is aria-hidden, and its fixed descendants are hidden
+ * outright, so it can neither steal touches nor double-fire
+ * anything while the current page stays live.
  */
-import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { flushSync } from 'react-dom'
 import { useNavTransition, setSwipeDragOffset, clearNavFallback } from '../lib/navTransition'
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
@@ -62,6 +85,68 @@ const SWIPE_LOCK_DX = 10
 // Rubber-band factor when the drag has nowhere to go.
 const SWIPE_RESISTANCE = 0.35
 const SNAP_BACK_MS = 200
+// Release slide used when the View Transitions API is absent
+// (older iOS Safari): both pages animate to their end positions
+// before the plain navigation runs.
+const RELEASE_MS = 280
+
+// The hierarchical parent a swipe-right (back) drag would land
+// on from a sub-page, or null when the page is not a known
+// sub-page. Mirrors the tab order: the parent is the page the
+// back button or the swipe would take the user to.
+function backPreviewPath(path) {
+  if (path === '/coach') return '/chef'
+  if (path.startsWith('/calculators/')) return '/calculators'
+  if (path.startsWith('/chef/')) return '/chef'
+  if (path.startsWith('/profile/')) return '/profile'
+  if (path.startsWith('/meal-detail/')) return '/meals'
+  return null
+}
+
+// The page the live preview shows for a drag in direction dx
+// from path, or null when there is nothing in that direction.
+// Tab swipes preview the next/previous tab (no wrap, no preview
+// at the ends); a swipe right on a sub-page previews its parent.
+function previewPathFor(path, dx) {
+  const tabIdx = TAB_ROUTES.indexOf(path)
+  if (tabIdx !== -1) {
+    if (dx < 0 && tabIdx < TAB_ROUTES.length - 1) return TAB_ROUTES[tabIdx + 1]
+    if (dx > 0 && tabIdx > 0) return TAB_ROUTES[tabIdx - 1]
+    return null
+  }
+  if (path === '/') return null
+  if (dx > 0) return backPreviewPath(path)
+  return null
+}
+
+// The live preview of the page a drag would land on. It renders
+// the real screen (same element App renders for the route) but
+// inert: pointer-events are off on the wrapper, and every fixed
+// descendant — a second bottom nav, the Coach input bar, sheets
+// and popups — is hidden before paint, so only the current
+// page's fixed chrome is ever visible. The hiding is restored
+// on unmount; the nodes are unmounted with the preview anyway,
+// and a screen re-mounted for real gets its own styles.
+function PreviewPage({ children }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const hidden = []
+    el.querySelectorAll('*').forEach((node) => {
+      if (window.getComputedStyle(node).position === 'fixed') {
+        hidden.push(node)
+        node.style.display = 'none'
+      }
+    })
+    return () => {
+      hidden.forEach((node) => {
+        node.style.removeProperty('display')
+      })
+    }
+  }, [])
+  return <div ref={ref}>{children}</div>
+}
 
 // Hard ignore: touches starting here can never become a page
 // swipe, decided at touchstart. Text entry (typing must never
@@ -112,12 +197,27 @@ function dragTarget(path, dx) {
   return null
 }
 
-export default function SwipeNav({ children }) {
+export default function SwipeNav({ children, previewFor }) {
   const navigate = useNavTransition()
   const location = useLocation()
+  const rawNavigate = useNavigate()
   const wrapRef = useRef(null)
   const gestureRef = useRef(null)
   const pendingSnapRef = useRef(null)
+  // The live preview: { path, dir, top } while a drag is locked
+  // with somewhere to go, null otherwise. top is the window
+  // scroll offset at lock time, so the preview shows the same
+  // slice of its page as the outgoing page shows of its own.
+  const [preview, setPreview] = useState(null)
+  const previewRef = useRef(null)
+  // True while a no-API release slide is animating before the
+  // plain navigation runs — touches in that window are ignored.
+  const committingRef = useRef(false)
+  const commitTimerRef = useRef(null)
+  // previewFor is re-created by App on every render, so the
+  // effect closure would go stale; keep the latest in a ref.
+  const previewForRef = useRef(previewFor)
+  previewForRef.current = previewFor
   // The one-shot click guard (see installClickGuard below). It
   // lives at component level, not in the effect closure: the
   // effect re-runs on navigation, after the guard is installed
@@ -190,6 +290,17 @@ export default function SwipeNav({ children }) {
       unpinFixed(list || [])
     }
 
+    // Move the live preview with the finger: it starts one
+    // viewport off-screen in the swipe direction (base) and
+    // slides in 1:1 as the outgoing page slides away, so the
+    // two pages move together like a native push.
+    const applyPreview = (g, shownDx) => {
+      const pv = previewRef.current
+      if (!pv || !g.preview) return
+      pv.style.transform = `translateX(${shownDx + g.preview.base}px)`
+      pv.style.willChange = 'transform'
+    }
+
     // One-shot click guard: after a swipe that started on a button,
     // link or card, Safari/Chrome still fire a synthetic click on
     // release (a flick with no touchmove never had a touchmove to
@@ -221,22 +332,39 @@ export default function SwipeNav({ children }) {
     }
 
     // Snap the page back after a release that does not commit.
-    // The timer only cleans up when no new gesture has started
-    // meanwhile — a stale timer must never clear a live drag.
+    // The preview, if one is mounted, slides back off-screen
+    // with it and unmounts when the snap finishes. The timer
+    // only cleans up when no new gesture has started meanwhile —
+    // a stale timer must never clear a live drag.
     const snapBack = (g) => {
       const page = g.pageEl
-      if (!page) return
+      if (g.preview && previewRef.current) {
+        const pv = previewRef.current
+        pv.style.transition = `transform ${SNAP_BACK_MS}ms ease-out`
+        pv.style.transform = `translateX(${g.preview.base}px)`
+      }
+      if (!page) {
+        // No page (defensive — the preview only ever mounts
+        // together with a locked page): drop it at once.
+        setPreview(null)
+        return
+      }
       page.style.transition = `transform ${SNAP_BACK_MS}ms ease-out`
       page.style.transform = 'translateX(0px)'
       const timer = window.setTimeout(() => {
         if (pendingSnapRef.current && pendingSnapRef.current.timer === timer) pendingSnapRef.current = null
         if (gestureRef.current !== null) return
+        setPreview(null)
         clearDragVisuals(page, g.pinned)
       }, SNAP_BACK_MS + 30)
       pendingSnapRef.current = { timer, page, pinned: g.pinned }
     }
 
     const onTouchStart = (e) => {
+      // A touch during a no-API release slide (the plain
+      // navigation has not run yet) is ignored — the old page is
+      // mid-flight and the new page is about to mount.
+      if (committingRef.current) return
       // A new touch retires any pending click guard at once (the
       // synthetic click from a previous swipe has already fired by
       // now, and a deliberate new tap must never be swallowed), and
@@ -253,6 +381,7 @@ export default function SwipeNav({ children }) {
         window.clearTimeout(pendingSnapRef.current.timer)
         const snap = pendingSnapRef.current
         pendingSnapRef.current = null
+        setPreview(null)
         clearDragVisuals(snap.page, snap.pinned)
       }
       const touches = e.touches
@@ -274,6 +403,8 @@ export default function SwipeNav({ children }) {
         pageEl: null,
         pinned: [],
         shownDx: 0,
+        // { path, dir, base } once the live preview is mounted.
+        preview: null,
       }
     }
 
@@ -290,6 +421,20 @@ export default function SwipeNav({ children }) {
         g.pinned = collectFixed(g.pageEl)
         // Pin first (rects are still pre-transform), then translate.
         pinFixed(g.pinned)
+        // Mount the live preview of the page this drag would land
+        // on, one viewport off-screen in the swipe direction, so
+        // the drag pushes it in behind the outgoing page instead
+        // of showing a white blank. Mounted synchronously
+        // (flushSync) so it exists before this touchmove paints;
+        // at the tab ends there is no target and nothing mounts.
+        const pPath = previewPathFor(location.pathname, dx)
+        const renderPreview = previewForRef.current
+        if (pPath && renderPreview) {
+          const dir = dx < 0 ? 'forward' : 'back'
+          const base = dir === 'forward' ? window.innerWidth : -window.innerWidth
+          g.preview = { path: pPath, dir, base }
+          flushSync(() => setPreview({ path: pPath, dir, top: window.scrollY || 0 }))
+        }
       }
       if (!g.locked) return
       e.preventDefault()
@@ -300,6 +445,10 @@ export default function SwipeNav({ children }) {
       const shownDx = Math.round(target ? dx : dx * SWIPE_RESISTANCE)
       g.shownDx = shownDx
       if (g.pageEl) applyDrag(g.pageEl, g.pinned, shownDx)
+      // The preview slides in at the same rate as the outgoing
+      // page slides away (its base offset already puts it one
+      // viewport off-screen).
+      applyPreview(g, shownDx)
     }
 
     const endGesture = (e, commit) => {
@@ -342,9 +491,54 @@ export default function SwipeNav({ children }) {
       // flick with no touchmove never translated, so its offset
       // is 0 and the slide starts off-screen as usual. The drag
       // transform and pins die with the old page; nothing to clean.
-      setSwipeDragOffset(g.shownDx)
-      if (target.type === 'tab') navigate(target.to)
-      else navigate(-1)
+      //
+      // With the View Transitions API the old snapshot is taken
+      // with the live preview already at the dragged offset and
+      // the new snapshot slides in from the same offset, so the
+      // push continues seamlessly — the preview is unmounted in
+      // the same flush as the navigation. Without the API the two
+      // pages are first animated to their end positions (incoming
+      // at 0, outgoing fully off-screen) and the plain navigation
+      // runs after, so the fresh mount swaps in at the same
+      // offsets with no jump and no white flash; data-nav-dir is
+      // set for consistency with the transition path.
+      if (typeof document.startViewTransition === 'function') {
+        setSwipeDragOffset(g.shownDx)
+        setPreview(null)
+        if (target.type === 'tab') navigate(target.to)
+        else navigate(-1)
+        return
+      }
+      const reduceMotion = typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (reduceMotion || !g.pageEl) {
+        setPreview(null)
+        if (target.type === 'tab') rawNavigate(target.to)
+        else rawNavigate(-1)
+        return
+      }
+      const vw = window.innerWidth
+      const dir = g.preview ? g.preview.dir : (dx < 0 ? 'forward' : 'back')
+      const finalDx = dir === 'forward' ? -vw : vw
+      const page = g.pageEl
+      committingRef.current = true
+      page.style.transition = `transform ${RELEASE_MS}ms ease-out`
+      page.style.transform = `translateX(${finalDx}px)`
+      g.pinned.forEach((node) => node.style.setProperty('translate', `${-finalDx}px 0`))
+      if (previewRef.current) {
+        previewRef.current.style.transition = `transform ${RELEASE_MS}ms ease-out`
+        previewRef.current.style.transform = 'translateX(0px)'
+      }
+      document.documentElement.dataset.navDir = dir
+      commitTimerRef.current = window.setTimeout(() => {
+        commitTimerRef.current = null
+        committingRef.current = false
+        flushSync(() => {
+          if (target.type === 'tab') rawNavigate(target.to)
+          else rawNavigate(-1)
+          setPreview(null)
+        })
+      }, RELEASE_MS + 30)
     }
 
     const onTouchEnd = (e) => endGesture(e, true)
@@ -355,6 +549,9 @@ export default function SwipeNav({ children }) {
     el.addEventListener('touchend', onTouchEnd, { passive: true })
     el.addEventListener('touchcancel', onTouchCancel, { passive: true })
     return () => {
+      if (commitTimerRef.current) window.clearTimeout(commitTimerRef.current)
+      commitTimerRef.current = null
+      committingRef.current = false
       if (pendingSnapRef.current) window.clearTimeout(pendingSnapRef.current.timer)
       pendingSnapRef.current = null
       const g = gestureRef.current
@@ -365,7 +562,30 @@ export default function SwipeNav({ children }) {
       el.removeEventListener('touchend', onTouchEnd)
       el.removeEventListener('touchcancel', onTouchCancel)
     }
-  }, [navigate, location.pathname])
+  }, [navigate, rawNavigate, location.pathname])
 
-  return <div ref={wrapRef} className="swipe-nav">{children}</div>
+  // The preview sits absolutely positioned inside .swipe-nav
+  // (position: relative is its containing block) at the scroll
+  // offset the drag locked at, one viewport off-screen in the
+  // swipe direction, behind the current page (z-index -1 — the
+  // page roots are opaque, so where the two overlap the current
+  // page wins and the preview only shows in the strip the drag
+  // vacates). pointer-events none and aria-hidden: it is a
+  // visual only, never interactive. Its transform is driven
+  // imperatively during the drag (applyPreview), never by React.
+  return (
+    <div ref={wrapRef} className="swipe-nav">
+      {children}
+      {preview && previewFor && (
+        <div
+          ref={previewRef}
+          className="swipe-preview"
+          aria-hidden="true"
+          style={{ position: 'absolute', top: preview.top, left: 0, width: '100%', zIndex: -1, pointerEvents: 'none' }}
+        >
+          <PreviewPage>{previewFor(preview.path)}</PreviewPage>
+        </div>
+      )}
+    </div>
+  )
 }
