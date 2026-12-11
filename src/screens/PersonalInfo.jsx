@@ -31,6 +31,16 @@
  * and the unit span always renders — empty for imperial height —
  * so no button or value moves between rows or unit systems.
  *
+ * Typed inputs keep a per-field draft while focused: the input
+ * shows the typed text verbatim and the number is rounded and
+ * clamped only on blur. (Formatting the value on every
+ * keystroke corrupted typing — "99,1" became "0,2", then
+ * clamped to the 30 kg minimum on blur; imperial "200" became
+ * "0,0" and "5'9" became "0'0\"". Fixed 2026-12-11.)
+ * Typed imperial height snaps to whole cm on blur (metric
+ * typing already rounds to whole cm), so 5'9" is 175 cm and
+ * the default profile's goals stay unchanged.
+ *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  */
 import { useState } from 'react'
@@ -130,6 +140,18 @@ export default function PersonalInfo({ units = 'metric' }) {
   const [showActivitySheet, setShowActivitySheet] = useState(false)
   const [editingName, setEditingName] = useState(false)
   const [focusedField, setFocusedField] = useState(null)
+  // Draft text per field while it is being typed into. See the
+  // header note: the draft is what the input shows while
+  // focused; the numeric state is updated live from the parse,
+  // and rounded + clamped only on blur.
+  const [drafts, setDrafts] = useState({})
+  const draftFor = (field) => drafts[field]
+  const setDraft = (field, value) => setDrafts((prev) => ({ ...prev, [field]: value }))
+  const clearDraft = (field) => setDrafts((prev) => {
+    const next = { ...prev }
+    delete next[field]
+    return next
+  })
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -152,6 +174,7 @@ export default function PersonalInfo({ units = 'metric' }) {
     setProfile((prev) => ({ ...prev, [field]: value }))
 
   const handleStep = (row, direction) => {
+    clearDraft(row.field)
     const info = stepInfoFor(row, units)
     const current = Number(profile[row.field]) || 0
     let raw
@@ -172,7 +195,28 @@ export default function PersonalInfo({ units = 'metric' }) {
     update(row.field, raw)
   }
 
+  // Seed the draft with the current value in plain editable text
+  // (no unit label, comma decimal separator, ft'in" for imperial
+  // height) so typing starts from what the user sees.
+  const handleFocus = (row) => {
+    setFocusedField(row.field)
+    const value = Number(profile[row.field]) || 0
+    if (row.field === 'height' && units === 'imperial') {
+      setDraft(row.field, formatHeight(value, 'imperial'))
+      return
+    }
+    if (row.field === 'weight' && units === 'imperial') {
+      setDraft(row.field, String(round1(kgToLb(value))).replace('.', ','))
+      return
+    }
+    const info = stepInfoFor(row, units)
+    setDraft(row.field, info.decimal
+      ? String(value).replace('.', ',')
+      : String(value))
+  }
+
   const handleTyped = (row, rawText) => {
+    if (draftFor(row.field) !== undefined) setDraft(row.field, rawText)
     const info = stepInfoFor(row, units)
     if (row.field === 'height' && units === 'imperial') {
       const inches = parseHeightInches(rawText)
@@ -197,15 +241,24 @@ export default function PersonalInfo({ units = 'metric' }) {
 
   const handleTypedBlur = (row) => {
     setFocusedField(null)
+    clearDraft(row.field)
     const info = stepInfoFor(row, units)
-    const current = Number(profile[row.field]) || 0
-    if (current < info.min) {
+    let next = Number(profile[row.field]) || 0
+    // Typed imperial height snaps to whole cm (metric typing
+    // already rounds to whole cm) — 5'9" is 175 cm, so the
+    // default profile's goals stay unchanged.
+    if (row.field === 'height' && units === 'imperial') next = Math.round(next)
+    if (next < info.min) {
       update(row.field, info.min)
       if (row.field === 'age') setShowAgeGate(true)
+    } else if (next !== Number(profile[row.field])) {
+      update(row.field, next)
     }
   }
 
   const displayValue = (row) => {
+    const draft = draftFor(row.field)
+    if (draft !== undefined) return draft
     const value = Number(profile[row.field]) || 0
     if (row.field === 'height' && units === 'imperial') return formatHeight(value, 'imperial')
     if (row.field === 'weight' && units === 'imperial') {
@@ -234,7 +287,7 @@ export default function PersonalInfo({ units = 'metric' }) {
           <input type="text" inputMode={row.field === 'height' && units === 'imperial' ? 'text' : (info.decimal ? 'decimal' : 'numeric')}
             value={displayValue(row)}
             onChange={(e) => handleTyped(row, e.target.value)}
-            onFocus={() => setFocusedField(row.field)}
+            onFocus={() => handleFocus(row)}
             onBlur={() => handleTypedBlur(row)}
             aria-label={t(row.labelKey)}
             style={{
