@@ -26,6 +26,8 @@ import CalculatorsHub from './screens/CalculatorsHub'
 import CalorieCalculator from './screens/CalorieCalculator'
 import WhrCalculator from './screens/WhrCalculator'
 import GymScreen from './screens/GymScreen'
+import GymPicker from './screens/GymPicker'
+import GymLogForm from './screens/GymLogForm'
 import SwipeNav from './components/SwipeNav'
 
 // Top-level screens (shown in the index)
@@ -60,6 +62,8 @@ const SUB_PAGES = [
   { path: '/calculators', label: '🧮 Calculators', parent: 'Profile', component: CalculatorsHub },
   { path: '/calculators/calories', label: '🔥 Daily calories', parent: 'Profile', component: CalorieCalculator },
   { path: '/calculators/whr', label: '📏 WHR', parent: 'Profile', component: WhrCalculator },
+  { path: '/gym/pick', label: '🏋️ Exercise picker', parent: 'Gym', component: GymPicker },
+  { path: '/gym/log/:exerciseId', label: '📝 Log workout', parent: 'Gym', component: GymLogForm },
 ]
 
 function Index() {
@@ -161,6 +165,16 @@ export default function App() {
   // action spends a credit.)
   const [aiCredits] = useState(108)
 
+  // Logged workouts (this session only — App state, resets on
+  // reload like the rest of the preview). The form appends an
+  // entry via addGymWorkout; the hub merges it with the 3
+  // example workouts and the form reads it for the last-time
+  // hint. Entry shape (production's addWorkout, minus the
+  // Supabase id): { exerciseId, name, customName, sets,
+  // durationMin, calories, notes }.
+  const [gymWorkouts, setGymWorkouts] = useState([])
+  const addGymWorkout = (entry) => setGymWorkouts((prev) => [...prev, entry])
+
   // Theme: resolve the appearance choice to 'light' | 'dark' and
   // set it as data-theme on the document root, so the
   // :root[data-theme="dark"] tokens in globals.css reach every
@@ -201,6 +215,8 @@ export default function App() {
     if (Component === CalorieCalculator) return <CalorieCalculator units={units} />
     if (Component === WhrCalculator) return <WhrCalculator units={units} />
     if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
+    if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} />
+    if (Component === GymLogForm) return <GymLogForm onSave={addGymWorkout} loggedWorkouts={gymWorkouts} />
     return <Component />
   }
 

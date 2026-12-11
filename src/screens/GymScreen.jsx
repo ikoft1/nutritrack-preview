@@ -9,19 +9,22 @@
  * section (Βάρος → PersonalInfo, Μετρήσεις → WHR, where those
  * values live in this preview).
  *
- * This step is the HUB only. Workout logging (exercise picker,
- * sets in kg/seconds, stopwatch, rest timer), templates,
- * outdoor cardio and the progress chart come later, one at a
- * time — the CTA buttons are presentational for now and the
- * note under them says so. No backend in the preview
- * (Supabase workout_templates / workout_logs do not exist
- * here), so the list shows example DATA in the same style as
- * the other preview screens: 3 exercises, 9 sets, 45′,
- * ≈ 180 kcal. Exercise names are production's exercisesDB
- * names (DATA, e.g. "Bench Press") — not i18n keys. The
- * weight (99,1 kg) and measurements (μέση 88 · γοφοί 102 cm)
- * match the preview's canonical example profile (PersonalInfo
- * defaults, WHR example).
+ * Logging lives in GymPicker + GymLogForm (routes /gym/pick
+ * and /gym/log/:exerciseId); the hub takes the session's
+ * logged entries as the `loggedWorkouts` prop (App state,
+ * resets on reload like the rest of the preview) and shows
+ * them after the 3 example workouts, with the day summary
+ * recomputed (minutes, sets, kcal). The templates button and
+ * the progress chart stay presentational — templates come in
+ * the next step. No backend in the preview (Supabase
+ * workout_templates / workout_logs do not exist here), so the
+ * list shows example DATA in the same style as the other
+ * preview screens: 3 exercises, 9 sets, 45′, ≈ 180 kcal.
+ * Exercise names are production's exercisesDB names (DATA,
+ * e.g. "Bench Press") — not i18n keys. The weight (99,1 kg)
+ * and measurements (μέση 88 · γοφοί 102 cm) match the
+ * preview's canonical example profile (PersonalInfo defaults,
+ * WHR example).
  *
  * Nav (user decision 2026-12-11): Αρχική · Στατιστικά · [+]
  * Gym · Σεφ — the Προφίλ tab is gone; Profile is reached via
@@ -36,6 +39,7 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
+import { getExercise, CATEGORY_TINT } from '../lib/exercisesDB'
 import {
   Home,
   BarChart3,
@@ -49,12 +53,15 @@ import {
   ClipboardList,
   Scale,
   Ruler,
+  Activity,
 } from 'lucide-react'
 
 // Example DATA for the hub (no backend in the preview): today's
 // workout — 3 exercises from production's exercisesDB, 9 sets,
 // 45 minutes, ≈ 180 kcal. Yesterday has no workout (empty state).
-const EXAMPLE_WORKOUTS = [
+// Named export: the logging form falls back to these sets for
+// the "last time" hint when an exercise has no logged history.
+export const EXAMPLE_WORKOUTS = [
   {
     id: 'bench_press', name: 'Bench Press', tint: 'var(--tint-blue)',
     sets: [{ reps: 10, kg: 60 }, { reps: 10, kg: 60 }, { reps: 8, kg: 60 }],
@@ -88,7 +95,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'gym.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function GymScreen() {
+export default function GymScreen({ loggedWorkouts = [] }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('gym')
   // Day navigator: 0 = today, -1 = yesterday (presentational —
@@ -96,21 +103,69 @@ export default function GymScreen() {
   const [dayOffset, setDayOffset] = useState(0)
   const [expandedId, setExpandedId] = useState(null)
 
+  // Today's list: the 3 example workouts plus anything logged
+  // in this session (App state; resets on reload). The day
+  // summary recomputes from both.
+  const todayWorkouts = [...EXAMPLE_WORKOUTS, ...loggedWorkouts]
+  const todayMinutes = EXAMPLE_DURATION_MIN + loggedWorkouts.reduce((sum, w) => sum + (w.durationMin || 0), 0)
+  const todaySets = EXAMPLE_SETS + loggedWorkouts.reduce((sum, w) => sum + ((w.sets || []).length), 0)
+  const todayKcal = EXAMPLE_KCAL + loggedWorkouts.reduce((sum, w) => sum + (w.calories || 0), 0)
+
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const PrevIcon = isRTL ? ChevronRight : ChevronLeft
   const NextIcon = isRTL ? ChevronLeft : ChevronRight
   const dayLabel = dayOffset === 0 ? t('gym.day.today') : t('gym.day.yesterday')
 
-  const repsSummary = (sets) => {
-    const reps = sets.map((s) => s.reps).filter((n) => n > 0)
-    if (reps.length === 0) return null
-    const min = Math.min(...reps)
-    const max = Math.max(...reps)
-    return min === max ? `${min} ${t('gym.reps')}` : `${min}–${max} ${t('gym.reps')}`
+  // m′s″ for seconds (timed sets).
+  const formatSeconds = (s) => (s >= 60 ? `${Math.floor(s / 60)}′${s % 60 > 0 ? `${s % 60}″` : ''}` : `${s}″`)
+
+  // One set chip: "1. 10 × 60kg", "1. 12/10 × 20kg" (L/R sync),
+  // "1. 45″" (timed), "1. 10" (bodyweight, no kg).
+  const setChipText = (s, i) => {
+    if (s.secs) return `${i + 1}. ${formatSeconds(s.secs)}`
+    if (s.reps_l !== undefined || s.reps_r !== undefined) {
+      return `${i + 1}. ${s.reps_l || 0}/${s.reps_r || 0}${s.kg > 0 ? ` × ${s.kg}kg` : ''}`
+    }
+    return `${i + 1}. ${s.reps}${s.kg > 0 ? ` × ${s.kg}kg` : ''}`
   }
-  const maxKg = (sets) => {
+
+  // Row sub-line: sets + reps range + max kg; cardio rows show
+  // duration + calories instead.
+  const workoutSub = (w) => {
+    const sets = w.sets || []
+    if (sets.length === 0) {
+      const parts = []
+      if (w.durationMin) parts.push(`${w.durationMin}′`)
+      if (w.calories) parts.push(`≈${w.calories} kcal`)
+      return parts.join(' · ')
+    }
+    const timed = sets[0]?.secs > 0
+    const reps = sets
+      .map((s) => (s.reps_l !== undefined || s.reps_r !== undefined
+        ? Math.max(s.reps_l || 0, s.reps_r || 0)
+        : timed ? (s.secs || 0) : (s.reps || 0)))
+      .filter((n) => n > 0)
     const kgs = sets.map((s) => s.kg || 0).filter((n) => n > 0)
-    return kgs.length > 0 ? Math.max(...kgs) : null
+    const parts = [`${sets.length} ${t('gym.sets')}`]
+    if (reps.length) {
+      const min = Math.min(...reps)
+      const max = Math.max(...reps)
+      parts.push(timed ? formatSeconds(max) : (min === max ? `${max} ${t('gym.reps')}` : `${min}–${max} ${t('gym.reps')}`))
+    }
+    if (kgs.length) parts.push(`${Math.max(...kgs)} kg max`)
+    return parts.join(' · ')
+  }
+
+  // Tile icon + tint for a row: Activity for cardio, Dumbbell
+  // for strength; the tint comes from the exercise category
+  // (example rows carry their own tint).
+  const tileFor = (w) => {
+    const isCardio = (w.sets || []).length === 0
+    const ex = w.exerciseId ? getExercise(w.exerciseId) : null
+    return {
+      Icon: isCardio ? Activity : Dumbbell,
+      tint: w.tint || (ex ? CATEGORY_TINT[ex.category] : 'var(--tint-green)'),
+    }
   }
 
   return (
@@ -133,7 +188,7 @@ export default function GymScreen() {
       {dayOffset === 0 && (
         <p style={styles.summary}>
           <Timer size={15} strokeWidth={2.2} style={{ flexShrink: 0 }} />
-          <span>{EXAMPLE_DURATION_MIN}′ · {t('gym.summary', { exercises: EXAMPLE_WORKOUTS.length, sets: EXAMPLE_SETS, kcal: EXAMPLE_KCAL })}</span>
+          <span>{todayMinutes}′ · {t('gym.summary', { exercises: todayWorkouts.length, sets: todaySets, kcal: todayKcal })}</span>
         </p>
       )}
 
@@ -163,40 +218,39 @@ export default function GymScreen() {
           empty state for a day with no workout. */}
       {dayOffset === 0 ? (
         <div style={styles.workoutList}>
-          {EXAMPLE_WORKOUTS.map((w) => {
-            const expanded = expandedId === w.id
-            const summary = repsSummary(w.sets)
-            const max = maxKg(w.sets)
+          {todayWorkouts.map((w, wi) => {
+            const rowId = w.id || `logged-${wi}`
+            const expanded = expandedId === rowId
+            const hasSets = (w.sets || []).length > 0
+            const tile = tileFor(w)
             return (
-              <div key={w.id} style={styles.workoutCard}>
+              <div key={rowId} style={styles.workoutCard}>
                 <button
                   type="button"
                   style={styles.workoutRow}
-                  onClick={() => setExpandedId(expanded ? null : w.id)}
-                  aria-expanded={expanded}
+                  onClick={() => hasSets && setExpandedId(expanded ? null : rowId)}
+                  aria-expanded={hasSets ? expanded : undefined}
                 >
-                  <span style={{ ...styles.workoutTile, background: w.tint }} aria-hidden="true">
-                    <Dumbbell size={22} strokeWidth={2} />
+                  <span style={{ ...styles.workoutTile, background: tile.tint }} aria-hidden="true">
+                    <tile.Icon size={22} strokeWidth={2} />
                   </span>
                   <span style={styles.workoutMain}>
                     <span style={styles.workoutName}>{w.name}</span>
-                    <span style={styles.workoutSub}>
-                      {w.sets.length} {t('gym.sets')}
-                      {summary ? ` · ${summary}` : ''}
-                      {max !== null ? ` · ${max} kg max` : ''}
-                    </span>
+                    <span style={styles.workoutSub}>{workoutSub(w)}</span>
                   </span>
-                  <ChevronDown
-                    size={18}
-                    strokeWidth={2.2}
-                    style={{ color: 'var(--muted)', flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
-                  />
+                  {hasSets && (
+                    <ChevronDown
+                      size={18}
+                      strokeWidth={2.2}
+                      style={{ color: 'var(--muted)', flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
+                    />
+                  )}
                 </button>
-                {expanded && (
+                {expanded && hasSets && (
                   <div style={styles.setChips}>
-                    {w.sets.map((s, i) => (
+                    {(w.sets || []).map((s, i) => (
                       <span key={i} style={styles.setChip}>
-                        {i + 1}. {s.reps} × {s.kg}kg
+                        {setChipText(s, i)}
                       </span>
                     ))}
                   </div>
@@ -209,21 +263,18 @@ export default function GymScreen() {
         <div style={styles.emptyCard}>{t('gym.empty.other')}</div>
       )}
 
-      {/* CTA row (today only) — presentational for now: workout
-          logging, the exercise picker and templates come in later
-          steps, and the note under the buttons says so. */}
+      {/* CTA row (today only) — the green button opens the
+          exercise picker; the templates button stays
+          presentational until the templates step. */}
       {dayOffset === 0 && (
-        <>
-          <div style={styles.ctaRow}>
-            <button type="button" style={styles.ctaGreen}>
-              + {t('gym.addExercise')}
-            </button>
-            <button type="button" style={styles.ctaTemplates} title={t('gym.templates')} aria-label={t('gym.templates')}>
-              <ClipboardList size={22} strokeWidth={2} />
-            </button>
-          </div>
-          <p style={styles.nextStep}>{t('gym.nextStep')}</p>
-        </>
+        <div style={styles.ctaRow}>
+          <button type="button" style={styles.ctaGreen} onClick={() => navigate('/gym/pick')}>
+            + {t('gym.addExercise')}
+          </button>
+          <button type="button" style={styles.ctaTemplates} title={t('gym.templates')} aria-label={t('gym.templates')}>
+            <ClipboardList size={22} strokeWidth={2} />
+          </button>
+        </div>
       )}
 
       {/* Strength progress — presentational: fewer than 2 logs,
@@ -374,10 +425,6 @@ const styles = {
     padding: '13px 14px', borderRadius: 12, fontSize: 20,
     border: '1px solid var(--border-soft)', cursor: 'pointer',
     background: 'var(--card-bg)', color: 'var(--text)',
-  },
-  nextStep: {
-    margin: '10px 0 0', fontSize: 13, color: 'var(--muted)',
-    textAlign: 'center', lineHeight: 1.45,
   },
   progressCard: {
     background: 'var(--card-bg)', border: '1px solid var(--border-soft)',

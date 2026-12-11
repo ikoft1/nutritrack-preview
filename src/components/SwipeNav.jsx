@@ -111,6 +111,8 @@ function backPreviewPath(path) {
   if (path === '/coach') return '/chef'
   if (path.startsWith('/calculators/')) return '/calculators'
   if (path.startsWith('/chef/')) return '/chef'
+  if (path.startsWith('/gym/log/')) return '/gym/pick'
+  if (path.startsWith('/gym/')) return '/gym'
   if (path.startsWith('/profile/')) return '/profile'
   if (path.startsWith('/meal-detail/')) return '/meals'
   return null
