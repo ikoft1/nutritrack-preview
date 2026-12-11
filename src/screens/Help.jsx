@@ -227,12 +227,12 @@ const styles = {
   input: {
     width: '100%', boxSizing: 'border-box', height: 48, padding: '0 14px',
     borderRadius: 12, border: '1px solid var(--border-soft)', background: 'var(--surface)',
-    color: 'var(--text)', font: 'inherit', fontSize: 15, outline: 'none',
+    color: 'var(--text)', font: 'inherit', fontSize: 16, outline: 'none',
   },
   textarea: {
     width: '100%', boxSizing: 'border-box', minHeight: 110, padding: '12px 14px',
     borderRadius: 12, border: '1px solid var(--border-soft)', background: 'var(--surface)',
-    color: 'var(--text)', font: 'inherit', fontSize: 15, outline: 'none', resize: 'vertical',
+    color: 'var(--text)', font: 'inherit', fontSize: 16, outline: 'none', resize: 'vertical',
   },
   submitButton: {
     width: '100%', minHeight: 54, marginTop: 16, borderRadius: 12, border: 'none',

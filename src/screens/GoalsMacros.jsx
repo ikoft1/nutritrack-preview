@@ -289,7 +289,7 @@ const styles = {
   input: {
     width: 60, boxSizing: 'border-box', padding: '6px 8px',
     borderRadius: 8, background: 'var(--surface)', color: 'var(--text)',
-    font: 'inherit', fontSize: 15, fontWeight: 700, textAlign: 'end',
+    font: 'inherit', fontSize: 16, fontWeight: 700, textAlign: 'end',
     outline: 'none',
   },
   percentText: { fontSize: 12, color: 'var(--muted)' },

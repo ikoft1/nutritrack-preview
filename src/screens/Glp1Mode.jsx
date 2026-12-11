@@ -208,8 +208,8 @@ export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
               onClick={() => setActiveSymptom(id)}
               style={{ ...styles.chip, ...(active ? styles.chipActive : null) }}
             >
-              <Icon size={15} strokeWidth={2} />
-              {t(labelKey)}
+              <Icon size={15} strokeWidth={2} style={{ flexShrink: 0 }} />
+              <span style={styles.chipLabel}>{t(labelKey)}</span>
             </button>
           )
         })}
@@ -383,12 +383,14 @@ const styles = {
     marginTop: 13, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8,
   },
   chip: {
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-    minHeight: 38, padding: '8px 6px', background: 'var(--surface)',
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+    minWidth: 0, overflow: 'hidden',
+    minHeight: 38, padding: '8px 4px', background: 'var(--surface)',
     border: '1px solid var(--border-soft)', borderRadius: 999,
-    fontSize: 12.5, fontWeight: 600, color: 'var(--text)', cursor: 'pointer',
+    fontSize: 12, fontWeight: 600, color: 'var(--text)', cursor: 'pointer',
     whiteSpace: 'nowrap', font: 'inherit',
   },
+  chipLabel: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   chipActive: { background: 'var(--green)', borderColor: 'var(--green)', color: '#fff' },
   chipsNote: {
     margin: '11px 0 0', textAlign: 'center', fontSize: 12.5,

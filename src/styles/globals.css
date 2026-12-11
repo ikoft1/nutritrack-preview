@@ -109,6 +109,13 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+/* Layout lock — the page never scrolls sideways: iOS Safari can
+   otherwise be pushed past the viewport by one wide element, and
+   pinch-zoom is disabled via the viewport meta. overflow-x hidden
+   (not clip) for older iOS Safari; no sticky positioning is used
+   in the app, so hidden is safe here. */
+html, body { overflow-x: hidden; width: 100%; }
+#root { width: 100%; max-width: 100vw; overflow-x: hidden; }
 body {
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   color: var(--text);

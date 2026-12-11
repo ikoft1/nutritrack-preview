@@ -422,7 +422,7 @@ const styles = {
   textarea: {
     width: '100%', boxSizing: 'border-box', minHeight: 132, resize: 'vertical',
     border: '1px solid var(--border-soft)', borderRadius: 12, padding: 12,
-    font: 'inherit', fontSize: 14, lineHeight: 1.5,
+    font: 'inherit', fontSize: 16, lineHeight: 1.5,
     background: 'var(--card-bg)', color: 'var(--text)',
   },
   cta: {

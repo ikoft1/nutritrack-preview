@@ -562,7 +562,7 @@ const styles = {
     flex: 1, minHeight: 44, minWidth: 0, boxSizing: 'border-box',
     borderRadius: 10, border: '1px solid var(--border-soft)',
     background: 'var(--surface)', color: 'var(--text)',
-    padding: '10px 12px', font: 'inherit', fontSize: 15,
+    padding: '10px 12px', font: 'inherit', fontSize: 16,
   },
   sheetClose: {
     width: 38, height: 38, borderRadius: '50%', flexShrink: 0,

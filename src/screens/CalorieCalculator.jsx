@@ -607,7 +607,7 @@ const styles = {
     width: 56, boxSizing: 'border-box', padding: '6px 4px', flexShrink: 0,
     borderRadius: 8, background: 'transparent', color: 'var(--text)',
     border: '1px solid transparent',
-    font: 'inherit', fontSize: 15, fontWeight: 700, textAlign: 'end',
+    font: 'inherit', fontSize: 16, fontWeight: 700, textAlign: 'end',
     outline: 'none',
   },
   stepUnit: { fontSize: 13, color: 'var(--muted)', whiteSpace: 'nowrap', flexShrink: 0, width: 36, overflow: 'hidden' },

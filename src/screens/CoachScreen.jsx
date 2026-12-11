@@ -428,7 +428,7 @@ const styles = {
   input: {
     flex: 1, minWidth: 0,
     border: '1px solid var(--border-soft)', borderRadius: 12,
-    padding: '10px 14px', font: 'inherit', fontSize: 14,
+    padding: '10px 14px', font: 'inherit', fontSize: 16,
     background: 'var(--card-bg)', color: 'var(--text)',
     outline: 'none',
   },

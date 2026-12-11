@@ -255,7 +255,7 @@ const styles = {
   searchIcon: { color: 'var(--muted)', display: 'inline-flex', flexShrink: 0 },
   searchInput: {
     flex: 1, minWidth: 0, border: 'none', background: 'transparent',
-    outline: 'none', font: 'inherit', fontSize: 15, color: 'var(--text)', padding: 0,
+    outline: 'none', font: 'inherit', fontSize: 16, color: 'var(--text)', padding: 0,
   },
   barcodeButton: {
     border: 'none', background: 'transparent', cursor: 'pointer',
