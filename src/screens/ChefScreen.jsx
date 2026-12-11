@@ -94,11 +94,11 @@ const ENTRIES = [
   { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)', to: '/chef/recipes' },
 ]
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Σεφ active.
-// Στατιστικά stays presentational (no React stats screen yet).
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'chef.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'chef.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'chef.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'chef.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'chef.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

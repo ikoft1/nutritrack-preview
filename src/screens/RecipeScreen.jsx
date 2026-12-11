@@ -128,11 +128,11 @@ const MIN_SERVINGS = 1
 const MAX_SERVINGS = 20
 const SERVINGS_STEP = 0.5
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Σεφ active.
-// Στατιστικά stays presentational (no React stats screen yet).
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'recipe.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'recipe.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'recipe.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'recipe.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'recipe.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

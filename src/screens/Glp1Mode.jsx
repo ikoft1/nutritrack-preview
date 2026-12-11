@@ -80,11 +80,11 @@ const MEAL_STYLE = {
 }
 
 // Bottom nav: Αρχική, Gym and Σεφ navigate to their
-// routes; Στατιστικά stays presentational (no React stats
-// screen yet).
+// routes; Πρόοδος navigates to /progress
+// (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'glp1Mode.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'glp1Mode.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'glp1Mode.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'glp1Mode.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'glp1Mode.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

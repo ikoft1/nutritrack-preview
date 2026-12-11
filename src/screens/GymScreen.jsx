@@ -32,7 +32,7 @@
  * Exercise names are production's exercisesDB names (DATA,
  * e.g. "Bench Press") — not i18n keys.
  *
- * Nav (user decision 2026-12-11): Αρχική · Στατιστικά · [+]
+ * Nav (user decision 2026-12-11): Αρχική · Πρόοδος · [+]
  * Gym · Σεφ — the Προφίλ tab is gone; Profile is reached via
  * the tappable Γ avatar in the header (same green circle as
  * Home). Gym is active here. Swipe order: /home → /gym →
@@ -113,12 +113,12 @@ const BODY_LABEL_KEYS = {
   cardio: 'gym.body.cardio',
 }
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Gym active.
-// Στατιστικά stays presentational (no React stats screen yet).
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Gym active.
+// Πρόοδος navigates to /progress (hub + sub-pages).
 // No Προφίλ tab: Profile opens from the Γ avatar in the header.
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'gym.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'gym.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'gym.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'gym.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'gym.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

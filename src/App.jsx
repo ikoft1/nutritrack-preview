@@ -28,6 +28,15 @@ import WhrCalculator from './screens/WhrCalculator'
 import GymScreen from './screens/GymScreen'
 import GymPicker from './screens/GymPicker'
 import GymLogForm from './screens/GymLogForm'
+import ProgressHub from './screens/ProgressHub'
+import ProgressStats from './screens/ProgressStats'
+import ProgressMeasurements from './screens/ProgressMeasurements'
+import ProgressMuscleMap from './screens/ProgressMuscleMap'
+import ProgressWeight from './screens/ProgressWeight'
+import {
+  INITIAL_WEIGHT_LOGS, INITIAL_MEASUREMENT_LOGS, DAILY_STATS,
+  MUSCLE_VOLUME, TARGET_WEIGHT_KG, KG_PER_WEEK,
+} from './data/progressExample'
 import { entriesFromTemplate } from './screens/GymTemplates'
 import SwipeNav from './components/SwipeNav'
 import { installKeyboardScroll } from './lib/keyboardScroll'
@@ -39,6 +48,7 @@ const SCREENS = [
   { path: '/food-detail', label: '➕ Add Food (FoodDetail)', component: FoodDetail },
   { path: '/profile', label: '👤 Profile & Settings', component: ProfileSettings },
   { path: '/gym', label: '💪 Gym', component: GymScreen },
+  { path: '/progress', label: '📊 Progress', component: ProgressHub },
   { path: '/chef', label: '👨‍🍳 My Chef', component: ChefScreen },
 ]
 
@@ -66,6 +76,10 @@ const SUB_PAGES = [
   { path: '/calculators/whr', label: '📏 WHR', parent: 'Profile', component: WhrCalculator },
   { path: '/gym/pick', label: '🏋️ Exercise picker', parent: 'Gym', component: GymPicker },
   { path: '/gym/log/:exerciseId', label: '📝 Log workout', parent: 'Gym', component: GymLogForm },
+  { path: '/progress/stats', label: '📊 Statistics', parent: 'Progress', component: ProgressStats },
+  { path: '/progress/measurements', label: '📏 Measurements', parent: 'Progress', component: ProgressMeasurements },
+  { path: '/progress/muscle-map', label: '🗺️ Muscle map', parent: 'Progress', component: ProgressMuscleMap },
+  { path: '/progress/weight', label: '⚖️ Weight', parent: 'Progress', component: ProgressWeight },
 ]
 
 function Index() {
@@ -215,6 +229,24 @@ export default function App() {
   const deleteGymTemplate = (id) => setGymTemplates((prev) => prev.filter((x) => x.id !== id))
   const loadGymTemplate = (tpl) => setGymWorkouts((prev) => [...prev, ...entriesFromTemplate(tpl)])
 
+  // Progress example data (this session only — App state, resets
+  // on reload like the gym workouts; production reads the real
+  // logs from Supabase). Weight + measurement logs are state
+  // because the screens add/delete entries; daily stats and
+  // muscle volume are read-only example data passed through.
+  // Target weight starts at 90 kg (his goal) and the rate at
+  // −0,5 kg/week (from PersonalInfo).
+  const [weightLogs, setWeightLogs] = useState(INITIAL_WEIGHT_LOGS)
+  const [measurementLogs, setMeasurementLogs] = useState(INITIAL_MEASUREMENT_LOGS)
+  const [targetWeight, setTargetWeight] = useState(TARGET_WEIGHT_KG)
+  const upsertByDate = (prev, entry) => (prev.some((x) => x.date === entry.date)
+    ? prev.map((x) => (x.date === entry.date ? entry : x))
+    : [...prev, entry])
+  const addWeight = (entry) => setWeightLogs((prev) => upsertByDate(prev, entry))
+  const deleteWeight = (date) => setWeightLogs((prev) => prev.filter((x) => x.date !== date))
+  const addMeasurement = (entry) => setMeasurementLogs((prev) => upsertByDate(prev, entry))
+  const deleteMeasurement = (date) => setMeasurementLogs((prev) => prev.filter((x) => x.date !== date))
+
   // Theme: resolve the appearance choice to 'light' | 'dark' and
   // set it as data-theme on the document root, so the
   // :root[data-theme="dark"] tokens in globals.css reach every
@@ -264,6 +296,11 @@ export default function App() {
     if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
     if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} templates={gymTemplates} onSaveTemplate={saveGymTemplate} onDeleteTemplate={deleteGymTemplate} onLoadTemplate={loadGymTemplate} onDeleteWorkout={deleteGymWorkout} />
     if (Component === GymLogForm) return <GymLogForm onSave={addGymWorkout} loggedWorkouts={gymWorkouts} />
+    if (Component === ProgressHub) return <ProgressHub weightLogs={weightLogs} targetWeight={targetWeight} muscleVolume={MUSCLE_VOLUME} dailyStats={DAILY_STATS} />
+    if (Component === ProgressStats) return <ProgressStats dailyStats={DAILY_STATS} />
+    if (Component === ProgressMeasurements) return <ProgressMeasurements measurementLogs={measurementLogs} onAddMeasurement={addMeasurement} onDeleteMeasurement={deleteMeasurement} sex="male" />
+    if (Component === ProgressMuscleMap) return <ProgressMuscleMap muscleVolume={MUSCLE_VOLUME} />
+    if (Component === ProgressWeight) return <ProgressWeight weightLogs={weightLogs} onAddWeight={addWeight} onDeleteWeight={deleteWeight} targetWeight={targetWeight} onSetTargetWeight={setTargetWeight} kgPerWeek={KG_PER_WEEK} heightCm={175} />
     return <Component />
   }
 
@@ -274,6 +311,7 @@ export default function App() {
   // gets exactly the same props (App state) as the real route.
   const previewElementFor = (path) => {
     if (path === '/home') return elementFor(HomeScreen)
+    if (path === '/progress') return elementFor(ProgressHub)
     if (path === '/gym') return elementFor(GymScreen)
     if (path === '/chef') return elementFor(ChefScreen)
     if (path === '/profile') return elementFor(ProfileSettings)

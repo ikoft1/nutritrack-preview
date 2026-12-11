@@ -174,7 +174,7 @@ const selectorIdFor = (slotId) =>
 
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'editMeal.nav.home', Icon: Home },
-  { id: 'stats', labelKey: 'editMeal.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'editMeal.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'editMeal.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'editMeal.nav.chef', Icon: ChefHat },
 ]
@@ -369,11 +369,11 @@ export default function EditMeal({ meal }) {
 
       {/* Bottom navigation */}
       <nav style={styles.bottomNav} aria-label={t('editMeal.nav.ariaLabel')}>
-        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon }) => (
+        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon, to }) => (
           <button
             key={id}
             type="button"
-            onClick={() => setActiveTab(id)}
+            onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}
           >
@@ -386,11 +386,11 @@ export default function EditMeal({ meal }) {
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 
-        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon }) => (
+        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (
           <button
             key={id}
             type="button"
-            onClick={() => setActiveTab(id)}
+            onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}
           >

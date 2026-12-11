@@ -53,7 +53,7 @@ const PAY_METHODS = [
 
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'donationCheckout.nav.home', Icon: Home },
-  { id: 'stats', labelKey: 'donationCheckout.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'donationCheckout.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'donationCheckout.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'donationCheckout.nav.chef', Icon: ChefHat },
 ]
@@ -168,8 +168,8 @@ export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = f
       </p>
 
       <nav style={styles.bottomNav} aria-label={t('donationCheckout.nav.ariaLabel')}>
-        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />
@@ -179,8 +179,8 @@ export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = f
         <button type="button" style={styles.fab} aria-label={t('donationCheckout.nav.addMeal')}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
-        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />

@@ -75,12 +75,12 @@ const MEAL_STYLE = {
 }
 
 // Bottom nav: Αρχική, Gym and Σεφ navigate to their routes;
-// Στατιστικά stays presentational (no React stats screen yet).
+// Πρόοδος navigates to /progress (hub + sub-pages).
 // No Γεύματα tab — the meals live on Home; the 'Γεύματα σήμερα'
 // header opens /meals.
 const NAV_ITEMS = [
   { id: 'home', label: 'Αρχική', Icon: Home, to: '/home' },
-  { id: 'stats', label: 'Στατιστικά', Icon: BarChart3 },
+  { id: 'progress', label: 'Πρόοδος', Icon: BarChart3, to: '/progress' },
   { id: 'gym', label: 'Gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', label: 'Σεφ', Icon: ChefHat, to: '/chef' },
 ]

@@ -163,13 +163,13 @@ const KNOWN_ITEMS = 3
 const REMAINING_KCAL = 680
 const REMAINING_PROTEIN = 69
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — NO tab
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — NO tab
 // highlighted on this screen (standalone tool, same pattern
-// as the meal-detail screens). Στατιστικά stays
-// presentational (no React stats screen yet).
+// as the meal-detail screens). Πρόοδος navigates
+// to /progress.
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'coach.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'coach.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'coach.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'coach.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'coach.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

@@ -98,11 +98,11 @@ const SUGGESTED_DISH = {
 // AiCredits) — default 108 of 150, the preview's canonical DATA;
 // used only by the popup gate now (no credits row on this screen).
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Σεφ active.
-// Στατιστικά stays presentational (no React stats screen yet).
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'fridgeScan.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'fridgeScan.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'fridgeScan.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'fridgeScan.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'fridgeScan.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

@@ -41,9 +41,9 @@
  * preview slides back to its parked spot. At an edge with nowhere
  * to go the drag rubber-bands (0.35x) instead and no preview moves.
  *
- * Tab order: Αρχική (/home) → Gym (/gym) → Σεφ (/chef).
- * Στατιστικά has no route (presentational tab only), so swiping
- * skips it; the [+] FAB is a button, not a page. Προφίλ has no
+ * Tab order: Αρχική (/home) → Πρόοδος (/progress) → Gym (/gym) → Σεφ (/chef).
+ * The Πρόοδος sub-pages (/progress/stats, /measurements,
+ * /muscle-map, /weight) swipe back to the hub. Προφίλ has no
  * tab (user decision 2026-12-11 — it opens from the Γ avatar
  * in the header), so it is no longer a swipe destination.
  *
@@ -109,9 +109,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { flushSync } from 'react-dom'
 import { useNavTransition, setSwipeDragOffset, clearNavFallback } from '../lib/navTransition'
 
-// Tab pages in swipe order — Στατιστικά is skipped (no route).
+// Tab pages in swipe order — Πρόοδος is a real tab now
+// (/progress hub + /progress/* sub-pages, which swipe back to it).
 // Προφίλ has no tab (it opens from the Γ avatar in the header).
-const TAB_ROUTES = ['/home', '/gym', '/chef']
+const TAB_ROUTES = ['/home', '/progress', '/gym', '/chef']
 const SWIPE_MIN_DX = 40
 const SWIPE_DOMINANCE = 1.2
 const SWIPE_FLICK_MIN_DX = 25
@@ -131,6 +132,7 @@ const RELEASE_MS = 280
 // back button or the swipe would take the user to.
 function backPreviewPath(path) {
   if (path === '/coach') return '/chef'
+  if (path.startsWith('/progress/')) return '/progress'
   if (path.startsWith('/calculators/')) return '/calculators'
   if (path.startsWith('/chef/')) return '/chef'
   if (path.startsWith('/gym/log/')) return '/gym/pick'
@@ -340,15 +342,20 @@ export default function SwipeNav({ children, previewFor }) {
       })
       return found
     }
-    const pinFixed = (list) => {
+    const pinFixed = (page, list) => {
       // The pinned top is measured in the page root's coordinate
       // space, not the viewport's: once the page root carries a
       // transform it becomes the fixed nodes' containing block, so
-      // the scroll offset must be added back — otherwise a drag
-      // started while scrolled down throws the nav/input bar up
-      // the screen by the scroll amount (caught by the
+      // the node's offset from the page root's top is what must be
+      // preserved — its viewport top minus the page root's own
+      // viewport top. window.scrollY alone is not enough: #root
+      // is itself a scroll container (overflow-x: hidden makes
+      // overflow-y compute to auto), so a scrolled page can sit
+      // window.scrollY + #root.scrollTop below the viewport, and
+      // using only the window part throws the nav/input bar up
+      // the screen by the inner amount (caught by the
       // MID-DRAG-BUTTON overflow check, which scrolls first).
-      const scrollY = window.scrollY || 0
+      const pageTop = page ? page.getBoundingClientRect().top : 0
       list.forEach((node) => {
         const rect = node.getBoundingClientRect()
         node._swipeSaved = {
@@ -357,7 +364,7 @@ export default function SwipeNav({ children, previewFor }) {
           height: node.style.height,
           translate: node.style.getPropertyValue('translate'),
         }
-        node.style.top = `${rect.top + scrollY}px`
+        node.style.top = `${rect.top - pageTop}px`
         node.style.bottom = 'auto'
         node.style.height = `${rect.height}px`
       })
@@ -620,7 +627,7 @@ export default function SwipeNav({ children, previewFor }) {
         g.pageEl = pageRoot()
         g.pinned = collectFixed(g.pageEl)
         // Pin first (rects are still pre-transform), then translate.
-        pinFixed(g.pinned)
+        pinFixed(g.pageEl, g.pinned)
         // Pick the pre-mounted preview of the page this drag would
         // land on — it is already parked one viewport off-screen
         // in the swipe direction, so the drag pushes it in behind
@@ -638,7 +645,7 @@ export default function SwipeNav({ children, previewFor }) {
           const base = dir === 'forward' ? window.innerWidth : -window.innerWidth
           g.preview = { path: pPath, dir, base }
           const node = previewNodesRef.current[pPath]
-          if (node) node.style.top = `${window.scrollY || 0}px`
+          if (node) node.style.top = `${-g.pageEl.getBoundingClientRect().top}px`
         }
       }
       if (!g.locked) return

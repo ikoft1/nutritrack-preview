@@ -66,7 +66,7 @@ const FAQ_ITEMS = [
 
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'aiCredits.nav.home', Icon: Home },
-  { id: 'stats', labelKey: 'aiCredits.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'aiCredits.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'aiCredits.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'aiCredits.nav.chef', Icon: ChefHat },
 ]
@@ -217,8 +217,8 @@ export default function AiCredits({ aiCredits = 108 }) {
       </div>
 
       <nav style={styles.bottomNav} aria-label={t('aiCredits.nav.ariaLabel')}>
-        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />
@@ -228,8 +228,8 @@ export default function AiCredits({ aiCredits = 108 }) {
         <button type="button" style={styles.fab} aria-label={t('aiCredits.nav.addMeal')}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
-        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />

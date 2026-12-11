@@ -56,7 +56,7 @@ const RECENT = [
 
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'foodDetail.nav.home', Icon: Home },
-  { id: 'stats', labelKey: 'foodDetail.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'foodDetail.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'foodDetail.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'foodDetail.nav.chef', Icon: ChefHat },
 ]
@@ -209,8 +209,8 @@ export default function FoodDetail() {
       </section>
 
       <nav style={styles.bottomNav} aria-label={t('foodDetail.nav.ariaLabel')}>
-        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />
@@ -220,8 +220,8 @@ export default function FoodDetail() {
         <button type="button" style={styles.fab} aria-label={t('foodDetail.nav.addMeal')}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
-        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveTab(id)}
+        {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (
+          <button key={id} type="button" onClick={() => { if (to) navigate(to); else setActiveTab(id) }}
             style={{ ...styles.navItem, ...(activeTab === id ? styles.navItemActive : null) }}
             aria-current={activeTab === id ? 'page' : undefined}>
             <Icon size={22} strokeWidth={activeTab === id ? 2.4 : 2} />

@@ -32,8 +32,7 @@
  * add-meal flow is invented here.
  *
  * Bottom nav: Αρχική, Gym and Σεφ navigate (/home, /gym, /chef);
- * Στατιστικά stays presentational (there is no React stats
- * screen yet). No Γεύματα tab — the meals live on Home.
+ * Πρόοδος navigates to /progress. No Γεύματα tab — the meals live on Home.
  *
  * Production tokens (globals.css):
  *   --green: #1D9E75, --text: #1a1a18, --macro-protein: #1D9E75,
@@ -90,7 +89,7 @@ const MEAL_STYLE = {
 
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'meals.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'meals.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'meals.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'meals.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'meals.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

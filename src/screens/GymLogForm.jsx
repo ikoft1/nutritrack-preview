@@ -153,12 +153,12 @@ const INTENSITY_OPTIONS = [
   { val: 4, Icon: Flame, labelKey: 'gym.log.intensityMax' },
 ]
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Gym active.
-// Στατιστικά stays presentational (no React stats screen yet).
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Gym active.
+// Πρόοδος navigates to /progress (hub + sub-pages).
 // No Προφίλ tab: Profile opens from the Γ avatar in the header.
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'gym.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'gym.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'gym.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'gym.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'gym.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

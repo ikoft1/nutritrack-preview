@@ -86,11 +86,11 @@ const STEP_IN = 0.5
 const OPT_MIN_CM = 10
 const OPT_MAX_CM = 200
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — no tab highlighted.
-// Στατιστικά stays presentational (no React stats screen yet).
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — no tab highlighted.
+// Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'profile.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'profile.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
 ]

@@ -155,11 +155,11 @@ function buildDays() {
 }
 const DAYS = buildDays()
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Σεφ active.
-// Στατιστικά stays presentational (no React stats screen yet).
+// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'mealPlan.nav.home', Icon: Home, to: '/home' },
-  { id: 'stats', labelKey: 'mealPlan.nav.stats', Icon: BarChart3 },
+  { id: 'progress', labelKey: 'mealPlan.nav.progress', Icon: BarChart3, to: '/progress' },
   { id: 'gym', labelKey: 'mealPlan.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'mealPlan.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
