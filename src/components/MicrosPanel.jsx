@@ -3,23 +3,27 @@
  *
  * The full "Μικροθρεπτικά" card of the Progress hub: coverage
  * line, the vitamins/minerals two-column list with % bars, the
- * Όρια sub-column with its info note, the collapsible groups
- * (Λιπαρά, Πρωτεΐνη & αμινοξέα, Υδατάνθρακες, Άλλα) and the
- * 18-amino-acids sheet. The rows are plain rows, not buttons:
- * production opens a detail sheet per nutrient, which the
- * preview does not have (yet). Owns its open/closed state.
+ * Όρια sub-column with its info note, and the collapsible groups
+ * (Λιπαρά, Πρωτεΐνη & αμινοξέα, Υδατάνθρακες, Άλλα). The
+ * «Πρωτεΐνη & αμινοξέα» group holds all 18 individual amino
+ * acids (production's list and codes, amounts in grams — no %
+ * because production defines no DRI targets for individual amino
+ * acids, DRI is g/kg body weight; the note under the rows says
+ * so). The rows are plain rows, not buttons: production opens a
+ * detail sheet per nutrient, which the preview does not have
+ * (yet). Owns its open/closed state.
  */
 import { useState } from 'react'
-import { ChevronRight, Info, X } from 'lucide-react'
+import { ChevronRight, Info } from 'lucide-react'
 import { t } from '../i18n'
 import MicroBar from './MicroBar'
 import {
   MICRO_VITAMINS, MICRO_MINERALS, MICRO_LIMITS,
   MICRO_FATS, MICRO_PROTEIN, MICRO_CARBS, MICRO_OTHER,
-  MICRO_COVERAGE, AMINO_ACIDS,
+  MICRO_COVERAGE,
 } from '../data/progressExample'
 
-function CollapsibleGroup({ titleKey, rows, expanded, onToggle }) {
+function CollapsibleGroup({ titleKey, rows, expanded, onToggle, noteKey }) {
   if (!rows || rows.length === 0) return null
   return (
     <div style={styles.group}>
@@ -37,6 +41,7 @@ function CollapsibleGroup({ titleKey, rows, expanded, onToggle }) {
       {expanded && (
         <div style={styles.groupBody}>
           {rows.map((r) => <MicroBar key={r.code} row={r} />)}
+          {noteKey && <div style={styles.groupNote}>{t(noteKey)}</div>}
         </div>
       )}
     </div>
@@ -45,13 +50,11 @@ function CollapsibleGroup({ titleKey, rows, expanded, onToggle }) {
 
 export default function MicrosPanel() {
   const [limitsInfoOpen, setLimitsInfoOpen] = useState(false)
-  const [aminoOpen, setAminoOpen] = useState(false)
   const [expanded, setExpanded] = useState({ fats: false, protein: false, carbs: false, other: false })
   const toggleGroup = (key) => setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))
 
   return (
-    <>
-      <section style={styles.card}>
+    <section style={styles.card}>
         <div style={styles.cardHead}>
           <h2 style={styles.cardTitle}>{t('progress.hub.micros.title')}</h2>
           <span style={styles.cardHeadRight}>{t('progress.hub.micros.targets')}</span>
@@ -87,33 +90,10 @@ export default function MicrosPanel() {
           </div>
         </div>
         <CollapsibleGroup titleKey="progress.hub.micros.fats" rows={MICRO_FATS} expanded={expanded.fats} onToggle={() => toggleGroup('fats')} />
-        <CollapsibleGroup titleKey="progress.hub.micros.protein" rows={MICRO_PROTEIN} expanded={expanded.protein} onToggle={() => toggleGroup('protein')} />
+        <CollapsibleGroup titleKey="progress.hub.micros.protein" rows={MICRO_PROTEIN} expanded={expanded.protein} onToggle={() => toggleGroup('protein')} noteKey="progress.hub.micros.aminoNoTarget" />
         <CollapsibleGroup titleKey="progress.hub.micros.carbs" rows={MICRO_CARBS} expanded={expanded.carbs} onToggle={() => toggleGroup('carbs')} />
         <CollapsibleGroup titleKey="progress.hub.micros.other" rows={MICRO_OTHER} expanded={expanded.other} onToggle={() => toggleGroup('other')} />
-        <button type="button" onClick={() => setAminoOpen(true)} style={styles.aminoLink}>
-          {t('progress.hub.micros.aminoLink')}
-        </button>
-      </section>
-
-      {aminoOpen && (
-        <div style={styles.sheetBackdrop} onClick={() => setAminoOpen(false)}>
-          <div style={styles.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <div style={styles.sheetHead}>
-              <span style={styles.sheetTitle}>{t('progress.hub.micros.aminoTitle')}</span>
-              <button type="button" onClick={() => setAminoOpen(false)} aria-label={t('progress.back')} style={styles.sheetClose}>
-                <X size={20} />
-              </button>
-            </div>
-            <div style={styles.aminoGrid}>
-              {AMINO_ACIDS.map((a) => (
-                <span key={a} style={styles.aminoItem}>{a}</span>
-              ))}
-            </div>
-            <div style={styles.aminoNote}>{t('progress.hub.micros.aminoNote')}</div>
-          </div>
-        </div>
-      )}
-    </>
+    </section>
   )
 }
 
@@ -154,22 +134,5 @@ const styles = {
   groupTitle: {},
   groupCount: { color: 'var(--text-faint)', fontWeight: 400, fontSize: 11 },
   groupBody: { paddingInlineStart: 16 },
-  aminoLink: {
-    display: 'block', width: '100%', textAlign: 'start', background: 'none', border: 'none',
-    padding: '6px 0', marginTop: 2, color: 'var(--green)', cursor: 'pointer', fontSize: 12, fontWeight: 600,
-  },
-  sheetBackdrop: {
-    position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.55)',
-    display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-  },
-  sheet: {
-    background: 'var(--surface)', borderRadius: '16px 16px 0 0', width: '100%', maxWidth: 430,
-    maxHeight: '80dvh', overflowY: 'auto', padding: '16px 18px 24px', boxSizing: 'border-box',
-  },
-  sheetHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  sheetTitle: { fontSize: 16, fontWeight: 700 },
-  sheetClose: { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-soft)', padding: 4 },
-  aminoGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 },
-  aminoItem: { fontSize: 13, padding: '6px 8px', background: 'var(--surface-soft)', borderRadius: 8 },
-  aminoNote: { fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.5, marginTop: 12 },
+  groupNote: { fontSize: 11, color: 'var(--text-soft)', lineHeight: 1.45, marginTop: 6, paddingBottom: 2 },
 }

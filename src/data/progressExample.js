@@ -171,8 +171,33 @@ export const MICRO_FATS = [
   { code: 'pufa', amount: 12.4, unit: 'g' },
 ]
 
+// The 18 individual amino acids (production lib/micros/targets.js
+// order and codes). Production defines no DRI targets for them
+// (DRI is g/kg body weight — see the note under the group), so
+// they render as amounts only, no %. Example amounts: standard
+// amino-acid composition of mixed dietary protein, scaled to sum
+// to the example day's 112 g amino-acid total (6.0 + 6.0 + 10.8 +
+// 1.8 + 19.2 + 5.4 + 3.0 + 5.4 + 9.6 + 7.8 + 3.0 + 5.4 + 6.0 +
+// 5.4 + 4.8 + 1.5 + 4.2 + 6.6 = 111.9 g).
 export const MICRO_PROTEIN = [
-  { code: 'aminoAcids', amount: 112, unit: 'g' },
+  { code: 'aa_alanine', amount: 6.0, unit: 'g' },
+  { code: 'aa_arginine', amount: 6.0, unit: 'g' },
+  { code: 'aa_aspartic', amount: 10.8, unit: 'g' },
+  { code: 'aa_cystine', amount: 1.8, unit: 'g' },
+  { code: 'aa_glutamic', amount: 19.2, unit: 'g' },
+  { code: 'aa_glycine', amount: 5.4, unit: 'g' },
+  { code: 'aa_histidine', amount: 3.0, unit: 'g' },
+  { code: 'aa_isoleucine', amount: 5.4, unit: 'g' },
+  { code: 'aa_leucine', amount: 9.6, unit: 'g' },
+  { code: 'aa_lysine', amount: 7.8, unit: 'g' },
+  { code: 'aa_methionine', amount: 3.0, unit: 'g' },
+  { code: 'aa_phenylalanine', amount: 5.4, unit: 'g' },
+  { code: 'aa_proline', amount: 6.0, unit: 'g' },
+  { code: 'aa_serine', amount: 5.4, unit: 'g' },
+  { code: 'aa_threonine', amount: 4.8, unit: 'g' },
+  { code: 'aa_tryptophan', amount: 1.5, unit: 'g' },
+  { code: 'aa_tyrosine', amount: 4.2, unit: 'g' },
+  { code: 'aa_valine', amount: 6.6, unit: 'g' },
 ]
 
 export const MICRO_CARBS = [
@@ -190,17 +215,6 @@ export const MICRO_OTHER = [
   { code: 'caffeine', amount: 85, unit: 'mg' },
   { code: 'polyphenols', amount: 210, unit: 'mg' },
   { code: 'energyKj', amount: 6570, unit: 'kJ' },
-]
-
-// The 18 essential amino acids (names are DATA — universal
-// scientific names, like exercise names). Shown in the sheet
-// behind the "18 amino acids" link; production itself notes no
-// daily targets are defined for individual amino acids.
-export const AMINO_ACIDS = [
-  'Histidine', 'Isoleucine', 'Leucine', 'Lysine', 'Methionine',
-  'Phenylalanine', 'Threonine', 'Tryptophan', 'Valine', 'Alanine',
-  'Arginine', 'Asparagine', 'Aspartic acid', 'Cysteine', 'Glutamic acid',
-  'Glutamine', 'Glycine', 'Proline',
 ]
 
 export const MICRO_COVERAGE = { covered: 10, total: 10, foods: 10 }

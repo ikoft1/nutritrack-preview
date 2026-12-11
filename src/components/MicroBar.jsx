@@ -5,6 +5,9 @@
  * value (percent, or an amount like "168 µg") and a thin bar on
  * one consistent 3-band scale — ≥80% green, 50–79% amber,
  * <50% red — where production's status colours vary by nutrient.
+ * Amount-only rows (no target — the amino acids, folate
+ * sub-values, sugars) show the amount with no bar at all: an
+ * empty grey track would read as 0%.
  */
 import { t } from '../i18n'
 import { fmtAmount, langTag } from '../lib/progressFormat'
@@ -28,9 +31,13 @@ export default function MicroBar({ row }) {
         <span style={styles.microName}>{t(`progress.micros.name.${row.code}`)}</span>
         <span style={{ ...styles.microValue, color: textColor }}>{right}</span>
       </span>
-      <span style={styles.microTrack}>
-        <span style={{ display: 'block', height: 4, borderRadius: 2, background: color || 'transparent', width: pct != null ? `${Math.min(pct, 100)}%` : '0%' }} />
-      </span>
+      {/* Amount-only rows (no target, e.g. the amino acids) have no
+          bar to fill — an empty grey track would read as 0%. */}
+      {pct != null && (
+        <span style={styles.microTrack}>
+          <span style={{ display: 'block', height: 4, borderRadius: 2, background: color || 'transparent', width: `${Math.min(pct, 100)}%` }} />
+        </span>
+      )}
     </div>
   )
 }

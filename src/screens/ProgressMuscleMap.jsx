@@ -6,7 +6,8 @@
  * 0 → 20+ legend, the per-region chips and the missing/low
  * warning box. Tap a muscle (or a chip) to see that region's
  * sets; tap again to clear. The map itself is the shared
- * MuscleMap component (also used compact on the hub).
+ * MuscleMap component — it lives ONLY here now (the hub has no
+ * inline muscle card, Giannis 2026-12-12).
  *
  * Bottom nav: Αρχική · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
  */

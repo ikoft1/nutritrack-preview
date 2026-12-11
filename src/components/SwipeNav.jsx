@@ -25,12 +25,23 @@
  * pop-in. The preview is only visual: its fixed chrome (a second
  * bottom nav, pinned input bars, sheets) is hidden while it is a
  * preview, so only the current page's fixed chrome is ever
- * visible. Fixed chrome — the bottom nav, the Coach input bar,
- * sheets and popups — stays put: each fixed descendant is pinned
- * in place (its viewport rect frozen, counter-translated) for
- * the length of the drag, because a transformed ancestor would
- * otherwise become its containing block and drop it to the bottom
- * of the page. On release past the commit rules the navigation
+ * visible. Fixed chrome — the Coach input bar, sheets and
+ * popups — stays put: each fixed descendant is pinned in place
+ * (its viewport rect frozen, counter-translated) for the length
+ * of the drag, because a transformed ancestor would otherwise
+ * become its containing block and drop it to the bottom of the
+ * page. The bottom nav is the exception: it is page chrome, not
+ * viewport chrome, so it translates WITH the outgoing page
+ * (aligned with the page's movement) instead of staying glued
+ * to the viewport while the page slides away — a pinned nav
+ * reads as detached, and Giannis reported exactly that
+ * (2026-12-12: «δεν ακολουθεί ευθυγραμμισμένα την κίνηση της
+ * σελίδας»). Its vertical position is still pinned (otherwise
+ * bottom: 0 would drop it to the bottom of the whole page when
+ * scrolled); only the horizontal counter-translate is skipped
+ * for it, so it rides the page root's transform. The incoming
+ * page brings its own nav when it mounts — the preview's nav
+ * stays hidden mid-drag, so no second nav is ever visible. On release past the commit rules the navigation
  * runs through useNavTransition, which starts the incoming
  * page's slide from exactly where the dragged page ends (see
  * navTransition.js), so there is no jump between drag and slide;
@@ -334,6 +345,17 @@ export default function SwipeNav({ children, previewFor }) {
     // freeze each one's viewport rect (top + height, bottom off)
     // and counter-translate it on every move. The saved inline
     // styles are restored on release.
+    //
+    // The bottom nav is the exception to the counter-translate:
+    // every bottom nav in the app is a <nav> element (the Coach
+    // input bar, sheets and popups are <div>s), and the nav must
+    // ride the page root's transform — translate WITH the page —
+    // instead of being counter-translated back to viewport-fixed.
+    // Its vertical position is still pinned by pinFixed below
+    // (otherwise bottom: 0 would drop it to the bottom of the
+    // whole page when scrolled); only the horizontal
+    // counter-translate is skipped for it.
+    const isBottomNav = (node) => node.tagName === 'NAV'
     const collectFixed = (page) => {
       const found = []
       if (!page || typeof page.querySelectorAll !== 'function') return found
@@ -383,7 +405,14 @@ export default function SwipeNav({ children, previewFor }) {
     const applyDrag = (page, list, dx) => {
       page.style.transform = `translateX(${dx}px)`
       page.style.willChange = 'transform'
-      list.forEach((node) => node.style.setProperty('translate', `${-dx}px 0`))
+      // The bottom nav rides the page transform (no
+      // counter-translate) — it moves with the page, aligned.
+      // Every other pinned node is counter-translated back to
+      // viewport-fixed.
+      list.forEach((node) => {
+        if (isBottomNav(node)) return
+        node.style.setProperty('translate', `${-dx}px 0`)
+      })
     }
     const clearDragVisuals = (page, list) => {
       if (!page) return
@@ -778,7 +807,12 @@ export default function SwipeNav({ children, previewFor }) {
       committingRef.current = true
       page.style.transition = `transform ${RELEASE_MS}ms ease-out`
       page.style.transform = `translateX(${finalDx}px)`
-      g.pinned.forEach((node) => node.style.setProperty('translate', `${-finalDx}px 0`))
+      // The nav rides the page to its end position with it; other
+      // pinned chrome is counter-translated to stay viewport-fixed.
+      g.pinned.forEach((node) => {
+        if (isBottomNav(node)) return
+        node.style.setProperty('translate', `${-finalDx}px 0`)
+      })
       const pv = g.preview ? previewNodesRef.current[g.preview.path] : null
       if (pv) {
         pv.style.transition = `transform ${RELEASE_MS}ms ease-out`

@@ -2,26 +2,26 @@
  * ProgressHub.jsx — goNutriTrack · Πρόοδος (hub)
  *
  * The Progress tab: a scrollable hub of everything moving —
- * today's macro strip, the full micronutrient panel, the 7-day
- * muscle map, the weight trend, the 7-day energy bars, and links
- * to the detailed sub-pages (Στατιστικά / Μετρήσεις / Χάρτης
- * μυών). The content is production's ProgressV2 (data, sections,
- * numbers) but the presentation is the preview's: green card
- * language, the same header + bottom nav as Chef/Gym, SVG charts
- * drawn here instead of production's Chart.js, and the micro bars
- * on one consistent 3-band scale (≥80% green, 50–79% amber,
- * <50% red) where production's status colours vary by nutrient.
- * The muscle card shows the compact map with a "full map" row
- * below it (the map's own chips stay tappable — no button inside
- * a button). The weight card is the whole card, tappable to the
- * Weight page. The micronutrient rows are plain rows, not
- * buttons: production opens a detail sheet per nutrient, which
- * the preview does not have (yet).
+ * today's macro strip, the full micronutrient panel, the weight
+ * trend, the 7-day energy bars, and links to the detailed
+ * sub-pages (Στατιστικά / Μετρήσεις / Χάρτης μυών). The content
+ * is production's ProgressV2 (data, sections, numbers) but the
+ * presentation is the preview's: green card language, the same
+ * header + bottom nav as Chef/Gym, SVG charts drawn here instead
+ * of production's Chart.js, and the micro bars on one consistent
+ * 3-band scale (≥80% green, 50–79% amber, <50% red) where
+ * production's status colours vary by nutrient. The muscle map
+ * lives ONLY on its own sub-page (/progress/muscle-map, reached
+ * from the link row below) — the hub has no inline muscle card
+ * (Giannis, 2026-12-12). The weight card is the whole card,
+ * tappable to the Weight page. The micronutrient rows are plain
+ * rows, not buttons: production opens a detail sheet per
+ * nutrient, which the preview does not have (yet).
  *
  * The micronutrient panel lives in components/MicrosPanel.jsx
  * (its % bar rows are components/MicroBar.jsx) and the bottom
  * nav in components/ProgressNav.jsx — this file stays the hub
- * shell (macro strip, muscle + weight cards, energy, links).
+ * shell (macro strip, weight card, energy, links).
  *
  * Bottom nav: Αρχική · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
  */
@@ -31,7 +31,6 @@ import {
 } from 'lucide-react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
-import MuscleMap from '../components/MuscleMap'
 import WeightLineChart from '../components/WeightLineChart'
 import ProgressNav from '../components/ProgressNav'
 import MicrosPanel from '../components/MicrosPanel'
@@ -59,7 +58,7 @@ function MiniRing({ pct, color, label }) {
   )
 }
 
-export default function ProgressHub({ weightLogs = [], targetWeight = null, muscleVolume = {}, dailyStats = [] }) {
+export default function ProgressHub({ weightLogs = [], targetWeight = null, dailyStats = [] }) {
   const navigate = useNavTransition()
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
@@ -115,16 +114,6 @@ export default function ProgressHub({ weightLogs = [], targetWeight = null, musc
       </section>
 
       <MicrosPanel />
-
-      {/* Muscle map (compact) */}
-      <section style={styles.card}>
-        <MuscleMap volume={muscleVolume} compact />
-        <button type="button" onClick={() => navigate('/progress/muscle-map')} style={styles.cardCta}>
-          <MapIcon size={16} style={{ color: 'var(--purple)' }} />
-          <span style={styles.cardCtaLabel}>{t('progress.hub.links.muscleMap')}</span>
-          <ForwardIcon size={18} style={{ color: 'var(--text-soft)' }} />
-        </button>
-      </section>
 
       {/* Weight */}
       {latest && (
@@ -241,12 +230,6 @@ const styles = {
   miniRing: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1, minWidth: 0 },
   miniRingLabel: { fontSize: 10.5, color: 'var(--text-soft)', textAlign: 'center', lineHeight: 1.2 },
   remaining: { textAlign: 'center', fontSize: 12, color: 'var(--text-soft)', marginTop: 10 },
-  cardCta: {
-    width: '100%', display: 'flex', alignItems: 'center', gap: 10,
-    marginTop: 12, padding: '10px 4px 2px', background: 'none',
-    border: 'none', borderTop: '1px solid var(--border-faint)', cursor: 'pointer',
-  },
-  cardCtaLabel: { flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--text)', textAlign: 'start' },
   weightHead: {
     width: '100%', display: 'flex', alignItems: 'center', gap: 12,
     padding: 0, border: 'none', background: 'none', color: 'var(--text)',

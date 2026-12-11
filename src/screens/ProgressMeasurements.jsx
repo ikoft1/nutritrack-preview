@@ -2,23 +2,36 @@
  * ProgressMeasurements.jsx — goNutriTrack · Μετρήσεις (sub-page)
  *
  * Ported from production src/pages/MeasurementsPage.jsx: waist and
- * hips are the primary fields, chest/arm/thigh sit behind a
- * "more" toggle, the WHR box shows the ratio with its WHO risk
- * zone and links to the WHR calculator, entries are added and
- * deleted, and the history shows the waist delta against the
+ * hips are the primary fields, the WHR box shows the ratio with its
+ * WHO risk zone and links to the WHR calculator, entries are added
+ * and deleted, and the history shows the waist delta against the
  * previous entry. Adapted to the preview: the chart is a small
  * inline SVG with two lines (waist green, hips purple) instead
  * of production's Chart.js chart with a second WHR axis — the
  * WHR lives in its own box with the zone badge, which reads
  * better at 360px; the big ⓘ portal modal becomes a bottom
- * sheet with the same WHO zones and doctor caveat. The "how to
- * measure" section comes from production's help copy (per-field
- * instructions under each input). Number inputs use the
- * draft-string pattern: typing stays literal (105 stays 105
- * while typing), rounding and clamping happen on blur — the
- * typing bug class from the calculators must not come back.
- * The save button stays disabled until waist and hips parse,
- * so no error text is needed.
+ * sheet with the same WHO zones and doctor caveat.
+ *
+ * The entry form (components/MeasurementForm.jsx) reuses the WHR
+ * calculator's form pattern (src/screens/WhrCalculator.jsx —
+ * Giannis: "έχουμε ήδη ωραία φόρμα στους υπολογιστές"): waist and
+ * hips are stepper rows (− input + in 0.5 cm steps), chest/arm/thigh
+ * are plain typed rows with their how-to hint under the label, all
+ * five fields always visible in one card — nothing behind a toggle
+ * or an "add" button. The old layout hid chest/arm/thigh behind a
+ * collapsed "Περισσότερες μετρήσεις" toggle and the form behind
+ * a "Καταχώρηση" button that shared its label with the save
+ * button (and toggled the form closed, discarding edits): the
+ * save worked, but nothing on screen showed the arm value, so
+ * the numbers looked fixed. Now the latest card shows all five
+ * values, the history rows show chest/arm/thigh too, and the
+ * save button reads "Αποθήκευση μέτρησης".
+ *
+ * Number inputs use the draft-string pattern: typing stays
+ * literal (105 stays 105 while typing), rounding and clamping
+ * happen on blur — the typing bug class from the calculators
+ * must not come back. The save button stays disabled until
+ * waist and hips parse, so no error text is needed.
  *
  * The trend chart is components/MeasurementsChart.jsx and the
  * history delete is the shared TwoTapDelete button; the sub-page
@@ -29,7 +42,7 @@
  */
 import { useState } from 'react'
 import {
-  ChevronLeft, ChevronRight, ChevronDown, Info, X, Plus,
+  ChevronLeft, ChevronRight, Info, X,
   TrendingDown, TrendingUp,
 } from 'lucide-react'
 import { useNavTransition } from '../lib/navTransition'
@@ -37,12 +50,14 @@ import { t } from '../i18n'
 import ProgressNav from '../components/ProgressNav'
 import ProgressSubHeader from '../components/ProgressSubHeader'
 import MeasurementsChart from '../components/MeasurementsChart'
+import MeasurementForm from '../components/MeasurementForm'
 import TwoTapDelete from '../components/TwoTapDelete'
 import { langTag, fmtNum, fmtDate } from '../lib/progressFormat'
 
 const FIELDS = ['waist', 'hips', 'chest', 'arm', 'thigh']
 const MIN_CM = 30
 const MAX_CM = 250
+const STEP_CM = 0.5
 
 // WHO risk zones for the waist-to-hip ratio.
 export function whrZone(ratio, sex) {
@@ -63,12 +78,32 @@ function zoneColor(zone) {
   return 'var(--danger)'
 }
 
+// Parse typed text leniently: digits with an optional single
+// decimal separator (',' or '.'). Returns null when the text
+// holds no number yet (empty, or a lone separator). Same helper
+// as the WHR calculator — the form pattern is shared.
+function parseTypedNumber(text) {
+  const cleaned = String(text).trim().replace(',', '.')
+  if (cleaned === '' || cleaned === '.') return null
+  if (!/^\d*\.?\d*$/.test(cleaned)) return null
+  const n = parseFloat(cleaned)
+  return Number.isNaN(n) ? null : n
+}
+
+// Plain editable text for a metric value: "88,5", not "88,5 cm".
+const plainMetric = (value) => (value == null ? '' : String(value).replace('.', ','))
+const round1 = (n) => Math.round(n * 10) / 10
+
+function initialDrafts(latest) {
+  const out = {}
+  for (const f of FIELDS) out[f] = latest && latest[f] != null ? plainMetric(latest[f]) : ''
+  return out
+}
+
 export default function ProgressMeasurements({ measurementLogs = [], onAddMeasurement, onDeleteMeasurement, sex = 'male' }) {
   const navigate = useNavTransition()
-  const [showMore, setShowMore] = useState(false)
   const [whrInfoOpen, setWhrInfoOpen] = useState(false)
-  const [formOpen, setFormOpen] = useState(false)
-  const [drafts, setDrafts] = useState({ waist: '', hips: '', chest: '', arm: '', thigh: '' })
+  const [focusedField, setFocusedField] = useState(null)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const lang = langTag()
@@ -78,43 +113,38 @@ export default function ProgressMeasurements({ measurementLogs = [], onAddMeasur
   const whr = latest && latest.hips ? latest.waist / latest.hips : null
   const zone = whrZone(whr, sex)
 
-  // Draft-string typing: the draft is the literal keystrokes; on
-  // blur we round to 1 decimal and clamp to 30–250 cm.
-  const commitField = (field) => {
-    const raw = drafts[field].replace(',', '.')
-    const n = parseFloat(raw)
-    if (Number.isNaN(n)) { setDrafts((d) => ({ ...d, [field]: '' })); return }
-    const clamped = Math.min(MAX_CM, Math.max(MIN_CM, Math.round(n * 10) / 10))
-    setDrafts((d) => ({ ...d, [field]: String(clamped).replace('.', ',') }))
+  // Draft-string typing, WHR-calculator pattern: the draft is the
+  // literal keystrokes; on blur we round to 1 decimal and clamp
+  // to 30–250 cm. The form is prefilled from the latest entry so
+  // changing a single value (e.g. arm 36 → 37) keeps the rest.
+  const [drafts, setDrafts] = useState(() => initialDrafts(latest))
+  const setDraft = (field, value) => setDrafts((d) => ({ ...d, [field]: value }))
+
+  const numOf = (field) => parseTypedNumber(drafts[field] || '')
+  const formValid = numOf('waist') != null && numOf('hips') != null
+    && numOf('waist') > 0 && numOf('hips') > 0
+
+  const handleStep = (field, direction) => {
+    const base = numOf(field) ?? 0
+    const next = Math.min(MAX_CM, Math.max(MIN_CM, round1(base + direction * STEP_CM)))
+    setDraft(field, plainMetric(next))
   }
 
-  const parseDraft = (field) => {
-    const n = parseFloat((drafts[field] || '').replace(',', '.'))
-    return Number.isNaN(n) ? null : n
-  }
-  const formValid = parseDraft('waist') != null && parseDraft('hips') != null
-    && parseDraft('waist') > 0 && parseDraft('hips') > 0
-
-  const openForm = () => {
-    setDrafts({
-      waist: latest ? String(latest.waist).replace('.', ',') : '',
-      hips: latest ? String(latest.hips).replace('.', ',') : '',
-      chest: latest && latest.chest ? String(latest.chest).replace('.', ',') : '',
-      arm: latest && latest.arm ? String(latest.arm).replace('.', ',') : '',
-      thigh: latest && latest.thigh ? String(latest.thigh).replace('.', ',') : '',
-    })
-    setFormOpen((o) => !o)
+  const handleBlur = (field) => {
+    setFocusedField(null)
+    const n = numOf(field)
+    if (n == null) { setDraft(field, ''); return }
+    setDraft(field, plainMetric(Math.min(MAX_CM, Math.max(MIN_CM, round1(n)))))
   }
 
   const submit = () => {
     if (!formValid) return
-    const entry = { date: new Date().toISOString().slice(0, 10), waist: parseDraft('waist'), hips: parseDraft('hips') }
+    const entry = { date: new Date().toISOString().slice(0, 10), waist: numOf('waist'), hips: numOf('hips') }
     for (const f of ['chest', 'arm', 'thigh']) {
-      const v = parseDraft(f)
-      if (v != null && v > 0) entry[f] = Math.round(v * 10) / 10
+      const v = numOf(f)
+      if (v != null && v > 0) entry[f] = round1(v)
     }
     onAddMeasurement(entry)
-    setFormOpen(false)
   }
 
   return (
@@ -134,20 +164,14 @@ export default function ProgressMeasurements({ measurementLogs = [], onAddMeasur
                 <div style={styles.latestValue}>{fmtNum(latest.hips, lang)} <span style={styles.unit}>cm</span></div>
               </div>
             </div>
-            {showMore && (
-              <div style={styles.moreGrid}>
-                {['chest', 'arm', 'thigh'].map((f) => (
-                  <div key={f} style={styles.moreCell}>
-                    <div style={styles.latestLabel}>{t(`progress.measurements.field.${f}`)}</div>
-                    <div style={styles.moreValue}>{latest[f] != null ? `${fmtNum(latest[f], lang)} cm` : '—'}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-            <button type="button" onClick={() => setShowMore((v) => !v)} style={styles.moreToggle}>
-              {t('progress.measurements.more')}
-              <ChevronDown size={15} style={{ transform: showMore ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
-            </button>
+            <div style={styles.extraGrid}>
+              {['chest', 'arm', 'thigh'].map((f) => (
+                <div key={f} style={styles.extraCell}>
+                  <div style={styles.latestLabel}>{t(`progress.measurements.field.${f}`)}</div>
+                  <div style={styles.extraValue}>{latest[f] != null ? `${fmtNum(latest[f], lang)} cm` : '—'}</div>
+                </div>
+              ))}
+            </div>
           </section>
 
           <section style={styles.card}>
@@ -189,38 +213,16 @@ export default function ProgressMeasurements({ measurementLogs = [], onAddMeasur
         </section>
       )}
 
-      <button type="button" onClick={openForm} style={styles.addBtn}>
-        <Plus size={18} /> {t('progress.measurements.save')}
-      </button>
-
-      {formOpen && (
-        <section style={styles.card}>
-          <div style={styles.formGrid}>
-            {FIELDS.map((f) => (
-              <label key={f} style={styles.field}>
-                <span style={styles.fieldLabel}>{t(`progress.measurements.field.${f}`)}</span>
-                <span style={styles.inputWrap}>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={drafts[f]}
-                    onChange={(e) => setDrafts((d) => ({ ...d, [f]: e.target.value }))}
-                    onBlur={() => commitField(f)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur() }}
-                    placeholder="—"
-                    style={styles.input}
-                  />
-                  <span style={styles.inputUnit}>cm</span>
-                </span>
-                <span style={styles.fieldHint}>{t(`progress.measurements.how.${f}`)}</span>
-              </label>
-            ))}
-          </div>
-          <div style={styles.formActions}>
-            <button type="button" onClick={submit} disabled={!formValid} style={{ ...styles.saveBtn, ...(formValid ? null : styles.saveBtnDisabled) }}>{t('progress.measurements.save')}</button>
-          </div>
-        </section>
-      )}
+      <MeasurementForm
+        drafts={drafts}
+        focusedField={focusedField}
+        formValid={formValid}
+        onFocus={setFocusedField}
+        onStep={handleStep}
+        onTyped={setDraft}
+        onBlur={handleBlur}
+        onSubmit={submit}
+      />
 
       <section style={styles.card}>
         <div style={styles.cardTitle}>{t('progress.measurements.history')}</div>
@@ -230,6 +232,7 @@ export default function ProgressMeasurements({ measurementLogs = [], onAddMeasur
           const delta = prev ? l.waist - prev.waist : null
           const entryWhr = l.hips ? l.waist / l.hips : null
           const DeltaIcon = delta != null && delta < 0 ? TrendingDown : TrendingUp
+          const extras = ['chest', 'arm', 'thigh'].filter((f) => l[f] != null)
           return (
             <div key={l.date} style={{ ...styles.historyRow, borderTop: revIdx === 0 ? 'none' : '1px solid var(--border-faint)' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -238,6 +241,11 @@ export default function ProgressMeasurements({ measurementLogs = [], onAddMeasur
                   {t('progress.measurements.waistShort')} {fmtNum(l.waist, lang)} · {t('progress.measurements.hipsShort')} {fmtNum(l.hips, lang)}
                   {entryWhr != null && ` · WHR ${entryWhr.toFixed(2).replace('.', ',')}`}
                 </div>
+                {extras.length > 0 && (
+                  <div style={styles.historyValues}>
+                    {extras.map((f) => `${t(`progress.measurements.field.${f}`)} ${fmtNum(l[f], lang)}`).join(' · ')}
+                  </div>
+                )}
                 {delta != null && delta !== 0 && (
                   <div style={{ ...styles.historyDelta, color: delta < 0 ? 'var(--green)' : 'var(--danger)' }}>
                     <DeltaIcon size={13} style={{ verticalAlign: '-2px' }} /> {delta > 0 ? '+' : ''}{fmtNum(delta, lang)} cm
@@ -313,14 +321,9 @@ const styles = {
   latestLabel: { fontSize: 12, color: 'var(--text-soft)' },
   latestValue: { fontSize: 22, fontWeight: 700, marginTop: 2, fontVariantNumeric: 'tabular-nums' },
   unit: { fontSize: 13, fontWeight: 500, color: 'var(--text-soft)' },
-  moreGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 10 },
-  moreCell: { background: 'var(--surface-soft)', borderRadius: 10, padding: '8px 10px' },
-  moreValue: { fontSize: 14, fontWeight: 600, marginTop: 2, fontVariantNumeric: 'tabular-nums' },
-  moreToggle: {
-    width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
-    background: 'none', border: 'none', cursor: 'pointer', color: 'var(--green)',
-    fontSize: 13, fontWeight: 600, padding: '10px 0 2px',
-  },
+  extraGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 10 },
+  extraCell: { background: 'var(--surface-soft)', borderRadius: 10, padding: '8px 10px' },
+  extraValue: { fontSize: 14, fontWeight: 600, marginTop: 2, fontVariantNumeric: 'tabular-nums' },
   whrRow: { display: 'flex', alignItems: 'flex-start', gap: 8 },
   whrLabel: { fontSize: 12, color: 'var(--text-soft)' },
   whrValue: { fontSize: 26, fontWeight: 700, fontVariantNumeric: 'tabular-nums', marginTop: 2 },
@@ -335,31 +338,6 @@ const styles = {
     display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none',
     cursor: 'pointer', color: 'var(--green)', fontSize: 13, fontWeight: 600, padding: '10px 0 0',
   },
-  addBtn: {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-    width: '100%', minHeight: 48, borderRadius: 12, border: 'none', cursor: 'pointer',
-    background: 'var(--green)', color: '#fff', fontSize: 15, fontWeight: 700,
-  },
-  formGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 },
-  field: { display: 'flex', flexDirection: 'column', gap: 4 },
-  fieldLabel: { fontSize: 12, color: 'var(--text-soft)' },
-  fieldHint: { fontSize: 11, color: 'var(--text-faint)', lineHeight: 1.4 },
-  inputWrap: {
-    display: 'flex', alignItems: 'center', gap: 6,
-    border: '1px solid var(--border-soft)', borderRadius: 10, padding: '0 10px',
-    background: 'var(--surface)',
-  },
-  input: {
-    flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'none',
-    fontSize: 16, padding: '10px 0', color: 'var(--text)', fontFamily: 'inherit',
-  },
-  inputUnit: { fontSize: 12, color: 'var(--text-faint)' },
-  formActions: { display: 'flex', gap: 10, marginTop: 12 },
-  saveBtn: {
-    flex: 1, minHeight: 44, borderRadius: 10, border: 'none',
-    background: 'var(--green)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer',
-  },
-  saveBtnDisabled: { opacity: 0.45, cursor: 'default' },
   empty: { fontSize: 13, color: 'var(--text-soft)', textAlign: 'center', padding: 12 },
   historyRow: { display: 'flex', alignItems: 'flex-start', gap: 8, padding: '10px 0' },
   historyDate: { fontSize: 13, fontWeight: 600 },
