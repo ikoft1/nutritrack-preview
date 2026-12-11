@@ -14,18 +14,25 @@
  * of scope for this step (templates modal + Coach save button
  * come later; GPS exercises get a note + manual distance).
  * Differences from production, all deliberate: (1) no emojis —
- * RPE uses lucide Smile/Meh/Angry/Flame, intensity uses
+ * difficulty is the redesign's own 4-level scale (Leaf/Εύκολο
+ * green, Gauge/Μέτριο amber, Flame/Δύσκολο orange-red, Zap/
+ * Πολύ δύσκολο red — same RPE values, icon + colour + label
+ * per level, tappable per set); intensity uses
  * Footprints/Activity/Wind/Flame; (2) typed inputs follow the
  * preview's draft-on-focus rule (raw string while typing,
  * parse + clamp + comma-format only on blur) instead of
  * production's type="number" inputs — the same bug class that
- * broke WHR typing (105 became 10,0); (3) the RPE buttons sit
- * on their own line under the inputs for bilateral exercises
- * (inline for the rest) so the row cannot overflow at 360px;
- * (4) the rest timer has no separate Start button — like
- * production, tapping −15s/+15s starts it and Skip resets it
- * to "Go!"; (5) wake lock is a guarded navigator.wakeLock
- * effect (production's useWakeLock hook, same behaviour).
+ * broke WHR typing (105 became 10,0); (3) the difficulty scale
+ * sits on its own line under the inputs of every set, so the
+ * row cannot overflow at 360px; (4) the rest timer has no
+ * separate Start button — like production, tapping −15s/+15s
+ * starts it and Skip resets it to "Go!"; (5) rest timer and
+ * last-time hint share ONE compact frame, side by side,
+ * instead of two stacked cards; (6) the header shows the
+ * muscle icon of the exercise's primary muscle
+ * (muscleVisualFor) on a bigger colour-coded tile next to the
+ * name; (7) wake lock is a guarded navigator.wakeLock effect
+ * (production's useWakeLock hook, same behaviour).
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'); exercise names stay DATA.
  */
@@ -41,7 +48,7 @@ import {
   REST_MIN,
   REST_MAX,
   trainingTypeOf,
-  CATEGORY_TINT,
+  muscleVisualFor,
 } from '../lib/exercisesDB'
 import { EXAMPLE_WORKOUTS } from './GymScreen'
 import {
@@ -63,31 +70,25 @@ import {
   Footprints,
   Activity,
   Wind,
-  Smile,
-  Meh,
-  Angry,
-  HeartPulse,
-  PersonStanding,
-  ArrowUp,
-  Hand,
-  Target,
+  Leaf,
+  Gauge,
+  Zap,
 } from 'lucide-react'
 
 // The preview profile's body weight drives the calorie
 // estimate (production reads it from the profile the same way).
 const PROFILE_WEIGHT_KG = 99.1
 
-// Body-part icon per category (same map as the picker).
-const BODY_PART_ICON = {
-  warmup: Flame,
-  chest: HeartPulse,
-  back: PersonStanding,
-  legs: Footprints,
-  shoulders: ArrowUp,
-  arms: Hand,
-  core: Target,
-  cardio: Activity,
-}
+// Difficulty scale (the redesign's own equivalent of production's
+// RPE emoji faces — same function, records the RPE of the set):
+// 4 levels, each with its own lucide icon + colour + short label
+// in all 6 languages. No faces, no emojis.
+const RPE_OPTIONS = [
+  { rpe: 6, Icon: Leaf, labelKey: 'gym.log.rpeEasy', color: 'var(--green)', bg: 'var(--tint-green)' },
+  { rpe: 7, Icon: Gauge, labelKey: 'gym.log.rpeModerate', color: 'var(--warning-text)', bg: 'var(--tint-amber)' },
+  { rpe: 8, Icon: Flame, labelKey: 'gym.log.rpeHard', color: 'var(--danger)', bg: 'var(--tint-food)' },
+  { rpe: 9, Icon: Zap, labelKey: 'gym.log.rpeVeryHard', color: 'var(--danger-text)', bg: 'var(--tint-red)' },
+]
 
 // Quoted key lookups (not template literals) so the parity
 // check sees every key as a literal string.
@@ -110,13 +111,6 @@ const BODY_LABEL_KEYS = {
   core: 'gym.body.core',
   cardio: 'gym.body.cardio',
 }
-
-const RPE_OPTIONS = [
-  { rpe: 6, Icon: Smile },
-  { rpe: 7, Icon: Meh },
-  { rpe: 8, Icon: Angry },
-  { rpe: 9, Icon: Flame },
-]
 
 const INTENSITY_OPTIONS = [
   { val: 1, Icon: Footprints, labelKey: 'gym.log.intensityEasy' },
@@ -255,14 +249,16 @@ function RestTimer({ exercise, startSignal }) {
 
   const progress = total > 0 ? seconds / total : 0
   const color = seconds === 0 ? 'var(--green)' : seconds < 10 ? 'var(--danger)' : 'var(--macro-kcal)'
-  const dash = 2 * Math.PI * 20
+  const dash = 2 * Math.PI * 16
   const fmt = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s))
 
+  // Compact: no card of its own — the combined rest + last-time
+  // frame provides the card. Small circle, controls inline.
   return (
-    <div style={styles.restCard}>
+    <div style={styles.restCompact}>
       <div style={styles.restTitle}>
-        <Timer size={15} strokeWidth={2.2} style={{ color }} />
-        <span style={{ fontSize: 13, fontWeight: 700 }}>
+        <Timer size={14} strokeWidth={2.2} style={{ color }} />
+        <span style={{ fontSize: 12, fontWeight: 700 }}>
           {seconds === 0 ? t('gym.log.restGo') : t('gym.log.rest')}
         </span>
       </div>
@@ -270,14 +266,14 @@ function RestTimer({ exercise, startSignal }) {
         <button type="button" style={styles.restAdjust} onClick={() => adjust(-15)}>
           −15s
         </button>
-        <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label={`${seconds}s`}>
-          <circle cx="28" cy="28" r="20" fill="none" stroke="var(--border-soft)" strokeWidth="4" />
+        <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label={`${seconds}s`}>
+          <circle cx="22" cy="22" r="16" fill="none" stroke="var(--border-soft)" strokeWidth="4" />
           <circle
-            cx="28" cy="28" r="20" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"
+            cx="22" cy="22" r="16" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"
             strokeDasharray={dash} strokeDashoffset={dash * (1 - progress)}
-            transform="rotate(-90 28 28)"
+            transform="rotate(-90 22 22)"
           />
-          <text x="28" y="33" textAnchor="middle" fontSize={seconds >= 60 ? 13 : 15} fontWeight="700" fill="var(--text)">
+          <text x="22" y="27" textAnchor="middle" fontSize={seconds >= 60 ? 11 : 13} fontWeight="700" fill="var(--text)">
             {fmt(seconds)}
           </text>
         </svg>
@@ -402,7 +398,9 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
-  const HeaderIcon = exercise ? BODY_PART_ICON[exercise.category] : Dumbbell
+  // Muscle visual: the distinctive icon of the exercise's primary
+  // muscle on its colour-coded tile (custom → neutral Dumbbell).
+  const visual = muscleVisualFor(exercise)
 
   // Unknown exercise id: back to the picker.
   useEffect(() => {
@@ -654,39 +652,46 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
     navigate('/gym')
   }
 
-  // RPE buttons for one set. Inline for normal sets; on their
-  // own line for bilateral sets so the row fits at 360px.
-  const renderRpe = (s, i, inline) => {
+  // Difficulty scale for one set — the 4 RPE levels as a labelled
+  // segmented control under the set inputs (icon + colour + short
+  // label each; the RPE value recorded is unchanged). Always on
+  // its own line so the labels fit at 360px.
+  const renderRpe = (s, i) => {
     const ready = isBilateralSync
       ? (parseInt(s.reps_l, 10) > 0 || parseInt(s.reps_r, 10) > 0)
       : isTimed
         ? s.secs > 0
         : parseInt(s.reps, 10) > 0 && (noKg || parseNum(s.kg) > 0)
     return (
-      <div style={inline ? styles.rpeRowInline : styles.rpeRowBelow}>
-        {RPE_OPTIONS.map((opt) => (
-          <button
-            key={opt.rpe}
-            type="button"
-            disabled={!ready}
-            onClick={() => pickRpe(i, opt.rpe)}
-            style={{
-              ...styles.rpeButton,
-              ...(s.rpe === opt.rpe ? styles.rpeButtonActive : null),
-              ...(!ready ? styles.rpeButtonDisabled : null),
-            }}
-            aria-label={`RPE ${opt.rpe}`}
-          >
-            <opt.Icon size={17} strokeWidth={2.2} />
-          </button>
-        ))}
+      <div style={styles.rpeRow}>
+        {RPE_OPTIONS.map((opt) => {
+          const selected = s.rpe === opt.rpe
+          return (
+            <button
+              key={opt.rpe}
+              type="button"
+              disabled={!ready}
+              onClick={() => pickRpe(i, opt.rpe)}
+              style={{
+                ...styles.rpeButton,
+                ...(selected ? { borderColor: opt.color, background: opt.bg, color: opt.color } : null),
+                ...(!ready ? styles.rpeButtonDisabled : null),
+              }}
+              aria-label={`RPE ${opt.rpe} — ${t(opt.labelKey)}`}
+              aria-pressed={selected}
+            >
+              <opt.Icon size={16} strokeWidth={2.2} />
+              <span style={styles.rpeLabel}>{t(opt.labelKey)}</span>
+            </button>
+          )
+        })}
       </div>
     )
   }
 
-  // One normal (reps/kg) set row.
+  // One normal (reps/kg) set row — inputs, then the difficulty
+  // scale on its own line below.
   const renderNormalSet = (s, i) => {
-    const rpeInline = !isBilateral
     return (
       <div key={s._id || i} style={styles.setRow}>
         <div style={styles.setInputs}>
@@ -716,7 +721,6 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
           {isBilateral && (
             <SideToggle side={s.side || 'B'} onChange={(v) => updateSet(i, 'side', v)} />
           )}
-          {rpeInline && renderRpe(s, i, true)}
           <button
             type="button"
             style={{ ...styles.removeButton, ...(sets.length === 1 ? styles.removeButtonDisabled : null) }}
@@ -727,7 +731,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
             <X size={16} strokeWidth={2.2} />
           </button>
         </div>
-        {!rpeInline && renderRpe(s, i, false)}
+        {renderRpe(s, i)}
       </div>
     )
   }
@@ -746,8 +750,8 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         >
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
-        <span style={{ ...styles.headerTile, background: CATEGORY_TINT[exercise?.category || 'warmup'] }} aria-hidden="true">
-          <HeaderIcon size={20} strokeWidth={2.2} />
+        <span style={{ ...styles.headerTile, background: visual.tint, color: visual.color }} aria-hidden="true">
+          <visual.Icon size={22} strokeWidth={2.1} />
         </span>
         <div style={styles.headerText}>
           <h1 style={styles.title}>
@@ -775,22 +779,35 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         />
       )}
 
-      {/* Last time hint — logged workouts first, hub example sets as fallback. */}
-      {exercise && (lastSets?.length > 0 || lastDuration) && (
-        <div style={styles.lastCard}>
-          <div style={styles.lastTitle}>
-            <Clock size={15} strokeWidth={2.2} />
-            <span>{t('gym.log.lastTime')}</span>
-          </div>
-          <div style={styles.lastSummary}>{lastSummary()}</div>
-          <button type="button" style={styles.lastButton} onClick={useLastTime}>
-            {t('gym.log.lastTimeUse')}
-          </button>
+      {/* Rest timer + last time in ONE compact frame, side by
+          side: rest countdown on the left, the previous time's
+          sets × weight with its "Χρήση" button on the right.
+          Cardio has no rest timer, so it shows last time alone;
+          with no last-time data the frame is just the timer. */}
+      {(!isCardio || (exercise && (lastSets?.length > 0 || lastDuration))) && (
+        <div style={styles.infoCard}>
+          {!isCardio && (
+            <div style={styles.infoCol}>
+              <RestTimer exercise={exercise} startSignal={restTimerKey} />
+            </div>
+          )}
+          {!isCardio && exercise && (lastSets?.length > 0 || lastDuration) && (
+            <div style={styles.infoDivider} aria-hidden="true" />
+          )}
+          {exercise && (lastSets?.length > 0 || lastDuration) && (
+            <div style={styles.infoCol}>
+              <div style={styles.lastTitle}>
+                <Clock size={14} strokeWidth={2.2} />
+                <span>{t('gym.log.lastTime')}</span>
+              </div>
+              <div style={styles.lastSummary}>{lastSummary()}</div>
+              <button type="button" style={styles.lastButton} onClick={useLastTime}>
+                {t('gym.log.lastTimeUse')}
+              </button>
+            </div>
+          )}
         </div>
       )}
-
-      {/* Rest timer (strength only, like production). */}
-      {!isCardio && <RestTimer exercise={exercise} startSignal={restTimerKey} />}
 
       {/* Sets editor (strength only). */}
       {!isCardio && (
@@ -850,7 +867,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
                       <X size={16} strokeWidth={2.2} />
                     </button>
                   </div>
-                  {renderRpe(s, i, false)}
+                  {renderRpe(s, i)}
                 </div>
               ))}
             </>
@@ -1078,8 +1095,8 @@ const styles = {
     color: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   headerTile: {
-    width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text)',
+    width: 44, height: 44, borderRadius: 13, flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   headerText: { flex: 1, minWidth: 0 },
   title: { margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.2 },
@@ -1101,33 +1118,40 @@ const styles = {
     border: '1px solid var(--border-soft)', outline: 'none',
     background: 'var(--card-bg)', color: 'var(--text)', fontFamily: 'inherit',
   },
-  lastCard: {
+  // One frame, two columns: rest timer | last time. The frame
+  // is the card; each column is compact so the sets editor
+  // stays near the top of the screen.
+  infoCard: {
     background: 'var(--card-bg)', border: '1px solid var(--border-soft)',
-    borderRadius: 12, padding: 12, display: 'flex', flexDirection: 'column', gap: 6,
+    borderRadius: 12, display: 'flex', alignItems: 'stretch',
   },
+  infoCol: {
+    flex: 1, minWidth: 0, padding: '10px 12px',
+    display: 'flex', flexDirection: 'column', gap: 6,
+  },
+  infoDivider: { width: 1, background: 'var(--border-soft)', margin: '10px 0', flexShrink: 0 },
   lastTitle: {
     display: 'flex', alignItems: 'center', gap: 6,
-    fontSize: 13, fontWeight: 700, color: 'var(--muted)',
+    fontSize: 12, fontWeight: 700, color: 'var(--muted)',
   },
-  lastSummary: { fontSize: 14, fontWeight: 600 },
+  lastSummary: { fontSize: 13, fontWeight: 600 },
   lastButton: {
     alignSelf: 'flex-start', padding: '6px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600,
     cursor: 'pointer', fontFamily: 'inherit',
     border: '1px solid var(--green)', background: 'transparent', color: 'var(--green)',
   },
-  restCard: {
-    background: 'var(--card-bg)', border: '1px solid var(--border-soft)',
-    borderRadius: 12, padding: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+  restCompact: {
+    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
   },
   restTitle: { display: 'flex', alignItems: 'center', gap: 6 },
-  restMiddle: { display: 'flex', alignItems: 'center', gap: 16 },
+  restMiddle: { display: 'flex', alignItems: 'center', gap: 8 },
   restAdjust: {
-    flex: 1, maxWidth: 72, padding: '6px 0', borderRadius: 8, fontSize: 12, fontWeight: 600,
+    flex: 1, maxWidth: 56, padding: '4px 0', borderRadius: 8, fontSize: 11, fontWeight: 600,
     cursor: 'pointer', fontFamily: 'inherit',
     background: 'transparent', border: '1px solid var(--border-soft)', color: 'var(--muted)',
   },
   restSkip: {
-    padding: '6px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600,
+    padding: '4px 10px', borderRadius: 8, fontSize: 11, fontWeight: 600,
     cursor: 'pointer', fontFamily: 'inherit',
     background: 'var(--surface)', border: '1px solid var(--border-soft)', color: 'var(--muted)',
   },
@@ -1161,14 +1185,17 @@ const styles = {
     justifyContent: 'center', flexShrink: 0, marginInlineStart: 'auto',
   },
   removeButtonDisabled: { opacity: 0.2, cursor: 'default' },
-  rpeRowInline: { display: 'flex', gap: 2, flexShrink: 0, marginInlineStart: 4 },
-  rpeRowBelow: { display: 'flex', gap: 2, paddingInlineStart: 24 },
+  // Difficulty scale: 4 labelled segments (icon over label),
+  // each in its own level colour when selected.
+  rpeRow: { display: 'flex', gap: 6 },
   rpeButton: {
-    width: 28, height: 28, borderRadius: 7, border: '1.5px solid transparent',
-    background: 'transparent', cursor: 'pointer', color: 'var(--muted)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
+    flex: 1, minWidth: 0, padding: '6px 2px', borderRadius: 9,
+    border: '1.5px solid var(--border-soft)', background: 'transparent',
+    cursor: 'pointer', color: 'var(--muted)',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+    fontFamily: 'inherit',
   },
-  rpeButtonActive: { border: '1.5px solid var(--macro-kcal)', background: 'var(--tint-purple)', color: 'var(--macro-kcal)' },
+  rpeLabel: { fontSize: 10, fontWeight: 700, lineHeight: 1.1, textAlign: 'center' },
   rpeButtonDisabled: { opacity: 0.25, cursor: 'default' },
   addSetButton: {
     padding: '8px 0', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',

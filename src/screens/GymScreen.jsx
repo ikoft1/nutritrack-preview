@@ -32,6 +32,13 @@
  * Home). Gym is active here. Swipe order: /home → /gym →
  * /chef; /profile is no longer a swipe destination.
  *
+ * Muscle tiles (redesign 2026-12-11): every row shows the
+ * distinctive icon of the exercise's primary muscle
+ * (muscleVisualFor in exercisesDB.js) — a big colour-coded
+ * tile on the left, AND the same icon + body-part label inline
+ * on the sets/weight line, so the trained muscle reads at a
+ * glance. No emojis anywhere on this screen.
+ *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'). Chevrons flip with document
  * direction (Arabic).
@@ -39,7 +46,7 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
-import { getExercise, CATEGORY_TINT } from '../lib/exercisesDB'
+import { getExercise, muscleVisualFor } from '../lib/exercisesDB'
 import {
   Home,
   BarChart3,
@@ -53,7 +60,6 @@ import {
   ClipboardList,
   Scale,
   Ruler,
-  Activity,
 } from 'lucide-react'
 
 // Example DATA for the hub (no backend in the preview): today's
@@ -63,15 +69,15 @@ import {
 // the "last time" hint when an exercise has no logged history.
 export const EXAMPLE_WORKOUTS = [
   {
-    id: 'bench_press', name: 'Bench Press', tint: 'var(--tint-blue)',
+    id: 'bench_press', name: 'Bench Press',
     sets: [{ reps: 10, kg: 60 }, { reps: 10, kg: 60 }, { reps: 8, kg: 60 }],
   },
   {
-    id: 'squat', name: 'Squat', tint: 'var(--tint-amber)',
+    id: 'squat', name: 'Squat',
     sets: [{ reps: 8, kg: 80 }, { reps: 8, kg: 80 }, { reps: 6, kg: 80 }],
   },
   {
-    id: 'lat_pulldown', name: 'Lat Pulldown', tint: 'var(--tint-green)',
+    id: 'lat_pulldown', name: 'Lat Pulldown',
     sets: [{ reps: 12, kg: 50 }, { reps: 12, kg: 50 }, { reps: 10, kg: 50 }],
   },
 ]
@@ -84,6 +90,19 @@ const EXAMPLE_SETS = EXAMPLE_WORKOUTS.reduce((n, w) => n + w.sets.length, 0)
 const PROFILE_WEIGHT_KG = 99.1
 const WAIST_CM = 88
 const HIPS_CM = 102
+
+// Quoted key lookups (not template literals) so the parity
+// check sees every key as a literal string.
+const BODY_LABEL_KEYS = {
+  warmup: 'gym.type.warmup',
+  chest: 'gym.body.chest',
+  back: 'gym.body.back',
+  legs: 'gym.body.legs',
+  shoulders: 'gym.body.shoulders',
+  arms: 'gym.body.arms',
+  core: 'gym.body.core',
+  cardio: 'gym.body.cardio',
+}
 
 // Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Gym active.
 // Στατιστικά stays presentational (no React stats screen yet).
@@ -156,16 +175,15 @@ export default function GymScreen({ loggedWorkouts = [] }) {
     return parts.join(' · ')
   }
 
-  // Tile icon + tint for a row: Activity for cardio, Dumbbell
-  // for strength; the tint comes from the exercise category
-  // (example rows carry their own tint).
+  // Muscle visual for a row: the distinctive icon of the
+  // exercise's primary muscle (category fallback) on its pale
+  // tint tile with the vivid per-body-part colour. Example rows
+  // resolve by id, logged rows by exerciseId; custom logged
+  // exercises fall back to a neutral Dumbbell.
   const tileFor = (w) => {
-    const isCardio = (w.sets || []).length === 0
-    const ex = w.exerciseId ? getExercise(w.exerciseId) : null
-    return {
-      Icon: isCardio ? Activity : Dumbbell,
-      tint: w.tint || (ex ? CATEGORY_TINT[ex.category] : 'var(--tint-green)'),
-    }
+    const ex = w.exerciseId ? getExercise(w.exerciseId)
+      : (w.id ? getExercise(w.id) : null)
+    return { ...muscleVisualFor(ex), category: ex?.category || null }
   }
 
   return (
@@ -231,12 +249,18 @@ export default function GymScreen({ loggedWorkouts = [] }) {
                   onClick={() => hasSets && setExpandedId(expanded ? null : rowId)}
                   aria-expanded={hasSets ? expanded : undefined}
                 >
-                  <span style={{ ...styles.workoutTile, background: tile.tint }} aria-hidden="true">
-                    <tile.Icon size={22} strokeWidth={2} />
+                  <span style={{ ...styles.workoutTile, background: tile.tint, color: tile.color }} aria-hidden="true">
+                    <tile.Icon size={24} strokeWidth={2.1} />
                   </span>
                   <span style={styles.workoutMain}>
                     <span style={styles.workoutName}>{w.name}</span>
-                    <span style={styles.workoutSub}>{workoutSub(w)}</span>
+                    <span style={styles.workoutSub}>
+                      <tile.Icon size={13} strokeWidth={2.4} style={{ color: tile.color, flexShrink: 0 }} aria-hidden="true" />
+                      {tile.category && (
+                        <span style={{ color: tile.color, fontWeight: 700 }}>{t(BODY_LABEL_KEYS[tile.category])}</span>
+                      )}
+                      <span>{workoutSub(w)}</span>
+                    </span>
                   </span>
                   {hasSets && (
                     <ChevronDown
@@ -400,7 +424,13 @@ const styles = {
   },
   workoutMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 },
   workoutName: { fontSize: 15, fontWeight: 700 },
-  workoutSub: { fontSize: 12, color: 'var(--muted)' },
+  // The sub-line carries the muscle icon + body-part label inline
+  // with the sets/weight summary, on one line: the icon sits next
+  // to the sets and the weight, as the user asked.
+  workoutSub: {
+    fontSize: 12, color: 'var(--muted)',
+    display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap',
+  },
   setChips: {
     display: 'flex', gap: 6, flexWrap: 'wrap',
     borderTop: '1px solid var(--border-soft)',

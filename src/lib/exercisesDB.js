@@ -14,10 +14,27 @@
  *    Aerobic = cardio type; anaerobic = all resistance work
  *    (weights, bands, bodyweight) outside warm-up.
  *  - CATEGORY_TINT: the pale tile colour per body part.
+ *  - MUSCLE_ICON / muscleVisualFor(): the distinctive muscle
+ *    icon per exercise — primary muscle first (from the mapping
+ *    below), category fallback; CATEGORY_MUSCLE_COLOR is the
+ *    vivid per-body-part icon colour (theme-aware variables).
+ *    The tile is always tint background + vivid glyph, so the
+ *    trained muscle reads at a glance in light and dark theme.
  * Production cardio names carry a map emoji (Outdoor Walk);
  * the emoji is stripped here — the preview has no emojis.
  * Calorie helpers are production's formulas, unchanged.
  */
+import {
+  Shirt,
+  ChevronsUp,
+  PersonStanding,
+  Footprints,
+  Dumbbell,
+  Target,
+  Activity,
+  Flame,
+} from 'lucide-react'
+
 export const EXERCISE_CATEGORIES = [
   'warmup', 'chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio',
 ]
@@ -237,6 +254,75 @@ export const CATEGORY_TINT = {
   arms: 'var(--tint-food)',
   core: 'var(--tint-fiber)',
   cardio: 'var(--tint-mint)',
+}
+
+// Vivid icon colour per body part (theme-aware variables from
+// globals.css) — one hue per body part, consistent everywhere.
+export const CATEGORY_MUSCLE_COLOR = {
+  warmup: 'var(--muscle-warmup)',
+  chest: 'var(--muscle-chest)',
+  back: 'var(--muscle-back)',
+  legs: 'var(--muscle-legs)',
+  shoulders: 'var(--muscle-shoulders)',
+  arms: 'var(--muscle-arms)',
+  core: 'var(--muscle-core)',
+  cardio: 'var(--muscle-cardio)',
+}
+
+// Distinctive muscle icon per primary muscle (lucide). Chosen so
+// the glyph itself reads as the trained muscle: Shirt is the
+// torso (chest), ChevronsUp the raised shoulders (deltoids),
+// PersonStanding the back, Footprints the legs, Dumbbell the
+// arms (curl / pushdown), Target the core.
+const MUSCLE_ICON = {
+  chest: Shirt,
+  front_deltoids: ChevronsUp,
+  back_deltoids: ChevronsUp,
+  upper_back: PersonStanding,
+  lower_back: PersonStanding,
+  trapezius: PersonStanding,
+  quadriceps: Footprints,
+  hamstring: Footprints,
+  gluteal: Footprints,
+  calves: Footprints,
+  abductors: Footprints,
+  abductor: Footprints,
+  biceps: Dumbbell,
+  triceps: Dumbbell,
+  forearm: Dumbbell,
+  abs: Target,
+  obliques: Target,
+}
+
+// Category fallback icon (warm-up / cardio have no muscle
+// mapping; custom exercises have no exercise at all).
+export const CATEGORY_ICON = {
+  warmup: Flame,
+  chest: Shirt,
+  back: PersonStanding,
+  legs: Footprints,
+  shoulders: ChevronsUp,
+  arms: Dumbbell,
+  core: Target,
+  cardio: Activity,
+}
+
+// The muscle visual for one exercise: { Icon, tint, color }.
+// Icon comes from the primary muscle, colour + tile from the
+// body-part category, so the same exercise always shows the
+// same tile in the hub, the picker and the form. Custom (no
+// exercise) falls back to a neutral Dumbbell.
+export function muscleVisualFor(exercise) {
+  if (!exercise) return { Icon: Dumbbell, tint: 'var(--surface)', color: 'var(--muted)' }
+  const muscles = muscleOf(exercise)
+  const Icon = (muscles.length > 0 && MUSCLE_ICON[muscles[0]])
+    || CATEGORY_ICON[exercise.category]
+    || Dumbbell
+  return {
+    Icon,
+    tint: CATEGORY_TINT[exercise.category] || 'var(--surface)',
+    color: CATEGORY_MUSCLE_COLOR[exercise.category] || 'var(--muted)',
+  }
 }
 
 // Muscle mapping — ported from production's muscleOf.js.

@@ -14,13 +14,15 @@
  * filter and search for direct lookup. Sections are collapsible
  * and hide entirely when the active filter/search leaves them
  * empty, so all 144 exercises stay reachable without scrolling
- * a flat list. Production's MuscleBadge is a body-model crop;
- * the preview uses a lucide icon per body part instead (the
- * body model is not ported): Flame warm-up, HeartPulse chest,
- * PersonStanding back, Footprints legs, ArrowUp shoulders,
- * Hand arms, Target core, Activity cardio. Every row also shows
- * the body-part and training-type labels as text, so the icon is
- * never the only signal. Exercise names are DATA (production's
+ * a flat list. Production's MuscleBadge is a body-model crop
+ * and its rows all share one generic icon; the preview instead
+ * shows the distinctive muscle icon of each exercise's primary
+ * muscle (muscleVisualFor in exercisesDB.js — Shirt for chest,
+ * PersonStanding for back, Footprints for legs, ChevronsUp for
+ * shoulders, Dumbbell for arms, Target for core) on a bigger
+ * colour-coded tile (one vivid hue per body part, same in the
+ * hub and the form), plus the body-part and training-type
+ * labels as text, so the icon is never the only signal. Exercise names are DATA (production's
  * exercisesDB names) — not i18n keys. The picker is a sub-page
  * of /gym: back goes to the hub, swipe right goes back too.
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
@@ -36,6 +38,9 @@ import {
   matchesTrainingType,
   trainingTypeOf,
   CATEGORY_TINT,
+  CATEGORY_MUSCLE_COLOR,
+  CATEGORY_ICON,
+  muscleVisualFor,
 } from '../lib/exercisesDB'
 import {
   Home,
@@ -47,29 +52,13 @@ import {
   ChevronRight,
   ChevronDown,
   Search,
-  Flame,
-  HeartPulse,
-  PersonStanding,
-  Footprints,
-  ArrowUp,
-  Hand,
-  Target,
-  Activity,
   Timer,
 } from 'lucide-react'
 
-// Body-part icon per category (lucide; production uses emoji
-// here, which the preview never uses).
-const BODY_PART_ICON = {
-  warmup: Flame,
-  chest: HeartPulse,
-  back: PersonStanding,
-  legs: Footprints,
-  shoulders: ArrowUp,
-  arms: Hand,
-  core: Target,
-  cardio: Activity,
-}
+// Muscle icons come from exercisesDB.js (muscleVisualFor):
+// the icon of the exercise's primary muscle, on its pale tint
+// tile with the vivid per-body-part colour. Section headers use
+// the category icon (CATEGORY_ICON) with the same colours.
 
 // Quoted key lookups (not template literals) so the parity
 // check sees every key as a literal string.
@@ -170,7 +159,7 @@ export default function GymPicker() {
       {/* Sections by body part, collapsible, hidden when empty. */}
       <div style={styles.sections}>
         {sections.map(({ cat, items }) => {
-          const Icon = BODY_PART_ICON[cat]
+          const Icon = CATEGORY_ICON[cat]
           const isCollapsed = !!collapsed[cat]
           return (
             <section key={cat}>
@@ -180,8 +169,8 @@ export default function GymPicker() {
                 onClick={() => toggleSection(cat)}
                 aria-expanded={!isCollapsed}
               >
-                <span style={{ ...styles.sectionTile, background: CATEGORY_TINT[cat] }} aria-hidden="true">
-                  <Icon size={19} strokeWidth={2.2} />
+                <span style={{ ...styles.sectionTile, background: CATEGORY_TINT[cat], color: CATEGORY_MUSCLE_COLOR[cat] }} aria-hidden="true">
+                  <Icon size={21} strokeWidth={2.2} />
                 </span>
                 <span style={styles.sectionTitle}>{t(BODY_LABEL_KEYS[cat])}</span>
                 <span style={styles.sectionCount}>{items.length}</span>
@@ -194,7 +183,8 @@ export default function GymPicker() {
               {!isCollapsed && (
                 <div style={styles.rows}>
                   {items.map((ex) => {
-                    const RowIcon = BODY_PART_ICON[ex.category]
+                    const visual = muscleVisualFor(ex)
+                    const RowIcon = visual.Icon
                     return (
                       <button
                         key={ex.id}
@@ -202,8 +192,8 @@ export default function GymPicker() {
                         style={styles.row}
                         onClick={() => navigate(`/gym/log/${ex.id}`)}
                       >
-                        <span style={{ ...styles.rowTile, background: CATEGORY_TINT[ex.category] }} aria-hidden="true">
-                          <RowIcon size={20} strokeWidth={2.2} />
+                        <span style={{ ...styles.rowTile, background: visual.tint, color: visual.color }} aria-hidden="true">
+                          <RowIcon size={22} strokeWidth={2.1} />
                         </span>
                         <span style={styles.rowMain}>
                           <span style={styles.rowName}>{ex.name}</span>
@@ -328,8 +318,8 @@ const styles = {
     cursor: 'pointer', textAlign: 'start', color: 'var(--text)', font: 'inherit',
   },
   sectionTile: {
-    width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text)',
+    width: 38, height: 38, borderRadius: 11, flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   sectionTitle: { flex: 1, fontSize: 16, fontWeight: 800 },
   sectionCount: {
@@ -345,8 +335,8 @@ const styles = {
     color: 'var(--text)', font: 'inherit',
   },
   rowTile: {
-    width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text)',
+    width: 44, height: 44, borderRadius: 13, flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   rowMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 },
   rowName: { fontSize: 15, fontWeight: 700 },
