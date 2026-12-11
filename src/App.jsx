@@ -249,7 +249,7 @@ export default function App() {
     if (Component === MealPlanScreen) return <MealPlanScreen mealsPerDay={mealsPerDay} aiCredits={aiCredits} />
     if (Component === RecipeScreen) return <RecipeScreen aiCredits={aiCredits} />
     if (Component === FridgeScan) return <FridgeScan aiCredits={aiCredits} />
-    if (Component === CoachScreen) return <CoachScreen aiCredits={aiCredits} />
+    if (Component === CoachScreen) return <CoachScreen aiCredits={aiCredits} onSaveTemplate={saveGymTemplate} />
     if (Component === CalculatorsHub) return <CalculatorsHub />
     if (Component === CalorieCalculator) return <CalorieCalculator units={units} />
     if (Component === WhrCalculator) return <WhrCalculator units={units} />

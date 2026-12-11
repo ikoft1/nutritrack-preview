@@ -65,6 +65,26 @@
  * disease-treatment claims (MDR intended-purpose
  * boundary — never dose advice, never treatment claims).
  *
+ * Save as template (2026-12-11): an AI message that
+ * parses into ≥2 exercises (production's CoachPage
+ * isProgramMessage) shows "Αποθήκευση ως πρότυπο" under
+ * the bubble. Tapping opens a name prompt (fixed overlay
+ * dialog, same pattern as LowCreditsPopup) with the
+ * suggested title pre-filled; Enter/confirm saves. A
+ * weekly program saves ONE template per day (the day
+ * title is the template name); a weekly program that
+ * does not split falls back to a single template; a
+ * single-day program saves one template with the
+ * prompted name. Templates go to App's saveGymTemplate,
+ * so they appear in the Gym Templates list and load
+ * with the template rest rule. Parsing lives in
+ * src/lib/coachTemplates.js (ported from production).
+ * The example conversation ends with a weekly-program
+ * example (user asks with suggestion chip 3, AI answers
+ * with a 3-day program) so the feature is testable
+ * without a live AI reply — the dinner answer parses
+ * 0 exercises, so it shows no save button.
+ *
  * All presentational in this preview: NO network, NO real
  * AI call, NO fake AI reply. The send button appends the
  * user's own typed message as a user bubble (local only —
@@ -112,6 +132,13 @@ import { t } from '../i18n'
 import InfoNote from '../components/InfoNote'
 import LowCreditsPopup, { LOW_CREDITS_THRESHOLD } from '../components/LowCreditsPopup'
 import {
+  isProgramMessage,
+  isWeeklyProgram,
+  extractTitleFromMessage,
+  planTemplatesFromMessage,
+  newTemplateId,
+} from '../lib/coachTemplates'
+import {
   Home,
   BarChart3,
   ChefHat,
@@ -122,6 +149,9 @@ import {
   Mic,
   ArrowUp,
   Sparkles,
+  BookmarkPlus,
+  Check,
+  X,
 } from 'lucide-react'
 
 // Day context — the app's established day DATA (same as
@@ -144,11 +174,43 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'coach.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function CoachScreen({ aiCredits = 108 }) {
+export default function CoachScreen({ aiCredits = 108, onSaveTemplate }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
   const [input, setInput] = useState('')
   const [sentMessages, setSentMessages] = useState([])
+
+  // Save as template (production's saveAsTemplate /
+  // confirmSaveTemplate): the save button appears under an AI
+  // message that parses into ≥2 exercises; tapping opens the
+  // name prompt with the suggested title pre-filled. Confirm
+  // saves one template per day for a weekly program (day title
+  // as the name), or a single template with the prompted name.
+  // Saved message indexes are remembered so the button turns
+  // into the saved state. The button only renders when App
+  // passed onSaveTemplate (the repo route always does).
+  const [savedTemplateIds, setSavedTemplateIds] = useState(new Set())
+  const [templateNamePrompt, setTemplateNamePrompt] = useState(null) // { msgContent, msgIndex } | null
+  const [pendingTemplateName, setPendingTemplateName] = useState('')
+  const saveAsTemplate = (msgContent, msgIndex) => {
+    setPendingTemplateName(extractTitleFromMessage(msgContent, t('coach.templates.defaultName')))
+    setTemplateNamePrompt({ msgContent, msgIndex })
+  }
+  const closeTemplatePrompt = () => {
+    setTemplateNamePrompt(null)
+    setPendingTemplateName('')
+  }
+  const confirmSaveTemplate = () => {
+    if (!templateNamePrompt || typeof onSaveTemplate !== 'function') return
+    const { msgContent, msgIndex } = templateNamePrompt
+    const name = pendingTemplateName.trim()
+      || extractTitleFromMessage(msgContent, t('coach.templates.defaultName'))
+    planTemplatesFromMessage(msgContent, name).forEach((plan) => {
+      onSaveTemplate({ id: newTemplateId(), name: plan.name, exercises: plan.exercises })
+    })
+    setSavedTemplateIds((prev) => new Set([...prev, msgIndex]))
+    closeTemplatePrompt()
+  }
 
   // Low-credits warning for the send action (1 credit per
   // message, verified against the Worker). 0 credits blocks
@@ -179,11 +241,18 @@ export default function CoachScreen({ aiCredits = 108 }) {
   // Example conversation — EXAMPLE DATA (see header). The
   // greeting notes what the Coach sees in today's diary;
   // the user asks about dinner; the AI answers within the
-  // remaining macros (680 kcal / 69g protein).
+  // remaining macros (680 kcal / 69g protein). Then the user
+  // asks for a weekly program (suggestion chip 3) and the AI
+  // answers with a 3-day program — the save-as-template
+  // example: it parses into ≥2 exercises per day, so the
+  // save button shows under it. The dinner answer parses 0
+  // exercises, so it shows no save button.
   const exampleMessages = [
     { role: 'assistant', lines: [t('coach.greeting'), t('coach.greeting.context', { n: KNOWN_ITEMS })] },
     { role: 'user', lines: [t('coach.example.user')] },
     { role: 'assistant', lines: [t('coach.example.ai', { kcal: REMAINING_KCAL, protein: REMAINING_PROTEIN })] },
+    { role: 'user', lines: [t('coach.suggestions.3')] },
+    { role: 'assistant', lines: t('coach.templates.exampleAi').split('\n') },
   ]
 
   return (
@@ -207,21 +276,47 @@ export default function CoachScreen({ aiCredits = 108 }) {
         <span style={styles.examplePill}>{t('coach.example')}</span>
       </div>
       <div style={styles.messages}>
-        {exampleMessages.map((msg, i) => (
-          <div key={i} style={{ ...styles.messageRow, ...(msg.role === 'user' ? styles.messageRowUser : styles.messageRowAi) }}>
-            {msg.role === 'assistant' && (
-              <span style={styles.aiLabel}>
-                <Sparkles size={12} strokeWidth={2} />
-                <span>{t('coach.aiLabel')}</span>
-              </span>
-            )}
-            <div style={{ ...styles.bubble, ...(msg.role === 'user' ? styles.bubbleUser : styles.bubbleAi) }}>
-              {msg.lines.map((line, j) => (
-                <p key={j} style={styles.bubbleText}>{line}</p>
-              ))}
+        {exampleMessages.map((msg, i) => {
+          // Save as template: only AI messages that parse into
+          // ≥2 exercises get the button (production's
+          // isProgramMessage); the dinner answer parses 0.
+          const content = msg.lines.join('\n')
+          const canSave = msg.role === 'assistant'
+            && typeof onSaveTemplate === 'function'
+            && isProgramMessage(content)
+          const isSaved = savedTemplateIds.has(i)
+          return (
+            <div key={i} style={{ ...styles.messageRow, ...(msg.role === 'user' ? styles.messageRowUser : styles.messageRowAi) }}>
+              {msg.role === 'assistant' && (
+                <span style={styles.aiLabel}>
+                  <Sparkles size={12} strokeWidth={2} />
+                  <span>{t('coach.aiLabel')}</span>
+                </span>
+              )}
+              <div style={{ ...styles.bubble, ...(msg.role === 'user' ? styles.bubbleUser : styles.bubbleAi) }}>
+                {msg.lines.map((line, j) => (
+                  <p key={j} style={styles.bubbleText}>{line}</p>
+                ))}
+              </div>
+              {canSave && (
+                <div style={styles.saveRow}>
+                  {isSaved ? (
+                    <span style={styles.savedState}>
+                      <Check size={14} strokeWidth={2.5} />
+                      <span>{t('coach.templates.saved')}</span>
+                    </span>
+                  ) : (
+                    <button type="button" style={styles.saveButton}
+                      onClick={() => saveAsTemplate(content, i)}>
+                      <BookmarkPlus size={14} strokeWidth={2.2} />
+                      <span>{t('coach.templates.saveAs')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          )
+        })}
         {sentMessages.map((text, i) => (
           <div key={`sent-${i}`} style={{ ...styles.messageRow, ...styles.messageRowUser }}>
             <div style={{ ...styles.bubble, ...styles.bubbleUser }}>
@@ -302,6 +397,50 @@ export default function CoachScreen({ aiCredits = 108 }) {
         onViewPackages={() => navigate('/profile/ai-credits')}
         onClose={closeCreditsPopup}
       />
+
+      {/* Save-as-template name prompt — fixed overlay dialog,
+          same pattern as LowCreditsPopup (tap outside or X to
+          cancel). The name is pre-filled with the suggested
+          title (first clean line of the AI message); Enter or
+          Αποθήκευση confirms. An empty name falls back to the
+          suggested title, so Save is never disabled. A weekly
+          program shows the "each day separately" note. */}
+      {templateNamePrompt && (
+        <div style={styles.promptOverlay} onClick={closeTemplatePrompt}>
+          <div style={styles.promptCard} role="dialog" aria-label={t('coach.templates.promptTitle')}
+            onClick={(e) => e.stopPropagation()}>
+            <div style={styles.promptCloseRow}>
+              <button type="button" style={styles.promptCloseBtn}
+                aria-label={t('coach.templates.close')}
+                onClick={closeTemplatePrompt}>
+                <X size={18} strokeWidth={2} />
+              </button>
+            </div>
+            <h2 style={styles.promptTitle}>{t('coach.templates.promptTitle')}</h2>
+            {isWeeklyProgram(templateNamePrompt.msgContent) && (
+              <p style={styles.promptWeeklyNote}>{t('coach.templates.weeklyNote')}</p>
+            )}
+            <input
+              type="text"
+              style={styles.promptInput}
+              value={pendingTemplateName}
+              onChange={(e) => setPendingTemplateName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') confirmSaveTemplate() }}
+              placeholder={t('coach.templates.namePlaceholder')}
+              aria-label={t('coach.templates.namePlaceholder')}
+              autoFocus
+            />
+            <div style={styles.promptButtons}>
+              <button type="button" style={styles.promptCancel} onClick={closeTemplatePrompt}>
+                {t('coach.templates.cancel')}
+              </button>
+              <button type="button" style={styles.promptSave} onClick={confirmSaveTemplate}>
+                {t('coach.templates.save')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Bottom navigation — no tab highlighted here. */}
       <nav style={styles.bottomNav} aria-label={t('coach.nav.ariaLabel')}>
@@ -401,6 +540,57 @@ const styles = {
     borderBottomStartRadius: 4,
   },
   bubbleText: { margin: 0 },
+  saveRow: { display: 'flex', justifyContent: 'flex-start', marginTop: 6, marginInlineStart: 4 },
+  saveButton: {
+    display: 'flex', alignItems: 'center', gap: 6,
+    background: 'var(--macro-kcal)', color: '#fff', border: 'none',
+    borderRadius: 8, padding: '6px 10px', font: 'inherit', fontSize: 12, fontWeight: 600,
+    cursor: 'pointer',
+  },
+  savedState: {
+    display: 'flex', alignItems: 'center', gap: 6,
+    fontSize: 12, fontWeight: 600, color: 'var(--green)',
+  },
+  promptOverlay: {
+    position: 'fixed', inset: 0, zIndex: 50,
+    background: 'rgba(0,0,0,0.45)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    padding: 20, boxSizing: 'border-box',
+  },
+  promptCard: {
+    width: '100%', maxWidth: 340, boxSizing: 'border-box',
+    background: 'var(--card-bg)', border: '1px solid var(--border-soft)',
+    borderRadius: 14, padding: 16,
+    boxShadow: '0 10px 20px rgba(29,158,117,.35)',
+  },
+  promptCloseRow: { display: 'flex', justifyContent: 'flex-end' },
+  promptCloseBtn: {
+    width: 32, height: 32, borderRadius: '50%', padding: 0,
+    background: 'transparent', border: 'none', color: 'var(--muted)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+  },
+  promptTitle: { margin: '0 0 10px', fontSize: 16, fontWeight: 800, color: 'var(--text)' },
+  promptWeeklyNote: {
+    margin: '0 0 10px', padding: '6px 10px', borderRadius: 8,
+    background: 'var(--tint-purple)', color: 'var(--purple)',
+    fontSize: 12, fontWeight: 600,
+  },
+  promptInput: {
+    width: '100%', boxSizing: 'border-box',
+    border: '1px solid var(--border-soft)', borderRadius: 10,
+    padding: '10px 12px', font: 'inherit', fontSize: 16,
+    background: 'var(--card-bg)', color: 'var(--text)', outline: 'none',
+  },
+  promptButtons: { display: 'flex', gap: 8, marginTop: 12 },
+  promptCancel: {
+    flex: 1, padding: '10px 0', borderRadius: 10, font: 'inherit', fontSize: 14, fontWeight: 600,
+    border: '1px solid var(--border-soft)', background: 'transparent',
+    color: 'var(--muted)', cursor: 'pointer',
+  },
+  promptSave: {
+    flex: 1, padding: '10px 0', borderRadius: 10, font: 'inherit', fontSize: 14, fontWeight: 600,
+    border: 'none', background: 'var(--macro-kcal)', color: '#fff', cursor: 'pointer',
+  },
   suggestionsTitle: { margin: '20px 0 8px', fontSize: 11, fontWeight: 500, color: 'var(--muted)' },
   chips: { display: 'flex', flexDirection: 'column', gap: 8 },
   chip: {
