@@ -133,9 +133,13 @@ body {
    (GPU-friendly); the fixed bottom nav and pinned input bar
    are captured in the transition snapshots, so they slide
    with the page instead of jumping. Browsers without the API
-   fall back to an instant change. */
-@keyframes page-slide-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@keyframes page-slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+   fall back to an instant change. The in-animation starts
+   from --vt-from-x, which navTransition.js sets per
+   navigation: plain ±100% for taps and back buttons, or
+   calc(±100% + dragged px) for a swipe commit, so the
+   incoming page begins exactly where the dragged page ends. */
+@keyframes page-slide-in-right { from { transform: translateX(var(--vt-from-x, 100%)); } to { transform: translateX(0); } }
+@keyframes page-slide-in-left { from { transform: translateX(var(--vt-from-x, -100%)); } to { transform: translateX(0); } }
 @keyframes page-slide-out-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @keyframes page-slide-out-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
 html[data-nav-dir="forward"]::view-transition-old(root) { animation: page-slide-out-left 280ms ease-out; }

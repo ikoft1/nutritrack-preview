@@ -1,12 +1,24 @@
 /**
- * SwipeNav.jsx — goNutriTrack · swipe left/right to change page
+ * SwipeNav.jsx — goNutriTrack · interactive swipe between pages
  *
- * One wrapper around the routes: on a top-level tab page a
- * horizontal swipe moves to the next/previous tab; on any other
- * page a swipe right goes back. No wrapping past the first/last
- * tab. Navigation runs through useNavTransition, so the page
- * change slides (forward = in from the right, back = in from
- * the left) instead of jumping.
+ * One wrapper around the routes. A horizontal swipe moves to the
+ * next/previous tab on a top-level tab page; on any other page a
+ * swipe right goes back. No wrapping past the first/last tab.
+ *
+ * The page follows the finger during the drag: once the gesture
+ * locks as horizontal, the current page translates 1:1 with the
+ * finger (transform only, GPU-friendly). Fixed chrome — the
+ * bottom nav, the Coach input bar, sheets and popups — stays
+ * put: each fixed descendant is pinned in place (its viewport
+ * rect frozen, counter-translated) for the length of the drag,
+ * because a transformed ancestor would otherwise become its
+ * containing block and drop it to the bottom of the page. On
+ * release past the commit rules the navigation runs through
+ * useNavTransition, which starts the incoming page's slide from
+ * exactly where the dragged page ends (see navTransition.js),
+ * so there is no jump between drag and slide; below the rules
+ * the page snaps back with a short ease-out. At an edge with
+ * nowhere to go the drag rubber-bands (0.35x) instead.
  *
  * Tab order: Αρχική (/home) → Σεφ (/chef) → Προφίλ (/profile).
  * Στατιστικά has no route (presentational tab only), so swiping
@@ -16,16 +28,19 @@
  * horizontal, clearly dominant over vertical
  * (|dx| > |dy| * 1.2); a quick flick counts from 25px when it
  * lands within 300ms. Swipes starting on inputs, textareas,
- * selects, buttons, links or inside a horizontally scrollable
- * container are ignored, so those controls keep working. Once
- * a swipe is recognised as horizontal, touchmove is prevented
- * (non-passive listener) so iOS Safari's own edge-swipe
- * back/forward does not fire. A mostly-vertical gesture is
- * still a scroll and never navigates.
+ * selects, buttons, links, inside a horizontally scrollable
+ * container, or on any fixed chrome are ignored, so those
+ * controls keep working. Once a swipe is recognised as
+ * horizontal, touchmove is prevented (non-passive listener)
+ * so iOS Safari's own edge-swipe back/forward does not fire.
+ * A mostly-vertical gesture is still a scroll and never
+ * navigates. prefers-reduced-motion keeps the drag-follow
+ * (direct manipulation) but the release slide falls back to
+ * an instant change, same as tab taps.
  */
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useNavTransition } from '../lib/navTransition'
+import { useNavTransition, setSwipeDragOffset } from '../lib/navTransition'
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
 const TAB_ROUTES = ['/home', '/chef', '/profile']
@@ -34,13 +49,23 @@ const SWIPE_DOMINANCE = 1.2
 const SWIPE_FLICK_MIN_DX = 25
 const SWIPE_FLICK_MAX_MS = 300
 const SWIPE_LOCK_DX = 10
+// Rubber-band factor when the drag has nowhere to go.
+const SWIPE_RESISTANCE = 0.35
+const SNAP_BACK_MS = 200
 
 function isIgnoredTarget(target, root) {
   if (!target || typeof target.closest !== 'function') return false
   // Interactive controls: a swipe starting here belongs to the control.
   if (target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return true
-  // Horizontally scrollable containers: the swipe scrolls them.
+  // Fixed chrome (bottom nav, pinned input bar, sheets, popups)
+  // never starts a page drag — the gesture belongs to the overlay.
   let node = target
+  while (node && node !== root) {
+    if (node.nodeType === 1 && window.getComputedStyle(node).position === 'fixed') return true
+    node = node.parentElement
+  }
+  // Horizontally scrollable containers: the swipe scrolls them.
+  node = target
   while (node && node !== root) {
     if (node.scrollWidth > node.clientWidth + 1) {
       const overflowX = window.getComputedStyle(node).overflowX
@@ -51,19 +76,120 @@ function isIgnoredTarget(target, root) {
   return false
 }
 
+// The navigation a drag in direction dx would trigger from path,
+// or null when there is nothing in that direction (end of the
+// tabs, swipe left on a sub-page, the index page). Mirrors the
+// release decision, so the drag can rubber-band at the edges.
+function dragTarget(path, dx) {
+  const tabIdx = TAB_ROUTES.indexOf(path)
+  if (tabIdx !== -1) {
+    if (dx < 0 && tabIdx < TAB_ROUTES.length - 1) return { type: 'tab', to: TAB_ROUTES[tabIdx + 1] }
+    if (dx > 0 && tabIdx > 0) return { type: 'tab', to: TAB_ROUTES[tabIdx - 1] }
+    return null
+  }
+  if (path === '/') return null
+  if (dx > 0) return { type: 'back' }
+  return null
+}
+
 export default function SwipeNav({ children }) {
   const navigate = useNavTransition()
   const location = useLocation()
   const wrapRef = useRef(null)
   const gestureRef = useRef(null)
+  const pendingSnapRef = useRef(null)
 
   useEffect(() => {
     const el = wrapRef.current
     if (!el) return
 
+    const pageRoot = () => el.firstElementChild
+
+    // Every fixed descendant of the page: while the page root
+    // carries a transform it becomes their containing block, so
+    // freeze each one's viewport rect (top + height, bottom off)
+    // and counter-translate it on every move. The saved inline
+    // styles are restored on release.
+    const collectFixed = (page) => {
+      const found = []
+      if (!page || typeof page.querySelectorAll !== 'function') return found
+      page.querySelectorAll('*').forEach((node) => {
+        if (window.getComputedStyle(node).position === 'fixed') found.push(node)
+      })
+      return found
+    }
+    const pinFixed = (list) => {
+      list.forEach((node) => {
+        const rect = node.getBoundingClientRect()
+        node._swipeSaved = {
+          top: node.style.top,
+          bottom: node.style.bottom,
+          height: node.style.height,
+          translate: node.style.getPropertyValue('translate'),
+        }
+        node.style.top = `${rect.top}px`
+        node.style.bottom = 'auto'
+        node.style.height = `${rect.height}px`
+      })
+    }
+    const unpinFixed = (list) => {
+      list.forEach((node) => {
+        const saved = node._swipeSaved
+        if (!saved) return
+        if (saved.top) node.style.top = saved.top; else node.style.removeProperty('top')
+        if (saved.bottom) node.style.bottom = saved.bottom; else node.style.removeProperty('bottom')
+        if (saved.height) node.style.height = saved.height; else node.style.removeProperty('height')
+        if (saved.translate) node.style.setProperty('translate', saved.translate); else node.style.removeProperty('translate')
+        delete node._swipeSaved
+      })
+    }
+    const applyDrag = (page, list, dx) => {
+      page.style.transform = `translateX(${dx}px)`
+      page.style.willChange = 'transform'
+      list.forEach((node) => node.style.setProperty('translate', `${-dx}px 0`))
+    }
+    const clearDragVisuals = (page, list) => {
+      if (!page) return
+      page.style.transition = ''
+      page.style.transform = ''
+      page.style.willChange = ''
+      unpinFixed(list || [])
+    }
+
+    // Snap the page back after a release that does not commit.
+    // The timer only cleans up when no new gesture has started
+    // meanwhile — a stale timer must never clear a live drag.
+    const snapBack = (g) => {
+      const page = g.pageEl
+      if (!page) return
+      page.style.transition = `transform ${SNAP_BACK_MS}ms ease-out`
+      page.style.transform = 'translateX(0px)'
+      const timer = window.setTimeout(() => {
+        if (pendingSnapRef.current && pendingSnapRef.current.timer === timer) pendingSnapRef.current = null
+        if (gestureRef.current !== null) return
+        clearDragVisuals(page, g.pinned)
+      }, SNAP_BACK_MS + 30)
+      pendingSnapRef.current = { timer, page, pinned: g.pinned }
+    }
+
     const onTouchStart = (e) => {
+      // A snap-back still animating from the previous gesture:
+      // cancel it and restore that drag's visuals at once, so the
+      // new gesture starts from clean styles and its own pinning
+      // saves the true originals — and drop the transition so the
+      // new drag tracks the finger 1:1 instead of lagging 200ms.
+      if (pendingSnapRef.current) {
+        window.clearTimeout(pendingSnapRef.current.timer)
+        const snap = pendingSnapRef.current
+        pendingSnapRef.current = null
+        clearDragVisuals(snap.page, snap.pinned)
+      }
       const touches = e.touches
       if (!touches || touches.length !== 1) {
+        // Multi-touch mid-drag (pinch): abandon the drag and let
+        // the page settle instead of leaving it translated.
+        const g = gestureRef.current
+        if (g && g.locked && g.pageEl) snapBack(g)
         gestureRef.current = null
         return
       }
@@ -74,6 +200,9 @@ export default function SwipeNav({ children }) {
         startTime: Date.now(),
         ignored: isIgnoredTarget(e.target, el),
         locked: false,
+        pageEl: null,
+        pinned: [],
+        shownDx: 0,
       }
     }
 
@@ -84,18 +213,33 @@ export default function SwipeNav({ children }) {
       const t = touches[0]
       const dx = t.clientX - g.startX
       const dy = t.clientY - g.startY
-      if (Math.abs(dx) > SWIPE_LOCK_DX && Math.abs(dx) > Math.abs(dy) * SWIPE_DOMINANCE) {
+      if (!g.locked && Math.abs(dx) > SWIPE_LOCK_DX && Math.abs(dx) > Math.abs(dy) * SWIPE_DOMINANCE) {
         g.locked = true
+        g.pageEl = pageRoot()
+        g.pinned = collectFixed(g.pageEl)
+        // Pin first (rects are still pre-transform), then translate.
+        pinFixed(g.pinned)
       }
-      if (g.locked) e.preventDefault()
+      if (!g.locked) return
+      e.preventDefault()
+      // Follow the finger 1:1 when the drag has somewhere to go;
+      // rubber-band when it does not, so the edge resists. Whole
+      // pixels keep the transform exact (and testable).
+      const target = dragTarget(location.pathname, dx)
+      const shownDx = Math.round(target ? dx : dx * SWIPE_RESISTANCE)
+      g.shownDx = shownDx
+      if (g.pageEl) applyDrag(g.pageEl, g.pinned, shownDx)
     }
 
-    const onTouchEnd = (e) => {
+    const endGesture = (e, commit) => {
       const g = gestureRef.current
       gestureRef.current = null
       if (!g || g.ignored) return
       const touches = e.changedTouches
-      if (!touches || touches.length === 0) return
+      if (!touches || touches.length === 0) {
+        if (g.locked && g.pageEl) snapBack(g)
+        return
+      }
       const t = touches[0]
       const dx = t.clientX - g.startX
       const dy = t.clientY - g.startY
@@ -107,27 +251,41 @@ export default function SwipeNav({ children }) {
       const dt = Date.now() - g.startTime
       const isFlick = dt <= SWIPE_FLICK_MAX_MS && adx >= SWIPE_FLICK_MIN_DX
       const isSwipe = adx >= SWIPE_MIN_DX
-      if (!isFlick && !isSwipe) return
-      if (adx <= ady * SWIPE_DOMINANCE) return
-      const path = location.pathname
-      const tabIdx = TAB_ROUTES.indexOf(path)
-      if (tabIdx !== -1) {
-        if (dx < 0 && tabIdx < TAB_ROUTES.length - 1) navigate(TAB_ROUTES[tabIdx + 1])
-        else if (dx > 0 && tabIdx > 0) navigate(TAB_ROUTES[tabIdx - 1])
+      const target = dragTarget(location.pathname, dx)
+      if (!commit || (!isFlick && !isSwipe) || adx <= ady * SWIPE_DOMINANCE || !target) {
+        if (g.locked && g.pageEl) snapBack(g)
         return
       }
-      if (path === '/') return
-      // Any other page is a sub-page: swipe right goes back.
-      if (dx > 0) navigate(-1)
+      // Commit: hand the dragged offset to the view transition so
+      // the incoming page starts exactly where the dragged page
+      // ends — no jump between the drag and the slide. The offset
+      // is the last painted one (g.shownDx), not the raw release
+      // delta, so it matches the page's position on screen; a
+      // flick with no touchmove never translated, so its offset
+      // is 0 and the slide starts off-screen as usual. The drag
+      // transform and pins die with the old page; nothing to clean.
+      setSwipeDragOffset(g.shownDx)
+      if (target.type === 'tab') navigate(target.to)
+      else navigate(-1)
     }
+
+    const onTouchEnd = (e) => endGesture(e, true)
+    const onTouchCancel = (e) => endGesture(e, false)
 
     el.addEventListener('touchstart', onTouchStart, { passive: true })
     el.addEventListener('touchmove', onTouchMove, { passive: false })
     el.addEventListener('touchend', onTouchEnd, { passive: true })
+    el.addEventListener('touchcancel', onTouchCancel, { passive: true })
     return () => {
+      if (pendingSnapRef.current) window.clearTimeout(pendingSnapRef.current.timer)
+      pendingSnapRef.current = null
+      const g = gestureRef.current
+      gestureRef.current = null
+      if (g && g.locked && g.pageEl) clearDragVisuals(g.pageEl, g.pinned)
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)
       el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchCancel)
     }
   }, [navigate, location.pathname])
 

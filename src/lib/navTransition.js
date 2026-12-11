@@ -25,10 +25,27 @@
  * pages higher — so entering a sub-page is always forward and
  * leaving one is always back. Στατιστικά has no route and is
  * skipped, same as the swipe order.
+ *
+ * Interactive swipe: SwipeNav hands the dragged offset (px,
+ * signed) to setSwipeDragOffset() just before navigating, and
+ * the next navigation starts its in-animation from
+ * calc(±100% + offset) via the --vt-from-x variable, so the
+ * incoming page begins exactly where the dragged page ends
+ * (the seam between the two pages stays aligned while both
+ * slide). The offset is consumed synchronously by that one
+ * navigation; a snap-back never sets it, so it can never leak
+ * into a tap or back-button navigation. Non-drag navigations
+ * set the variable to the plain ±100% instead.
  */
 import { useCallback } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
+
+// The drag offset (px, signed) of a swipe that is about to commit.
+// Set by SwipeNav immediately before navigate() and consumed
+// synchronously by the next navigation below.
+let swipeDragOffsetPx = null
+export function setSwipeDragOffset(dx) { swipeDragOffsetPx = dx }
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
 const TAB_ORDER = ['/home', '/chef', '/profile']
@@ -69,11 +86,24 @@ export function useNavTransition() {
   const navigate = useNavigate()
   const location = useLocation()
   return useCallback((to, options) => {
+    let dir
     if (typeof to === 'number') {
-      document.documentElement.dataset.navDir = to < 0 ? 'back' : 'forward'
+      dir = to < 0 ? 'back' : 'forward'
     } else {
-      document.documentElement.dataset.navDir = navDirection(location.pathname, targetPath(to, location.pathname))
+      dir = navDirection(location.pathname, targetPath(to, location.pathname))
     }
+    document.documentElement.dataset.navDir = dir
+    // Where the incoming page starts sliding from. A drag commit
+    // starts it at the dragged offset (see the header note); every
+    // other navigation starts it off-screen. Always overwritten
+    // before use, so a stale value can never leak into a later
+    // transition.
+    const dragDx = swipeDragOffsetPx
+    swipeDragOffsetPx = null
+    const fromX = dragDx === null
+      ? (dir === 'forward' ? '100%' : '-100%')
+      : (dir === 'forward' ? `calc(100% + ${dragDx}px)` : `calc(-100% + ${dragDx}px)`)
+    document.documentElement.style.setProperty('--vt-from-x', fromX)
     if (typeof document.startViewTransition === 'function') {
       document.startViewTransition(() => {
         flushSync(() => navigate(to, options))
