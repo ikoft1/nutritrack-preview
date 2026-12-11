@@ -5,9 +5,7 @@
  * header "Προπόνηση", day navigator (Σήμερα / Χθες), today's
  * logged exercises as expandable rows (sets summary, max kg,
  * set chips on expand), the "+ Προσθήκη άσκησης" CTA with the
- * templates button, the strength-progress card, and a Σώμα
- * section (Βάρος → PersonalInfo, Μετρήσεις → WHR, where those
- * values live in this preview).
+ * templates button, and the strength-progress card.
  *
  * Logging lives in GymPicker + GymLogForm (routes /gym/pick
  * and /gym/log/:exerciseId); the hub takes the session's
@@ -21,10 +19,7 @@
  * list shows example DATA in the same style as the other
  * preview screens: 3 exercises, 9 sets, 45′, ≈ 180 kcal.
  * Exercise names are production's exercisesDB names (DATA,
- * e.g. "Bench Press") — not i18n keys. The weight (99,1 kg)
- * and measurements (μέση 88 · γοφοί 102 cm) match the
- * preview's canonical example profile (PersonalInfo defaults,
- * WHR example).
+ * e.g. "Bench Press") — not i18n keys.
  *
  * Nav (user decision 2026-12-11): Αρχική · Στατιστικά · [+]
  * Gym · Σεφ — the Προφίλ tab is gone; Profile is reached via
@@ -64,8 +59,6 @@ import {
   ChevronDown,
   Timer,
   ClipboardList,
-  Scale,
-  Ruler,
 } from 'lucide-react'
 
 // Example DATA for the hub (no backend in the preview): today's
@@ -90,12 +83,6 @@ export const EXAMPLE_WORKOUTS = [
 const EXAMPLE_DURATION_MIN = 45
 const EXAMPLE_KCAL = 180
 const EXAMPLE_SETS = EXAMPLE_WORKOUTS.reduce((n, w) => n + w.sets.length, 0)
-
-// Canonical example profile DATA (same as PersonalInfo defaults
-// and the WHR example): weight 99,1 kg, waist 88 cm, hips 102 cm.
-const PROFILE_WEIGHT_KG = 99.1
-const WAIST_CM = 88
-const HIPS_CM = 102
 
 // Quoted key lookups (not template literals) so the parity
 // check sees every key as a literal string.
@@ -316,34 +303,6 @@ export default function GymScreen({ loggedWorkouts = [] }) {
         <p style={styles.progressNote}>{t('gym.progress.needMore')}</p>
       </section>
 
-      {/* Σώμα — the values live on existing screens: weight in
-          PersonalInfo, measurements on the WHR calculator. */}
-      <section>
-        <h2 style={styles.sectionTitle}>{t('gym.body.title')}</h2>
-        <div style={styles.bodyList}>
-          <button type="button" style={styles.bodyRow} onClick={() => navigate('/profile/personal-info')}>
-            <span style={{ ...styles.bodyIcon, background: 'var(--tint-amber)', color: 'var(--macro-carbs)' }}>
-              <Scale size={20} strokeWidth={2.2} />
-            </span>
-            <span style={styles.bodyMain}>
-              <span style={styles.bodyName}>{t('gym.body.weight')}</span>
-            </span>
-            <span style={styles.bodyValue}>{PROFILE_WEIGHT_KG.toLocaleString('el-GR')} kg</span>
-            <ChevronRight size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-          </button>
-          <button type="button" style={styles.bodyRow} onClick={() => navigate('/calculators/whr')}>
-            <span style={{ ...styles.bodyIcon, background: 'var(--tint-blue)', color: 'var(--macro-fat)' }}>
-              <Ruler size={20} strokeWidth={2.2} />
-            </span>
-            <span style={styles.bodyMain}>
-              <span style={styles.bodyName}>{t('gym.body.measurements')}</span>
-            </span>
-            <span style={styles.bodyValue}>{t('gym.body.waist')} {WAIST_CM} cm · {t('gym.body.hips')} {HIPS_CM} cm</span>
-            <ChevronRight size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-          </button>
-        </div>
-      </section>
-
       {/* Bottom navigation */}
       <nav style={styles.bottomNav} aria-label={t('gym.nav.ariaLabel')}>
         {NAV_ITEMS.slice(0, 2).map(({ id, labelKey, Icon, to }) => (
@@ -465,20 +424,6 @@ const styles = {
   sectionTitle: { margin: '24px 0 10px', fontSize: 18, fontWeight: 800 },
   progressTitle: { margin: '0 0 6px', fontSize: 15, fontWeight: 800 },
   progressNote: { margin: 0, fontSize: 13, color: 'var(--muted)', lineHeight: 1.45 },
-  bodyList: { display: 'flex', flexDirection: 'column', gap: 10 },
-  bodyRow: {
-    display: 'flex', alignItems: 'center', gap: 12, width: '100%',
-    padding: '10px 12px', borderRadius: 12, cursor: 'pointer', textAlign: 'left',
-    border: '1px solid var(--border-soft)', background: 'var(--card-bg)',
-    color: 'var(--text)', font: 'inherit',
-  },
-  bodyIcon: {
-    width: 40, height: 40, borderRadius: '50%', flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-  },
-  bodyMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 },
-  bodyName: { fontSize: 15, fontWeight: 700 },
-  bodyValue: { fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' },
   bottomNav: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)',
     bottom: 0, width: '100%', maxWidth: 430, boxSizing: 'border-box',
