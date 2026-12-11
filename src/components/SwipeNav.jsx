@@ -44,10 +44,19 @@
  * stays hidden mid-drag, so no second nav is ever visible. On release past the commit rules the navigation
  * runs through useNavTransition, which starts the incoming
  * page's slide from exactly where the dragged page ends (see
- * navTransition.js), so there is no jump between drag and slide;
+ * navTransition.js), so there is no jump between drag and slide — AND the outgoing page's slide travels the
+ * same distance: the out keyframes in globals.css end at calc(0px - --vt-from-x), not at ±100%. The old code
+ * slid the old snapshot the full viewport width while the incoming page only had the remaining distance left,
+ * both in the same 280ms ease-out, so the two copies of the incoming page (the pre-mounted preview inside the
+ * old snapshot + the new snapshot) separated by up to the whole drag distance mid-animation — the release
+ * "jump"/tear Giannis reported on his iPhone (measured live: seam gap 0 -> 143px for a -144px drag). With the
+ * distances matched, the seam between the two pages stays aligned through the whole release and the pages move
+ * as one unit;
  * without the View Transitions API the two pages are first
  * animated to their end positions and the plain navigation runs
- * after, so the fresh mount swaps in at the same offsets. Below
+ * after, so the fresh mount swaps in at the same offsets. The preview's bottom nav is un-hidden and pinned to
+ * the viewport bottom for that slide (see the fallback branch), so the nav rides the preview in instead of
+ * popping in at the swap. Below
  * the rules the page snaps back with a short ease-out and the
  * preview slides back to its parked spot. At an edge with nowhere
  * to go the drag rubber-bands (0.35x) instead and no preview moves.
@@ -208,6 +217,13 @@ function PreviewPage({ children }) {
     el.querySelectorAll('*').forEach((node) => {
       if (window.getComputedStyle(node).position === 'fixed') {
         hidden.push(node)
+        // Save the inline display first: the bottom navs carry
+        // display:grid inline, and overwriting it with 'none'
+        // would destroy that value — restoring it later must put
+        // 'grid' back, not fall through to block (which stacks the
+        // nav buttons vertically). The no-VT release slide reads
+        // this back to un-hide the preview's nav.
+        node._swipeSavedDisplay = node.style.display
         node.style.display = 'none'
       }
     })
@@ -218,7 +234,9 @@ function PreviewPage({ children }) {
     })
     return () => {
       hidden.forEach((node) => {
-        node.style.removeProperty('display')
+        if (node._swipeSavedDisplay) node.style.display = node._swipeSavedDisplay
+        else node.style.removeProperty('display')
+        delete node._swipeSavedDisplay
       })
       current.forEach(([node, value]) => {
         node.setAttribute('aria-current', value)
@@ -815,6 +833,36 @@ export default function SwipeNav({ children, previewFor }) {
       })
       const pv = g.preview ? previewNodesRef.current[g.preview.path] : null
       if (pv) {
+        // The preview's bottom nav is hidden while it is a preview
+        // (PreviewPage hides every fixed descendant, so only the
+        // current page's nav is visible mid-drag) — but for this
+        // release slide it must ride the preview in: the preview
+        // slides to 0 and the plain navigation then swaps in the
+        // real page, whose nav sits at the same place. If the
+        // preview's nav stayed hidden, the bottom bar would be
+        // empty for the last stretch of the slide and the nav would
+        // pop in at the swap. Un-hide it and pin it to the
+        // viewport bottom in preview coordinates (the preview's
+        // top edge sits at viewport y=0 — its top was set to
+        // -pageTop at lock — so top = innerHeight - height), with
+        // no horizontal counter-translate: it rides the preview's
+        // transform exactly like the outgoing nav rides the page.
+        // No cleanup needed: the preview unmounts with the route
+        // change. (VT path only: the preview's nav stays hidden
+        // there — the old and new snapshots meet at the seam, so
+        // the old page's nav and the new page's nav are continuous
+        // without it.)
+        const pvNav = pv.querySelector('nav')
+        if (pvNav) {
+          // Restore the saved inline display (grid for the bottom
+          // navs) — clearing it would fall through to block and
+          // stack the buttons vertically.
+          pvNav.style.display = pvNav._swipeSavedDisplay || ''
+          const h = pvNav.getBoundingClientRect().height
+          pvNav.style.top = `${window.innerHeight - h}px`
+          pvNav.style.bottom = 'auto'
+          pvNav.style.height = `${h}px`
+        }
         pv.style.transition = `transform ${RELEASE_MS}ms ease-out`
         pv.style.transform = 'translateX(0px)'
       }
