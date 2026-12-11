@@ -21,6 +21,7 @@ import {
   Home, BarChart3, ChefHat, Dumbbell,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { useNavTransition } from '../lib/navTransition'
 
 const BASE_KCAL_PER_100G = 165
 
@@ -61,6 +62,7 @@ const NAV_ITEMS = [
 ]
 
 export default function FoodDetail() {
+  const navigate = useNavTransition()
   const [quantity, setQuantity] = useState(120)
   const [activeMeal, setActiveMeal] = useState('lunch')
   const [activeQtyChip, setActiveQtyChip] = useState('120g')
@@ -93,7 +95,8 @@ export default function FoodDetail() {
   return (
     <div style={styles.screen}>
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('foodDetail.header.back')}>
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('foodDetail.header.back')}
+          onClick={() => navigate(-1)}>
           <BackChevron size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('foodDetail.header.title')}</h1>
