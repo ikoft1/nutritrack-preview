@@ -558,8 +558,14 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   }
 
   // ---- set editing (mirrors production) ----
-  // Closing a set starts its rest timer: setting RPE closes the
-  // current set; entering a value in set i closes set i-1.
+  // Rest rule (his call): for INDIVIDUAL exercises the rest
+  // timer starts only when a set is added ('+ Προσθήκη set') —
+  // pressing difficulty (RPE) only records the difficulty, it
+  // never starts the rest. Only exercises from a TEMPLATE start
+  // the rest on difficulty press, because their sets already
+  // exist (pre-filled); templates are not built yet, so there is
+  // no template branch here — add it when Templates land.
+  // Entering a value in set i closes set i-1.
   const closeSet = (index, total) => {
     if (index < 0 || index >= total) return
     if (restStartedRef.current.has(index)) return
@@ -570,12 +576,8 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   const updateSet = (index, field, value) => {
     const updated = sets.map((s, i) => (i === index ? { ...s, [field]: value } : s))
     setSets(updated)
-    if (isTimed) return
-    if (field === 'rpe') {
-      if (value) closeSet(index, updated.length)
-    } else if (parseNum(value) > 0) {
-      if (index >= 1) closeSet(index - 1, updated.length)
-    }
+    if (isTimed || field === 'rpe') return
+    if (parseNum(value) > 0 && index >= 1) closeSet(index - 1, updated.length)
   }
 
   const addSet = () => {
