@@ -4,8 +4,12 @@
  * Mirrors production's GymPage list view (src/pages/GymPage.jsx):
  * header "Προπόνηση", day navigator (Σήμερα / Χθες), today's
  * logged exercises as expandable rows (sets summary, max kg,
- * set chips on expand), the "+ Προσθήκη άσκησης" CTA with the
- * templates button, and the strength-progress card.
+ * set chips on expand, the entry's note under the chips), the
+ * "+ Προσθήκη άσκησης" CTA with the templates button, and the
+ * strength-progress card. Saved logged rows carry discreet
+ * edit + delete buttons (examples are demo DATA — no buttons);
+ * delete is a two-step arm ("Σίγουρα;"), edit opens the
+ * logging form pre-filled with the entry.
  *
  * Logging lives in GymPicker + GymLogForm (routes /gym/pick
  * and /gym/log/:exerciseId); the hub takes the session's
@@ -68,6 +72,8 @@ import {
   Timer,
   ClipboardList,
   Save,
+  Pencil,
+  Trash2,
 } from 'lucide-react'
 
 // Example DATA for the hub (no backend in the preview): today's
@@ -116,13 +122,17 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'gym.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveTemplate, onDeleteTemplate, onLoadTemplate }) {
+export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveTemplate, onDeleteTemplate, onLoadTemplate, onDeleteWorkout }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('gym')
   // Day navigator: 0 = today, -1 = yesterday (presentational —
   // yesterday shows the empty state, like production).
   const [dayOffset, setDayOffset] = useState(0)
   const [expandedId, setExpandedId] = useState(null)
+  // Two-step delete arming for a logged row (same pattern as
+  // the template delete — first tap arms "Σίγουρα;", second
+  // tap deletes; no window.confirm).
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   // Templates modal (fixed overlay over the hub). templateDraft
   // pre-fills the modal's new view when saving the day as a
   // template; null opens the plain list.
@@ -285,56 +295,106 @@ export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveT
             const expanded = expandedId === rowId
             const hasSets = (w.sets || []).length > 0
             const pendingTemplate = isPendingTemplate(w)
+            // A saved logged entry (not an example row, not a
+            // pending template row) gets edit + delete buttons.
+            // Example rows are demo DATA — no buttons.
+            const isLogged = !!w.id && !!w.exerciseId && !pendingTemplate
+            // A row expands when it has set chips to show, or a
+            // note — cardio rows have no sets, so a note is the
+            // only thing that makes one expandable.
+            const canExpand = hasSets || !!w.notes
+            const deleteArmed = confirmDeleteId === w.id
             const icon = iconFor(w)
             return (
               <div key={rowId} style={styles.workoutCard}>
-                <button
-                  type="button"
-                  style={styles.workoutRow}
-                  onClick={() => {
-                    if (pendingTemplate) navigate(`/gym/log/${w.exerciseId || 'custom'}`)
-                    else if (hasSets) setExpandedId(expanded ? null : rowId)
-                  }}
-                  aria-expanded={hasSets && !pendingTemplate ? expanded : undefined}
-                >
-                  {muscleOf(icon.ex).length ? (
-                    <MuscleBadge slugs={muscleOf(icon.ex)} size={32} />
-                  ) : (
-                    <ExerciseIcon icon={icon.icon} size={32} />
-                  )}
-                  <span style={styles.workoutMain}>
-                    <span style={styles.workoutName}>{w.name}</span>
-                    <span style={styles.workoutSub}>
-                      {pendingTemplate && (
-                        <span style={styles.templateBadge}>{t('gym.templates.badge')}</span>
-                      )}
-                      {icon.category && (
-                        <span>{t(BODY_LABEL_KEYS[icon.category])} ·</span>
-                      )}
-                      <span>{workoutSub(w)}</span>
-                    </span>
-                  </span>
-                  {pendingTemplate ? (
-                    <ChevronRight
-                      size={18}
-                      strokeWidth={2.2}
-                      style={{ color: 'var(--muted)', flexShrink: 0 }}
-                    />
-                  ) : hasSets && (
-                    <ChevronDown
-                      size={18}
-                      strokeWidth={2.2}
-                      style={{ color: 'var(--muted)', flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
-                    />
-                  )}
-                </button>
-                {expanded && hasSets && (
-                  <div style={styles.setChips}>
-                    {(w.sets || []).map((s, i) => (
-                      <span key={i} style={styles.setChip}>
-                        {setChipText(s, i)}
+                <div style={styles.workoutRow}>
+                  <button
+                    type="button"
+                    style={styles.workoutRowMain}
+                    onClick={() => {
+                      if (pendingTemplate) navigate(`/gym/log/${w.exerciseId || 'custom'}`)
+                      else if (canExpand) setExpandedId(expanded ? null : rowId)
+                    }}
+                    aria-expanded={canExpand && !pendingTemplate ? expanded : undefined}
+                  >
+                    {muscleOf(icon.ex).length ? (
+                      <MuscleBadge slugs={muscleOf(icon.ex)} size={32} />
+                    ) : (
+                      <ExerciseIcon icon={icon.icon} size={32} />
+                    )}
+                    <span style={styles.workoutMain}>
+                      <span style={styles.workoutName}>{w.name}</span>
+                      <span style={styles.workoutSub}>
+                        {pendingTemplate && (
+                          <span style={styles.templateBadge}>{t('gym.templates.badge')}</span>
+                        )}
+                        {icon.category && (
+                          <span>{t(BODY_LABEL_KEYS[icon.category])} ·</span>
+                        )}
+                        <span>{workoutSub(w)}</span>
                       </span>
-                    ))}
+                    </span>
+                    {pendingTemplate ? (
+                      <ChevronRight
+                        size={18}
+                        strokeWidth={2.2}
+                        style={{ color: 'var(--muted)', flexShrink: 0 }}
+                      />
+                    ) : canExpand && (
+                      <ChevronDown
+                        size={18}
+                        strokeWidth={2.2}
+                        style={{ color: 'var(--muted)', flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
+                      />
+                    )}
+                  </button>
+                  {isLogged && (
+                    <span style={styles.rowActions}>
+                      <button
+                        type="button"
+                        style={styles.rowIconButton}
+                        onClick={() => navigate(`/gym/log/${w.exerciseId || 'custom'}`, { state: { editId: w.id } })}
+                        aria-label={t('gym.hub.edit')}
+                      >
+                        <Pencil size={15} strokeWidth={2.2} />
+                      </button>
+                      <button
+                        type="button"
+                        style={{ ...styles.rowIconButton, ...(deleteArmed ? styles.deleteArmed : null) }}
+                        onClick={() => {
+                          if (deleteArmed) {
+                            if (onDeleteWorkout) onDeleteWorkout(w.id)
+                            setConfirmDeleteId(null)
+                            if (expandedId === rowId) setExpandedId(null)
+                          } else {
+                            setConfirmDeleteId(w.id)
+                          }
+                        }}
+                        aria-label={t('gym.hub.delete')}
+                      >
+                        {deleteArmed ? (
+                          <span style={styles.deleteConfirmText}>{t('gym.templates.deleteConfirm')}</span>
+                        ) : (
+                          <Trash2 size={15} strokeWidth={2.2} />
+                        )}
+                      </button>
+                    </span>
+                  )}
+                </div>
+                {expanded && canExpand && (
+                  <div style={styles.expanded}>
+                    {hasSets && (
+                      <div style={styles.setChips}>
+                        {(w.sets || []).map((s, i) => (
+                          <span key={i} style={styles.setChip}>
+                            {setChipText(s, i)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {w.notes && (
+                      <div style={styles.workoutNote}>{w.notes}</div>
+                    )}
                   </div>
                 )}
               </div>
@@ -462,11 +522,30 @@ const styles = {
     borderRadius: 12, overflow: 'hidden',
   },
   workoutRow: {
-    display: 'flex', alignItems: 'center', gap: 12, width: '100%',
+    display: 'flex', alignItems: 'center', gap: 8, width: '100%',
     padding: '10px 12px', boxSizing: 'border-box',
-    border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'start',
+  },
+  // The main tappable area of the row (icon + name + sub +
+  // chevron); the edit/delete buttons sit beside it, so the
+  // row itself is a div, not a button — nested buttons are
+  // invalid HTML.
+  workoutRowMain: {
+    flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12,
+    padding: 0, border: 'none', background: 'transparent',
+    cursor: 'pointer', textAlign: 'start',
     color: 'var(--text)', font: 'inherit',
   },
+  // Discreet edit/delete buttons, aligned with the row, for
+  // saved logged entries only (never on example rows or
+  // pending template rows).
+  rowActions: { display: 'flex', gap: 2, alignItems: 'center', flexShrink: 0 },
+  rowIconButton: {
+    background: 'none', border: 'none', cursor: 'pointer',
+    color: 'var(--muted)', padding: 6, display: 'flex',
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+  },
+  deleteArmed: { color: 'var(--danger-text)' },
+  deleteConfirmText: { fontSize: 12, fontWeight: 700 },
   workoutMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 },
   workoutName: { fontSize: 15, fontWeight: 700 },
   // Pending template row: the "Πρόγραμμα" badge marks a row
@@ -482,10 +561,20 @@ const styles = {
     fontSize: 12, color: 'var(--muted)',
     display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap',
   },
-  setChips: {
-    display: 'flex', gap: 6, flexWrap: 'wrap',
+  // Expanded area under a row: the set chips, then the
+  // entry's note (if any) under them — React escapes the
+  // user-typed text, so no markup can sneak in.
+  expanded: {
     borderTop: '1px solid var(--border-soft)',
     padding: '8px 12px 10px', background: 'var(--surface)',
+    display: 'flex', flexDirection: 'column', gap: 8,
+  },
+  setChips: {
+    display: 'flex', gap: 6, flexWrap: 'wrap',
+  },
+  workoutNote: {
+    fontSize: 13, lineHeight: 1.45, color: 'var(--muted)',
+    fontStyle: 'italic', overflowWrap: 'break-word',
   },
   setChip: {
     fontSize: 12, background: 'var(--card-bg)', border: '1px solid var(--border-soft)',

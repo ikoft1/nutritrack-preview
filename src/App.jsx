@@ -101,6 +101,12 @@ function Index() {
   )
 }
 
+// Stable ids for logged gym entries (module-level counter, like
+// GymTemplates' entry ids — a counter inside the component
+// would reset on every render).
+let gymWorkoutIdCounter = 0
+const newGymWorkoutId = () => `gym_${Date.now()}_${gymWorkoutIdCounter++}`
+
 export default function App() {
   // GLP-1 mode lives here so Profile (toggle) and Home (variant) share it
   // Preview default ON so the GLP-1 variant is visible immediately for review;
@@ -171,25 +177,30 @@ export default function App() {
   // entry via addGymWorkout; the hub merges it with the 3
   // example workouts and the form reads it for the last-time
   // hint. Entry shape (production's addWorkout, minus the
-  // Supabase id): { exerciseId, name, customName, sets,
-  // durationMin, calories, notes }. An entry loaded from a
-  // template also carries fromTemplate, pending and its planned
-  // sets in `sets`; saving it passes replacesId, and
-  // addGymWorkout then REPLACES the pending placeholder
-  // instead of appending a second row.
+  // Supabase id): { id, exerciseId, name, customName, sets,
+  // durationMin, calories, notes }. Every logged entry gets a
+  // stable id on append (the form never sets one) so the hub
+  // can edit/delete it by id. An entry loaded from a template
+  // also carries fromTemplate, pending and its planned sets in
+  // `sets`; saving it passes replacesId, and addGymWorkout then
+  // REPLACES the pending placeholder instead of appending a
+  // second row — keeping the entry's id AND its fromTemplate
+  // flag (the template rest rule survives the save and a later
+  // edit), clearing pending only.
   const [gymWorkouts, setGymWorkouts] = useState([])
   const addGymWorkout = (entry) => setGymWorkouts((prev) => {
-    // Saving a pending template entry replaces its
-    // placeholder (dropping fromTemplate/pending — the saved
-    // entry is a normal logged entry). A stale or
-    // missing replacesId falls back to appending.
+    // Saving a pending template entry — or an edited entry —
+    // replaces its row (dropping pending, keeping id and
+    // fromTemplate). A stale or missing replacesId falls back
+    // to appending.
     if (entry.replacesId && prev.some((w) => w.id === entry.replacesId)) {
       return prev.map((w) => (w.id === entry.replacesId
-        ? { exerciseId: entry.exerciseId, name: entry.name, customName: entry.customName, sets: entry.sets, durationMin: entry.durationMin, calories: entry.calories, notes: entry.notes }
+        ? { ...w, exerciseId: entry.exerciseId, name: entry.name, customName: entry.customName, sets: entry.sets, durationMin: entry.durationMin, calories: entry.calories, notes: entry.notes, pending: false }
         : w))
     }
-    return [...prev, entry]
+    return [...prev, { ...entry, id: entry.id || newGymWorkoutId() }]
   })
+  const deleteGymWorkout = (id) => setGymWorkouts((prev) => prev.filter((w) => w.id !== id))
 
   // Workout templates (this session only — App state, resets
   // on reload; production stores them in Supabase
@@ -243,7 +254,7 @@ export default function App() {
     if (Component === CalorieCalculator) return <CalorieCalculator units={units} />
     if (Component === WhrCalculator) return <WhrCalculator units={units} />
     if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
-    if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} templates={gymTemplates} onSaveTemplate={saveGymTemplate} onDeleteTemplate={deleteGymTemplate} onLoadTemplate={loadGymTemplate} />
+    if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} templates={gymTemplates} onSaveTemplate={saveGymTemplate} onDeleteTemplate={deleteGymTemplate} onLoadTemplate={loadGymTemplate} onDeleteWorkout={deleteGymWorkout} />
     if (Component === GymLogForm) return <GymLogForm onSave={addGymWorkout} loggedWorkouts={gymWorkouts} />
     return <Component />
   }

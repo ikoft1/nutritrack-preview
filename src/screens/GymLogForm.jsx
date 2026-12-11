@@ -20,6 +20,12 @@
  * exist; individual exercises never start the rest on RPE
  * (the rest starts when a set is added). Saving a template
  * entry replaces the pending placeholder (replacesId).
+ * EDITING a saved entry (the hub navigates here with location
+ * state { editId }): the entry's sets (reps/kg/RPE/side),
+ * notes, custom name and cardio duration pre-fill the form,
+ * and saving replaces the entry instead of adding a duplicate;
+ * a template-loaded entry keeps its fromTemplate flag, so the
+ * template rest rule survives the edit.
  * Differences from production, all deliberate: (1) no emojis —
  * difficulty is the redesign's own 4-level scale (Leaf/Εύκολο
  * green, Gauge/Μέτριο amber, Flame/Δύσκολο orange-red, Zap/
@@ -57,7 +63,7 @@
  * All UI strings via t('gym.*'); exercise names stay DATA.
  */
 import { useState, useEffect, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useLocation } from 'react-router-dom'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import {
@@ -176,24 +182,26 @@ const emptySet = (exercise) => ({
 })
 
 // Sets for a pending template entry (see GymTemplates
-// entriesFromTemplate): the planned sets live in the entry's
-// `sets` field (the normal day-entry shape, so the hub
-// sub-line and the last-time hint already read them),
-// pre-filled with the template's reps/kg (seconds for timed
-// sets). Bilateral-sync exercises mirror reps on both sides.
-// No pending entry (or a logged exercise opened from the
+// entriesFromTemplate) or an entry being EDITED: the planned /
+// saved sets live in the entry's `sets` field (the normal
+// day-entry shape, so the hub sub-line and the last-time hint
+// already read them), pre-filled with the template's reps/kg
+// (seconds for timed sets). Bilateral-sync exercises mirror
+// reps on both sides. Saved sets also restore their RPE and
+// side; planned template sets have neither, so they start
+// clean. No entry (or a logged exercise opened from the
 // picker) → one empty set.
-const setsFromTemplateEntry = (entry, exercise) => {
+const setsFromEntry = (entry, exercise) => {
   if (!entry || !entry.sets || entry.sets.length === 0) return [emptySet(exercise)]
   return entry.sets.map((ps) => ({
     _id: newSetId(),
-    reps: ps.secs != null ? '' : String(ps.reps || ''),
-    reps_l: ps.secs != null ? '' : String(ps.reps || ''),
-    reps_r: ps.secs != null ? '' : String(ps.reps || ''),
+    reps: ps.secs != null ? '' : String(ps.reps ?? ''),
+    reps_l: ps.secs != null ? '' : String(ps.reps_l ?? ps.reps ?? ''),
+    reps_r: ps.secs != null ? '' : String(ps.reps_r ?? ps.reps ?? ''),
     kg: ps.kg ? formatNum(ps.kg) : '',
     secs: ps.secs != null ? ps.secs : 0,
-    rpe: null,
-    side: 'B',
+    rpe: ps.rpe ?? null,
+    side: ps.side || 'B',
   }))
 }
 
@@ -455,7 +463,6 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   const isWarmup = exercise?.category === 'warmup'
   const needsSpeed = exercise?.needsSpeed || false
 
-  const [customName, setCustomName] = useState('')
   // A pending template entry for this exercise (loaded from a
   // template, not yet saved): its planned sets pre-fill the
   // form, and pressing the difficulty starts the rest — his
@@ -464,13 +471,27 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   const templateEntry = exercise
     ? [...loggedWorkouts].reverse().find((w) => w.exerciseId === exercise.id && w.fromTemplate && w.pending)
     : null
-  const fromTemplate = !!templateEntry
-  const [sets, setSets] = useState(() => setsFromTemplateEntry(templateEntry, exercise))
-  const [duration, setDuration] = useState('')
+  // Editing a saved entry: the hub navigates here with
+  // location state { editId }; the entry is found by id (and
+  // exercise, so a stale edit id never pre-fills the wrong
+  // form). Its sets, notes, custom name and cardio duration
+  // pre-fill the form, and saving replaces it (replacesId)
+  // instead of adding a duplicate. A template-loaded entry
+  // keeps its fromTemplate flag, so the template rest rule
+  // survives the edit.
+  const { state } = useLocation()
+  const editId = state?.editId || null
+  const editingEntry = editId
+    ? loggedWorkouts.find((w) => w.id === editId && (w.exerciseId || 'custom') === exerciseId) || null
+    : null
+  const fromTemplate = !!templateEntry || !!editingEntry?.fromTemplate
+  const [customName, setCustomName] = useState(() => editingEntry?.customName || '')
+  const [sets, setSets] = useState(() => setsFromEntry(editingEntry || templateEntry, exercise))
+  const [duration, setDuration] = useState(() => (editingEntry?.durationMin ? String(editingEntry.durationMin) : ''))
   const [speed, setSpeed] = useState('')
   const [distance, setDistance] = useState('')
   const [intensity, setIntensity] = useState(null)
-  const [notes, setNotes] = useState('')
+  const [notes, setNotes] = useState(() => editingEntry?.notes || '')
   const [restTimerKey, setRestTimerKey] = useState(0)
   const restStartedRef = useRef(new Set())
 
@@ -501,19 +522,21 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   }, [exerciseId])
 
   // Fresh form state when the exercise changes (the route
-  // component is reused between /gym/log/:exerciseId pages).
+  // component is reused between /gym/log/:exerciseId pages),
+  // or when the edit target changes (a stale edit id never
+  // leaves a pre-filled form behind).
   useEffect(() => {
-    setCustomName('')
-    setSets(setsFromTemplateEntry(templateEntry, exercise))
-    setDuration('')
+    setCustomName(editingEntry?.customName || '')
+    setSets(setsFromEntry(editingEntry || templateEntry, exercise))
+    setDuration(editingEntry?.durationMin ? String(editingEntry.durationMin) : '')
     setSpeed('')
     setDistance('')
     setIntensity(null)
-    setNotes('')
+    setNotes(editingEntry?.notes || '')
     setRestTimerKey(0)
     restStartedRef.current = new Set()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exerciseId])
+  }, [exerciseId, editId])
 
   // Keep the screen awake while logging (production's
   // useWakeLock; guarded — harmless where unsupported).
@@ -755,9 +778,10 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         durationMin: durationNum > 0 ? durationNum : null,
         calories: estimatedCalories > 0 ? estimatedCalories : null,
         notes: notes.trim() || null,
-        // Saving a pending template entry replaces the
-        // placeholder instead of adding a second row.
-        replacesId: templateEntry?.id || null,
+        // Saving a pending template entry — or an edited
+        // entry — replaces its row instead of adding a second
+        // one (App keeps the row's id and fromTemplate flag).
+        replacesId: templateEntry?.id || editingEntry?.id || null,
       })
     }
     navigate('/gym')
