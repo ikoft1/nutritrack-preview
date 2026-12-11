@@ -114,7 +114,7 @@ export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
     <div style={styles.screen}>
       {/* Header */}
       <header style={styles.header}>
-        <button type="button" style={styles.backBtn} aria-label={t('glp1Mode.header.back')}
+        <button type="button" style={styles.backBtn} data-flick="back" aria-label={t('glp1Mode.header.back')}
           onClick={() => navigate(-1)}>
           <BackIcon size={24} strokeWidth={2} />
         </button>

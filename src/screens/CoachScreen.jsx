@@ -260,7 +260,7 @@ export default function CoachScreen({ aiCredits = 108, onSaveTemplate }) {
       {/* Header — back (returns wherever you came from) +
           h1 + production's subtitle. */}
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('coach.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('coach.header.back')}
           onClick={() => navigate(-1)}>
           <BackIcon size={20} strokeWidth={2} />
         </button>

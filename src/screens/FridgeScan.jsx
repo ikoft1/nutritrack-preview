@@ -135,7 +135,7 @@ export default function FridgeScan({ aiCredits = 108 }) {
     <div style={styles.screen}>
       {/* Header — back to the screen you came from + h1 + one-line subtitle */}
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('fridgeScan.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('fridgeScan.header.back')}
           onClick={() => navigate(-1)}>
           <BackIcon size={20} strokeWidth={2} />
         </button>

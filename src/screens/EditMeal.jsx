@@ -256,7 +256,7 @@ export default function EditMeal({ meal }) {
     <div style={styles.screen}>
       {/* Header */}
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('editMeal.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('editMeal.header.back')}
           onClick={() => navigate(-1)}>
           <BackChevron size={22} strokeWidth={2.2} />
         </button>

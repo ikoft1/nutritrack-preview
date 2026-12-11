@@ -1006,7 +1006,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
       <div style={styles.header}>
         <button
           type="button"
-          style={styles.backButton}
+          style={styles.backButton} data-flick="back"
           onClick={() => navigate(-1)}
           aria-label={t('gym.back')}
         >

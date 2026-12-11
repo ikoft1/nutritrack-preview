@@ -346,7 +346,7 @@ export default function CalorieCalculator({ units = 'metric' }) {
   return (
     <div style={styles.screen}>
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('calculators.calories.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('calculators.calories.back')}
           onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>

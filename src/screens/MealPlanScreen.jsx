@@ -226,7 +226,7 @@ export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108 }) {
       {/* Header — back to the Chef hub + h1, no subtitle: the day
           strip below is the date display. */}
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('mealPlan.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('mealPlan.header.back')}
           onClick={() => navigate('/chef')}>
           <BackIcon size={20} strokeWidth={2} />
         </button>

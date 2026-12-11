@@ -201,7 +201,7 @@ export default function RecipeScreen({ aiCredits = 108 }) {
     <div style={styles.screen}>
       {/* Header — back to the Chef hub + h1 + production subtitle. */}
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('recipe.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('recipe.header.back')}
           onClick={() => navigate('/chef')}>
           <BackIcon size={20} strokeWidth={2} />
         </button>

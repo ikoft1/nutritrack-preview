@@ -93,7 +93,7 @@ export default function FoodDetail() {
   return (
     <div style={styles.screen}>
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('foodDetail.header.back')}>
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('foodDetail.header.back')}>
           <BackChevron size={22} strokeWidth={2.2} />
         </button>
         <h1 style={styles.title}>{t('foodDetail.header.title')}</h1>

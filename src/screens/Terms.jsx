@@ -39,7 +39,7 @@ export default function Terms() {
   return (
     <div style={styles.screen}>
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('terms.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('terms.header.back')}
           onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>

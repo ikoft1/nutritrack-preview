@@ -36,7 +36,7 @@ export default function Privacy() {
   return (
     <div style={styles.screen}>
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('privacy.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('privacy.header.back')}
           onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>

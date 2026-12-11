@@ -134,7 +134,7 @@ export default function Preferences({ mealsPerDay = 4, onMealsPerDayChange, lang
   return (
     <div style={styles.screen}>
       <header style={styles.header}>
-        <button type="button" style={styles.backButton} aria-label={t('preferences.header.back')}
+        <button type="button" style={styles.backButton} data-flick="back" aria-label={t('preferences.header.back')}
           onClick={() => navigate(-1)}>
           <BackIcon size={22} strokeWidth={2.2} />
         </button>

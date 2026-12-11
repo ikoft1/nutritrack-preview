@@ -50,7 +50,16 @@
  * Gesture: touch only. A light swipe counts from 40px
  * horizontal, clearly dominant over vertical
  * (|dx| > |dy| * 1.2); a quick flick counts from 25px when it
- * lands within 300ms. The ignore decision is made at the
+ * lands within 300ms — EXCEPT when the touch started on a
+ * tappable control (button, link, card): a short drift there is
+ * a tap with a drifting thumb, not a swipe, so the flick rule
+ * does not fire for it (a 30px rightward drift on a picker row
+ * used to go back instead of opening the form); only a locked
+ * drag (>= 40px) navigates from a control. The back arrow is
+ * the exception — its tap IS back, so a flick on it still goes
+ * back (the flick saves drifting taps whose click retargets off
+ * the small button); back buttons carry data-flick="back" for
+ * this. The ignore decision is made at the
  * gesture outcome, not at touchstart: only touches starting
  * on text inputs, textareas, selects, inside a horizontally
  * scrollable container, or on any fixed chrome are ignored
@@ -74,7 +83,13 @@
  * as horizontal, touchmove is prevented (non-passive listener)
  * so iOS Safari's own edge-swipe back/forward does not fire. A
  * mostly-vertical gesture is still a scroll and never
- * navigates. prefers-reduced-motion keeps the drag-follow
+ * navigates. A locked drag that ends without navigating
+ * started on a control re-fires the tap on release (see
+ * refireTap in endGesture): the browser fires no synthetic
+ * click after a preventDefaulted touchmove, so without it a
+ * drifting tap would be dead — the 7ffd7f9 "no dead tap" fix
+ * only removed the guard, it could not restore a click the
+ * browser never fires. prefers-reduced-motion keeps the drag-follow
  * (direct manipulation) but the release slide falls back to
  * an instant change, same as tab taps.
  *
@@ -200,6 +215,28 @@ function PreviewPage({ children }) {
   return <div ref={ref}>{children}</div>
 }
 
+// The tappable control a touch started on (button, link, or an
+// element with role=button), or null. A short drift there is a
+// tap with a drifting thumb, not a swipe: the flick rule (25px
+// within 300ms) must not fire for it — a 30px rightward drift on
+// a picker row used to go back instead of opening the form. Only
+// a locked drag (>= 40px, horizontal) navigates from a control.
+// The back arrow is the exception: its tap IS back, so a flick
+// on it still goes back — the flick saves drifting taps whose
+// click retargets off the small button. Back buttons carry
+// data-flick="back" for this.
+function tappableControl(target) {
+  if (!target || typeof target.closest !== 'function') return null
+  return target.closest('button, a, [role="button"]')
+}
+function isTappableControl(target) {
+  return !!tappableControl(target)
+}
+function isBackControl(target) {
+  if (!target || typeof target.closest !== 'function') return false
+  return !!target.closest('[data-flick="back"]')
+}
+
 // Hard ignore: touches starting here can never become a page
 // swipe, decided at touchstart. Text entry (typing must never
 // navigate) and horizontally scrollable containers (the swipe
@@ -207,9 +244,12 @@ function PreviewPage({ children }) {
 // most of the middle of every screen is tappable, so ignoring
 // them meant swipes only worked from the screen edges. A touch
 // starting on a button, link or card is tracked like any other;
-// if it becomes a clear swipe it navigates (and the synthetic
-// click after it is swallowed by the click guard below), and if
-// it stays a tap the click fires normally.
+// if it becomes a locked drag (>= 40px) it navigates (and the
+// synthetic click after it is swallowed by the click guard
+// below), and if it stays a tap the click fires normally. A
+// short flick from a control does NOT navigate — see
+// isTappableControl above — except from a back button
+// (data-flick="back"), whose tap is back.
 function isHardIgnoredTarget(target, root) {
   if (!target || typeof target.closest !== 'function') return false
   // Text entry: typing must never navigate.
@@ -272,6 +312,14 @@ export default function SwipeNav({ children, previewFor }) {
   // but before the synthetic click arrives, so the guard must
   // outlive the effect run that created it.
   const clickGuardRef = useRef(null)
+  // The re-fired tap's anti-double guard (see refireTap in
+  // endGesture): after a locked drag that did not navigate
+  // re-fires the tap on its control, a late browser click on the
+  // same control must not double-fire it. Short-lived (100ms),
+  // retires on any new touchstart (a deliberate tap), and
+  // swallows only clicks inside that control — so it can never
+  // block a tap elsewhere, unlike the click guard above.
+  const tapGuardRef = useRef(null)
 
   useEffect(() => {
     const el = wrapRef.current
@@ -409,6 +457,41 @@ export default function SwipeNav({ children, previewFor }) {
       el.addEventListener('click', fn, true)
     }
 
+    // The re-fired tap's anti-double guard: refireTap below
+    // dispatches the tap synchronously in the touchend handler,
+    // before any late browser click can arrive — if the browser
+    // does fire one a few ms later, this swallows it so the
+    // control cannot fire twice (a double-fired picker row would
+    // push the form twice and bring the back-arrow loop back).
+    // It retires on ANY new touchstart (a deliberate tap always
+    // has one; a synthetic click has none), lives only 100ms, and
+    // swallows only clicks inside the fired control. The timer
+    // only removes the guard it belongs to, so a newer guard is
+    // never killed by a stale timer.
+    const removeTapGuard = () => {
+      const guard = tapGuardRef.current
+      if (!guard) return
+      tapGuardRef.current = null
+      if (guard.timer) window.clearTimeout(guard.timer)
+      el.removeEventListener('click', guard.fn, true)
+    }
+    const installTapGuard = (control) => {
+      removeTapGuard()
+      const guard = { fn: null, timer: null }
+      guard.fn = (e) => {
+        if (control.contains(e.target)) {
+          e.preventDefault()
+          e.stopPropagation()
+          removeTapGuard()
+        }
+      }
+      guard.timer = window.setTimeout(() => {
+        if (tapGuardRef.current === guard) removeTapGuard()
+      }, 100)
+      tapGuardRef.current = guard
+      el.addEventListener('click', guard.fn, true)
+    }
+
     // A guard installed by a swipe that just committed lives on
     // for a settle window after the new page mounts: on a real
     // phone the new page mounts slowly (the picker renders 156
@@ -454,6 +537,11 @@ export default function SwipeNav({ children, previewFor }) {
     }
 
     const onTouchStart = (e) => {
+      // A new touch is a deliberate gesture: retire the
+      // re-fired-tap guard at once — its only job is a late
+      // browser click with no touch behind it, so a real second
+      // tap must never be swallowed by it.
+      removeTapGuard()
       // A touch during a no-API release slide (the plain
       // navigation has not run yet) is ignored — the old page is
       // mid-flight and the new page is about to mount.
@@ -502,6 +590,15 @@ export default function SwipeNav({ children, previewFor }) {
         startY: t.clientY,
         startTime: Date.now(),
         ignored: isHardIgnoredTarget(e.target, el),
+        // Whether the touch started on a tappable control (a
+        // short drift there is a tap, so the flick rule must not
+        // fire for it) and whether it started on a back button
+        // (data-flick="back" — the exception, its tap IS back).
+        startedOnControl: isTappableControl(e.target),
+        startedOnBack: isBackControl(e.target),
+        // The control itself, for refireTap below: a locked drag
+        // that does not navigate re-fires the tap on it.
+        startControl: tappableControl(e.target),
         locked: false,
         pageEl: null,
         pinned: [],
@@ -576,11 +673,17 @@ export default function SwipeNav({ children, previewFor }) {
       // A light swipe counts from 40px; a quick flick counts from
       // 25px when it lands within 300ms. Either way the movement
       // must stay clearly horizontal, so a scroll never navigates.
+      // A flick starting on a tappable control is a drifting tap,
+      // not a swipe: only a locked drag (>= 40px) navigates from
+      // there. The back arrow (data-flick="back") keeps its
+      // flick — its tap IS back, so the flick must still fire
+      // for it.
       const dt = Date.now() - g.startTime
       const isFlick = dt <= SWIPE_FLICK_MAX_MS && adx >= SWIPE_FLICK_MIN_DX
       const isSwipe = adx >= SWIPE_MIN_DX
       const target = dragTarget(location.pathname, dx)
-      const shouldNavigate = commit && (isFlick || isSwipe) && adx > ady * SWIPE_DOMINANCE && !!target
+      const flickCounts = !g.startedOnControl || g.startedOnBack
+      const shouldNavigate = commit && ((flickCounts && isFlick) || isSwipe) && adx > ady * SWIPE_DOMINANCE && !!target
       // A committing swipe, or a real drag (locked and moved at
       // least the swipe threshold) that snapped back or had no
       // target: swallow the synthetic click that follows the
@@ -593,7 +696,39 @@ export default function SwipeNav({ children, previewFor }) {
       // row used to do nothing at all — dead tap).
       if (shouldNavigate || (g.locked && adx >= SWIPE_MIN_DX)) installClickGuard(g.startX, g.startY, t.clientX, t.clientY)
       if (!shouldNavigate) {
-        if (g.locked && g.pageEl) snapBack(g)
+        // A locked drag that did not navigate started on a
+        // control: the browser fires no synthetic click after a
+        // preventDefaulted touchmove (proved live: even a 15px
+        // drift on a row fires no click at all), so without this
+        // the tap would be dead — the 7ffd7f9 "no dead tap" fix
+        // only removed the guard, it could not restore a click
+        // the browser never fires. Re-fire the tap on the control
+        // when the finger is still over it, checked before the
+        // snap-back while the drag transform still holds (the
+        // control moved with the finger). elementFromPoint is
+        // guarded: jsdom has none, so there the check is skipped
+        // and the tap always re-fires. A guard installed above (a
+        // real drag >= 40px) or left over from a previous swipe
+        // swallows this when it must (a long drag is a swipe
+        // attempt, not a tap; a bounce after a swipe-back must not
+        // reopen the form), and a fresh tap guard is installed
+        // after dispatching so a late browser click cannot
+        // double-fire the control.
+        if (g.locked && g.startControl) {
+          const control = g.startControl
+          if (control.isConnected) {
+            const elAtPoint = typeof document.elementFromPoint === 'function'
+              ? document.elementFromPoint(t.clientX, t.clientY)
+              : null
+            if (!elAtPoint || control.contains(elAtPoint)) {
+              control.click()
+              installTapGuard(control)
+            }
+          }
+        }
+        // If the re-fired tap navigated, the page is gone: no
+        // snap-back (its element is detached now).
+        if (g.locked && g.pageEl && g.pageEl.isConnected) snapBack(g)
         return
       }
       // Commit: hand the dragged offset to the view transition so
