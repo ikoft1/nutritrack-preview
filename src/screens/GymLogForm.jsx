@@ -10,9 +10,16 @@
  * name, cleaned sets, duration minutes, calories, notes) — the
  * preview keeps it in App state (gymWorkouts) instead of
  * Supabase, so it resets on reload like the rest of the preview.
- * PR detection, templates and GPS tracking are deliberately out
- * of scope for this step (templates modal + Coach save button
- * come later; GPS exercises get a note + manual distance).
+ * PR detection and GPS tracking are deliberately out of scope
+ * for this step (GPS exercises get a note + manual distance).
+ * Template exercises ARE supported: an entry loaded from a
+ * template (fromTemplate + pending in gymWorkouts) pre-fills
+ * its planned sets here, and pressing the difficulty (RPE)
+ * starts the rest timer — his rule: template exercises start
+ * the rest on the difficulty press because their sets already
+ * exist; individual exercises never start the rest on RPE
+ * (the rest starts when a set is added). Saving a template
+ * entry replaces the pending placeholder (replacesId).
  * Differences from production, all deliberate: (1) no emojis —
  * difficulty is the redesign's own 4-level scale (Leaf/Εύκολο
  * green, Gauge/Μέτριο amber, Flame/Δύσκολο orange-red, Zap/
@@ -43,10 +50,9 @@
  * day already has logged exercises auto-starts the rest
  * timer with the PREVIOUS (last logged) exercise's rest
  * seconds; the first exercise of the day and reopening an
- * already-logged exercise do not auto-start; template
- * exercises (rest on the difficulty press) do not exist in
- * the preview yet — that trigger stays for the Templates
- * build.
+ * already-logged exercise do not auto-start. A pending
+ * template entry is already logged, so it never auto-starts
+ * here — its rest starts on the difficulty press instead.
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'); exercise names stay DATA.
  */
@@ -168,6 +174,28 @@ const emptySet = (exercise) => ({
   rpe: null,
   side: 'B',
 })
+
+// Sets for a pending template entry (see GymTemplates
+// entriesFromTemplate): the planned sets live in the entry's
+// `sets` field (the normal day-entry shape, so the hub
+// sub-line and the last-time hint already read them),
+// pre-filled with the template's reps/kg (seconds for timed
+// sets). Bilateral-sync exercises mirror reps on both sides.
+// No pending entry (or a logged exercise opened from the
+// picker) → one empty set.
+const setsFromTemplateEntry = (entry, exercise) => {
+  if (!entry || !entry.sets || entry.sets.length === 0) return [emptySet(exercise)]
+  return entry.sets.map((ps) => ({
+    _id: newSetId(),
+    reps: ps.secs != null ? '' : String(ps.reps || ''),
+    reps_l: ps.secs != null ? '' : String(ps.reps || ''),
+    reps_r: ps.secs != null ? '' : String(ps.reps || ''),
+    kg: ps.kg ? formatNum(ps.kg) : '',
+    secs: ps.secs != null ? ps.secs : 0,
+    rpe: null,
+    side: 'B',
+  }))
+}
 
 // m′s″ for seconds (production's fmt), used for timed sets.
 const formatSeconds = (s) => (s >= 60 ? `${Math.floor(s / 60)}′${s % 60 > 0 ? `${s % 60}″` : ''}` : `${s}″`)
@@ -428,7 +456,16 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   const needsSpeed = exercise?.needsSpeed || false
 
   const [customName, setCustomName] = useState('')
-  const [sets, setSets] = useState(() => [emptySet(exercise)])
+  // A pending template entry for this exercise (loaded from a
+  // template, not yet saved): its planned sets pre-fill the
+  // form, and pressing the difficulty starts the rest — his
+  // rule. The latest such entry wins; an individual exercise
+  // (no pending entry) starts from one empty set.
+  const templateEntry = exercise
+    ? [...loggedWorkouts].reverse().find((w) => w.exerciseId === exercise.id && w.fromTemplate && w.pending)
+    : null
+  const fromTemplate = !!templateEntry
+  const [sets, setSets] = useState(() => setsFromTemplateEntry(templateEntry, exercise))
   const [duration, setDuration] = useState('')
   const [speed, setSpeed] = useState('')
   const [distance, setDistance] = useState('')
@@ -444,9 +481,9 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   // (getRestSeconds of the last logged entry; a custom previous
   // exercise falls back to the 60s default). The first exercise
   // of the day (no previous) and reopening an already-logged
-  // exercise do not auto-start. Template exercises (rest starts
-  // on the difficulty press) do not exist in the preview yet —
-  // that trigger stays for the Templates build.
+  // exercise do not auto-start. A pending template entry is
+  // already logged, so it never auto-starts here — its rest
+  // starts on the difficulty press instead.
   const prevLogged = loggedWorkouts.length > 0 ? loggedWorkouts[loggedWorkouts.length - 1] : null
   const prevExercise = prevLogged ? getExercise(prevLogged.exerciseId) : null
   const alreadyLogged = exercise
@@ -467,7 +504,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   // component is reused between /gym/log/:exerciseId pages).
   useEffect(() => {
     setCustomName('')
-    setSets([emptySet(exercise)])
+    setSets(setsFromTemplateEntry(templateEntry, exercise))
     setDuration('')
     setSpeed('')
     setDistance('')
@@ -563,8 +600,10 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   // pressing difficulty (RPE) only records the difficulty, it
   // never starts the rest. Only exercises from a TEMPLATE start
   // the rest on difficulty press, because their sets already
-  // exist (pre-filled); templates are not built yet, so there is
-  // no template branch here — add it when Templates land.
+  // exist (pre-filled) — the press closes the set (once per
+  // set, via closeSet's guard) and only when the set already
+  // has reps, so pressing difficulty on an empty set never
+  // starts the rest. Timed rows have no RPE control.
   // Entering a value in set i closes set i-1.
   const closeSet = (index, total) => {
     if (index < 0 || index >= total) return
@@ -576,7 +615,19 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   const updateSet = (index, field, value) => {
     const updated = sets.map((s, i) => (i === index ? { ...s, [field]: value } : s))
     setSets(updated)
-    if (isTimed || field === 'rpe') return
+    if (isTimed) return
+    if (field === 'rpe') {
+      // Template branch (his rule): difficulty press starts the
+      // rest only when the exercise came from a template.
+      if (fromTemplate && value != null) {
+        const s = updated[index]
+        const hasReps = isBilateralSync
+          ? parseInt(s.reps_l, 10) > 0 || parseInt(s.reps_r, 10) > 0
+          : parseInt(s.reps, 10) > 0
+        if (hasReps) closeSet(index, updated.length)
+      }
+      return
+    }
     if (parseNum(value) > 0 && index >= 1) closeSet(index - 1, updated.length)
   }
 
@@ -704,6 +755,9 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         durationMin: durationNum > 0 ? durationNum : null,
         calories: estimatedCalories > 0 ? estimatedCalories : null,
         notes: notes.trim() || null,
+        // Saving a pending template entry replaces the
+        // placeholder instead of adding a second row.
+        replacesId: templateEntry?.id || null,
       })
     }
     navigate('/gym')
@@ -717,11 +771,18 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   // as the buttons' aria-labels. The group is dimmed until the
   // set is ready, exactly like the old block was.
   const renderRpe = (s, i) => {
+    // Ready = the set is done. Individual exercises need reps
+    // AND kg (the ready-gating from the polish step). A template
+    // set is pre-filled, so reps alone mark it done — otherwise
+    // a template whose kg was left at 0 (the modal default)
+    // could never start the rest on the difficulty press, which
+    // is the whole template rule. The updateSet guard still
+    // requires reps, so an empty set never starts the rest.
     const ready = isBilateralSync
       ? (parseInt(s.reps_l, 10) > 0 || parseInt(s.reps_r, 10) > 0)
       : isTimed
         ? s.secs > 0
-        : parseInt(s.reps, 10) > 0 && (noKg || parseNum(s.kg) > 0)
+        : parseInt(s.reps, 10) > 0 && (noKg || fromTemplate || parseNum(s.kg) > 0)
     return (
       <div style={styles.rpeInline}>
         {RPE_OPTIONS.map((opt) => {

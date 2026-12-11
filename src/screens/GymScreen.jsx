@@ -12,12 +12,19 @@
  * logged entries as the `loggedWorkouts` prop (App state,
  * resets on reload like the rest of the preview) and shows
  * them after the 3 example workouts, with the day summary
- * recomputed (minutes, sets, kcal). The templates button and
- * the progress chart stay presentational — templates come in
- * the next step. No backend in the preview (Supabase
- * workout_templates / workout_logs do not exist here), so the
- * list shows example DATA in the same style as the other
- * preview screens: 3 exercises, 9 sets, 45′, ≈ 180 kcal.
+ * recomputed (minutes, sets, kcal). The templates button opens
+ * the GymTemplates modal (list | new/edit | pick_exercise) as
+ * a fixed overlay over the hub; loading a template adds its
+ * exercises as day entries with pre-filled sets (flagged
+ * fromTemplate + pending — tapping one opens the logging form,
+ * saving it replaces the placeholder). The save-day button
+ * (next to the templates button, only when today has logged
+ * exercises) opens the modal pre-filled from the day's logged
+ * sets. The progress chart stays presentational. No backend in
+ * the preview (Supabase workout_templates / workout_logs do
+ * not exist here), so the list shows example DATA in the same
+ * style as the other preview screens: 3 exercises, 9 sets,
+ * 45′, ≈ 180 kcal.
  * Exercise names are production's exercisesDB names (DATA,
  * e.g. "Bench Press") — not i18n keys.
  *
@@ -48,6 +55,7 @@ import { getExercise } from '../lib/exercisesDB'
 import { muscleOf } from '../lib/muscleOf'
 import MuscleBadge from '../components/MuscleBadge'
 import ExerciseIcon from '../components/ExerciseIcon'
+import GymTemplates, { inferSection } from './GymTemplates'
 import {
   Home,
   BarChart3,
@@ -59,6 +67,7 @@ import {
   ChevronDown,
   Timer,
   ClipboardList,
+  Save,
 } from 'lucide-react'
 
 // Example DATA for the hub (no backend in the preview): today's
@@ -107,13 +116,18 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'gym.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function GymScreen({ loggedWorkouts = [] }) {
+export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveTemplate, onDeleteTemplate, onLoadTemplate }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('gym')
   // Day navigator: 0 = today, -1 = yesterday (presentational —
   // yesterday shows the empty state, like production).
   const [dayOffset, setDayOffset] = useState(0)
   const [expandedId, setExpandedId] = useState(null)
+  // Templates modal (fixed overlay over the hub). templateDraft
+  // pre-fills the modal's new view when saving the day as a
+  // template; null opens the plain list.
+  const [templatesOpen, setTemplatesOpen] = useState(false)
+  const [templateDraft, setTemplateDraft] = useState(null)
 
   // Today's list: the 3 example workouts plus anything logged
   // in this session (App state; resets on reload). The day
@@ -179,6 +193,43 @@ export default function GymScreen({ loggedWorkouts = [] }) {
     return { ex, icon: ex?.icon || null, category: ex?.category || null }
   }
 
+  // A template row not yet filled in: tapping it opens the
+  // logging form (production's onFillTemplate) instead of
+  // expanding the set chips.
+  const isPendingTemplate = (w) => w.fromTemplate && w.pending
+
+  // Save the day as a template: today's logged strength/timed
+  // exercises become a draft (max reps/kg per exercise, section
+  // inferred); cardio and custom exercises have no template
+  // shape and are skipped. The modal's name input is the prompt.
+  const saveDayExercises = loggedWorkouts
+    .filter((w) => (w.sets || []).length > 0 && w.exerciseId && w.exerciseId !== 'custom' && getExercise(w.exerciseId))
+  const canSaveDay = dayOffset === 0 && saveDayExercises.length > 0
+  const openSaveDay = () => {
+    const exercises = saveDayExercises.map((w) => {
+      const ex = getExercise(w.exerciseId)
+      const sets = w.sets
+      const reps = ex.timed
+        ? Math.max(...sets.map((s) => s.secs || 0))
+        : ex.bilateralSync
+          ? Math.max(...sets.map((s) => Math.max(s.reps_l || 0, s.reps_r || 0)))
+          : Math.max(...sets.map((s) => s.reps || 0))
+      const kg = Math.max(...sets.map((s) => s.kg || 0))
+      return {
+        exercise_id: w.exerciseId,
+        name: w.name,
+        sets: sets.length,
+        reps,
+        kg,
+        timed: !!ex.timed,
+        noKg: !!ex.noKg,
+        section: inferSection(ex),
+      }
+    })
+    setTemplateDraft({ name: '', exercises })
+    setTemplatesOpen(true)
+  }
+
   return (
     <div style={styles.screen}>
       {/* Header — title left, Γ avatar right (tappable → /profile).
@@ -233,14 +284,18 @@ export default function GymScreen({ loggedWorkouts = [] }) {
             const rowId = w.id || `logged-${wi}`
             const expanded = expandedId === rowId
             const hasSets = (w.sets || []).length > 0
+            const pendingTemplate = isPendingTemplate(w)
             const icon = iconFor(w)
             return (
               <div key={rowId} style={styles.workoutCard}>
                 <button
                   type="button"
                   style={styles.workoutRow}
-                  onClick={() => hasSets && setExpandedId(expanded ? null : rowId)}
-                  aria-expanded={hasSets ? expanded : undefined}
+                  onClick={() => {
+                    if (pendingTemplate) navigate(`/gym/log/${w.exerciseId || 'custom'}`)
+                    else if (hasSets) setExpandedId(expanded ? null : rowId)
+                  }}
+                  aria-expanded={hasSets && !pendingTemplate ? expanded : undefined}
                 >
                   {muscleOf(icon.ex).length ? (
                     <MuscleBadge slugs={muscleOf(icon.ex)} size={32} />
@@ -250,13 +305,22 @@ export default function GymScreen({ loggedWorkouts = [] }) {
                   <span style={styles.workoutMain}>
                     <span style={styles.workoutName}>{w.name}</span>
                     <span style={styles.workoutSub}>
+                      {pendingTemplate && (
+                        <span style={styles.templateBadge}>{t('gym.templates.badge')}</span>
+                      )}
                       {icon.category && (
                         <span>{t(BODY_LABEL_KEYS[icon.category])} ·</span>
                       )}
                       <span>{workoutSub(w)}</span>
                     </span>
                   </span>
-                  {hasSets && (
+                  {pendingTemplate ? (
+                    <ChevronRight
+                      size={18}
+                      strokeWidth={2.2}
+                      style={{ color: 'var(--muted)', flexShrink: 0 }}
+                    />
+                  ) : hasSets && (
                     <ChevronDown
                       size={18}
                       strokeWidth={2.2}
@@ -282,16 +346,22 @@ export default function GymScreen({ loggedWorkouts = [] }) {
       )}
 
       {/* CTA row (today only) — the green button opens the
-          exercise picker; the templates button stays
-          presentational until the templates step. */}
+          exercise picker; the templates button opens the
+          templates modal; the save button (only when today has
+          logged exercises) saves the day as a template. */}
       {dayOffset === 0 && (
         <div style={styles.ctaRow}>
           <button type="button" style={styles.ctaGreen} onClick={() => navigate('/gym/pick')}>
             + {t('gym.addExercise')}
           </button>
-          <button type="button" style={styles.ctaTemplates} title={t('gym.templates')} aria-label={t('gym.templates')}>
+          <button type="button" style={styles.ctaTemplates} title={t('gym.templates')} aria-label={t('gym.templates')} onClick={() => { setTemplateDraft(null); setTemplatesOpen(true) }}>
             <ClipboardList size={22} strokeWidth={2} />
           </button>
+          {canSaveDay && (
+            <button type="button" style={styles.ctaTemplates} title={t('gym.templates.saveDay')} aria-label={t('gym.templates.saveDay')} onClick={openSaveDay}>
+              <Save size={22} strokeWidth={2} />
+            </button>
+          )}
         </div>
       )}
 
@@ -335,6 +405,19 @@ export default function GymScreen({ loggedWorkouts = [] }) {
           </button>
         ))}
       </nav>
+
+      {/* Templates modal — fixed overlay over the hub. */}
+      {templatesOpen && (
+        <GymTemplates
+          key={templateDraft ? 'draft' : 'list'}
+          templates={templates}
+          onSaveTemplate={onSaveTemplate}
+          onDeleteTemplate={onDeleteTemplate}
+          onLoadTemplate={onLoadTemplate}
+          onClose={() => { setTemplatesOpen(false); setTemplateDraft(null) }}
+          initialDraft={templateDraft}
+        />
+      )}
     </div>
   )
 }
@@ -386,6 +469,13 @@ const styles = {
   },
   workoutMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 },
   workoutName: { fontSize: 15, fontWeight: 700 },
+  // Pending template row: the "Πρόγραμμα" badge marks a row
+  // loaded from a template and not yet filled in.
+  templateBadge: {
+    fontSize: 10, fontWeight: 700, color: 'var(--purple)',
+    background: 'var(--tint-purple)', borderRadius: 6, padding: '1px 6px',
+    flexShrink: 0,
+  },
   // The sub-line carries the body-part label as text with the
   // sets/weight summary, on one line, next to the exercise icon.
   workoutSub: {

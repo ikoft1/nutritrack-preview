@@ -28,6 +28,7 @@ import WhrCalculator from './screens/WhrCalculator'
 import GymScreen from './screens/GymScreen'
 import GymPicker from './screens/GymPicker'
 import GymLogForm from './screens/GymLogForm'
+import { entriesFromTemplate } from './screens/GymTemplates'
 import SwipeNav from './components/SwipeNav'
 
 // Top-level screens (shown in the index)
@@ -171,9 +172,36 @@ export default function App() {
   // example workouts and the form reads it for the last-time
   // hint. Entry shape (production's addWorkout, minus the
   // Supabase id): { exerciseId, name, customName, sets,
-  // durationMin, calories, notes }.
+  // durationMin, calories, notes }. An entry loaded from a
+  // template also carries fromTemplate, pending and its planned
+  // sets in `sets`; saving it passes replacesId, and
+  // addGymWorkout then REPLACES the pending placeholder
+  // instead of appending a second row.
   const [gymWorkouts, setGymWorkouts] = useState([])
-  const addGymWorkout = (entry) => setGymWorkouts((prev) => [...prev, entry])
+  const addGymWorkout = (entry) => setGymWorkouts((prev) => {
+    // Saving a pending template entry replaces its
+    // placeholder (dropping fromTemplate/pending — the saved
+    // entry is a normal logged entry). A stale or
+    // missing replacesId falls back to appending.
+    if (entry.replacesId && prev.some((w) => w.id === entry.replacesId)) {
+      return prev.map((w) => (w.id === entry.replacesId
+        ? { exerciseId: entry.exerciseId, name: entry.name, customName: entry.customName, sets: entry.sets, durationMin: entry.durationMin, calories: entry.calories, notes: entry.notes }
+        : w))
+    }
+    return [...prev, entry]
+  })
+
+  // Workout templates (this session only — App state, resets
+  // on reload; production stores them in Supabase
+  // workout_templates). Shape: { id, name, exercises:
+  // [{ exercise_id, name, sets, reps, kg, timed, noKg,
+  // section }] } — see GymTemplates.jsx.
+  const [gymTemplates, setGymTemplates] = useState([])
+  const saveGymTemplate = (tpl) => setGymTemplates((prev) => (tpl.id && prev.some((x) => x.id === tpl.id)
+    ? prev.map((x) => (x.id === tpl.id ? tpl : x))
+    : [...prev, tpl]))
+  const deleteGymTemplate = (id) => setGymTemplates((prev) => prev.filter((x) => x.id !== id))
+  const loadGymTemplate = (tpl) => setGymWorkouts((prev) => [...prev, ...entriesFromTemplate(tpl)])
 
   // Theme: resolve the appearance choice to 'light' | 'dark' and
   // set it as data-theme on the document root, so the
@@ -215,7 +243,7 @@ export default function App() {
     if (Component === CalorieCalculator) return <CalorieCalculator units={units} />
     if (Component === WhrCalculator) return <WhrCalculator units={units} />
     if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
-    if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} />
+    if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} templates={gymTemplates} onSaveTemplate={saveGymTemplate} onDeleteTemplate={deleteGymTemplate} onLoadTemplate={loadGymTemplate} />
     if (Component === GymLogForm) return <GymLogForm onSave={addGymWorkout} loggedWorkouts={gymWorkouts} />
     return <Component />
   }
