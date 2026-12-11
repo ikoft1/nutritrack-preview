@@ -25,6 +25,7 @@ import CoachScreen from './screens/CoachScreen'
 import CalculatorsHub from './screens/CalculatorsHub'
 import CalorieCalculator from './screens/CalorieCalculator'
 import WhrCalculator from './screens/WhrCalculator'
+import SwipeNav from './components/SwipeNav'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -202,12 +203,14 @@ export default function App() {
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<Index />} />
-      {[...SCREENS, ...SUB_PAGES].map(s => (
-        <Route key={s.path} path={s.path} element={elementFor(s.component)} />
-      ))}
-    </Routes>
+    <SwipeNav>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        {[...SCREENS, ...SUB_PAGES].map(s => (
+          <Route key={s.path} path={s.path} element={elementFor(s.component)} />
+        ))}
+      </Routes>
+    </SwipeNav>
   )
 }
 
