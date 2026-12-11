@@ -59,6 +59,11 @@
  * already-logged exercise do not auto-start. A pending
  * template entry is already logged, so it never auto-starts
  * here — its rest starts on the difficulty press instead.
+ * (9) the stopwatch counts DOWN from a timed hold's target
+ * (a stretch's defaultSecs, or a template entry's planned
+ * secs) and stops by itself at 0 — beep + vibrate, and the
+ * target is recorded into the first empty timed set; with no
+ * target it counts up, exactly like production.
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'); exercise names stay DATA.
  */
@@ -374,12 +379,75 @@ function RestTimer({ exercise, startSignal, initialSeconds = 0 }) {
 }
 
 // ---- ExerciseStopwatch (mirrors production's ExerciseStopwatch) ----
-// mm:ss display, start/pause, record (writes the time into the
-// first empty timed set, or appends a set), reset.
-function ExerciseStopwatch({ onRecord }) {
+// Count-up when there is no target, countdown when there is
+// one: a timed hold with a known duration (a cool-down
+// stretch's defaultSecs, or a template entry's planned secs)
+// counts DOWN from the target and stops by itself at 0 —
+// beep + vibrate, and the target is recorded into the first
+// empty timed set automatically (same effect as tapping
+// Record), unless every timed set is already filled (then it
+// just stops + beeps). Start/Pause/Record/Reset keep working:
+// Pause freezes the countdown, Reset restores the target,
+// manual Record writes the elapsed portion. mm:ss display
+// either way.
+function ExerciseStopwatch({ onRecord, targetSecs = 0, hasEmptySet = true }) {
+  const countdown = targetSecs > 0
   const [elapsed, setElapsed] = useState(0)
   const [running, setRunning] = useState(false)
   const intervalRef = useRef(null)
+  const audioRef = useRef(null)
+  const recordedRef = useRef(false)
+
+  // Time left in countdown mode (elapsed is the time spent).
+  const remaining = countdown ? Math.max(0, targetSecs - elapsed) : 0
+
+  // A new target (new exercise / new sets) resets the
+  // stopwatch — a stale countdown must never survive into
+  // another exercise.
+  useEffect(() => {
+    setElapsed(0)
+    setRunning(false)
+    recordedRef.current = false
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetSecs])
+
+  // Create the audio context on Start (a user gesture), so
+  // the end beep is allowed on iOS — same pattern as RestTimer.
+  const ensureAudio = () => {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext
+      if (Ctx && !audioRef.current) audioRef.current = new Ctx()
+      if (audioRef.current && audioRef.current.state === 'suspended') {
+        audioRef.current.resume().catch(() => {})
+      }
+    } catch (e) {}
+  }
+
+  const playBeep = () => {
+    const ctx = audioRef.current
+    if (ctx) {
+      try {
+        const beep = (startAt) => {
+          const osc = ctx.createOscillator()
+          const gain = ctx.createGain()
+          osc.connect(gain)
+          gain.connect(ctx.destination)
+          osc.type = 'sine'
+          osc.frequency.setValueAtTime(880, ctx.currentTime + startAt)
+          gain.gain.setValueAtTime(0, ctx.currentTime + startAt)
+          gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + startAt + 0.05)
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startAt + 0.4)
+          osc.start(ctx.currentTime + startAt)
+          osc.stop(ctx.currentTime + startAt + 0.4)
+        }
+        beep(0)
+        beep(0.5)
+      } catch (e) {}
+    }
+    try {
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300])
+    } catch (e) {}
+  }
 
   useEffect(() => {
     if (!running) return undefined
@@ -391,25 +459,58 @@ function ExerciseStopwatch({ onRecord }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running])
 
+  // Countdown reached zero: stop, beep, vibrate, and record
+  // the target into the first empty timed set (same as tapping
+  // Record) — unless every set is already filled. The guard
+  // keeps the record to exactly one call.
+  useEffect(() => {
+    if (!countdown || !running || remaining > 0 || recordedRef.current) return undefined
+    recordedRef.current = true
+    setRunning(false)
+    playBeep()
+    if (hasEmptySet) onRecord(targetSecs)
+    setElapsed(0)
+    return undefined
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countdown, running, remaining])
+
+  useEffect(() => () => {
+    clearInterval(intervalRef.current)
+    try {
+      if (audioRef.current && audioRef.current.close) audioRef.current.close().catch(() => {})
+    } catch (e) {}
+  }, [])
+
+  const toggleRunning = () => {
+    if (!running) {
+      recordedRef.current = false
+      ensureAudio()
+    }
+    setRunning((r) => !r)
+  }
+
   const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+  // Time already spent on this hold (what manual Record writes).
+  const spent = countdown ? targetSecs - remaining : elapsed
+  const display = countdown ? remaining : elapsed
 
   return (
     <div style={styles.stopwatch}>
-      <span style={styles.stopwatchTime}>{fmt(elapsed)}</span>
+      <span style={styles.stopwatchTime}>{fmt(display)}</span>
       <div style={styles.stopwatchButtons}>
         <button
           type="button"
           style={styles.stopwatchButton}
-          onClick={() => setRunning((r) => !r)}
+          onClick={toggleRunning}
         >
           {running ? <Pause size={15} strokeWidth={2.2} /> : <Play size={15} strokeWidth={2.2} />}
           {running ? t('gym.log.stopwatchPause') : t('gym.log.stopwatchStart')}
         </button>
         <button
           type="button"
-          style={{ ...styles.stopwatchButton, ...(elapsed === 0 ? styles.stopwatchButtonDisabled : null) }}
-          disabled={elapsed === 0}
-          onClick={() => { if (elapsed > 0) { onRecord(elapsed); setElapsed(0); setRunning(false) } }}
+          style={{ ...styles.stopwatchButton, ...(spent === 0 ? styles.stopwatchButtonDisabled : null) }}
+          disabled={spent === 0}
+          onClick={() => { if (spent > 0) { onRecord(spent); setElapsed(0); setRunning(false) } }}
         >
           <Check size={15} strokeWidth={2.2} />
           {t('gym.log.stopwatchRecord')}
@@ -709,6 +810,15 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
       setDistance(v > 0 ? formatNum(v) : '')
     }
   }
+
+  // Countdown target: the hold being timed — the first filled
+  // timed set's secs (a cool-down stretch's pre-filled
+  // defaultSecs, or a template entry's planned secs), else the
+  // exercise's defaultSecs. 0 → no target → the stopwatch
+  // counts up, exactly like before.
+  const stopwatchTarget = isTimed
+    ? (sets.find((s) => s.secs > 0)?.secs || exercise?.defaultSecs || 0)
+    : 0
 
   // Stopwatch record: first empty timed set, or append a set.
   const recordStopwatch = (secs) => {
@@ -1035,7 +1145,11 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
           ) : isTimed ? (
             <>
               <div style={styles.timedHint}>{t('gym.log.timedHint')}</div>
-              <ExerciseStopwatch onRecord={recordStopwatch} />
+              <ExerciseStopwatch
+                onRecord={recordStopwatch}
+                targetSecs={stopwatchTarget}
+                hasEmptySet={sets.some((s) => s.secs === 0)}
+              />
               <div style={styles.setHeader}>
                 <span style={styles.setHeaderCell}>{t('gym.log.set')}</span>
                 <span style={{ ...styles.setHeaderCell, flex: 1 }}>{t('gym.log.seconds')}</span>
