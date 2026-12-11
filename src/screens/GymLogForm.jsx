@@ -1197,12 +1197,12 @@ const styles = {
   },
   infoDivider: { width: 1, background: 'var(--border-soft)', margin: '10px 0', flexShrink: 0 },
   lastTitle: {
-    display: 'flex', alignItems: 'center', gap: 6,
-    fontSize: 12, fontWeight: 700, color: 'var(--muted)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+    fontSize: 12, fontWeight: 700, color: 'var(--muted)', textAlign: 'center',
   },
-  lastSummary: { fontSize: 13, fontWeight: 600 },
+  lastSummary: { fontSize: 13, fontWeight: 600, textAlign: 'center' },
   lastButton: {
-    alignSelf: 'flex-start', padding: '6px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600,
+    alignSelf: 'center', padding: '6px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600,
     cursor: 'pointer', fontFamily: 'inherit',
     border: '1px solid var(--green)', background: 'transparent', color: 'var(--green)',
   },
