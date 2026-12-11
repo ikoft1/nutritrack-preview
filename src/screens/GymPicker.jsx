@@ -14,14 +14,16 @@
  * filter and search for direct lookup. Sections are collapsible
  * and hide entirely when the active filter/search leaves them
  * empty, so all 144 exercises stay reachable without scrolling
- * a flat list. Production's rows show its ExerciseIcon
- * illustration next to the name with the body-part label as
- * text; the preview does the same with the refined ExerciseIcon
- * SVGs (see src/components/ExerciseIcon.jsx) — the icon is the
- * equipment itself (barbell, dumbbell, cable, kettlebell...),
- * rendered bare with no coloured tile behind it, plus the
- * body-part and training-type labels as text, so the icon is
- * never the only signal. Exercise names are DATA (production's
+ * a flat list. Production's rows show the MuscleBadge (the
+ * body-with-muscles icon) next to the name with the body-part
+ * label as text; the preview does the same with the refined
+ * MuscleBadge (see src/components/MuscleBadge.jsx) — the icon
+ * is the trained muscle itself, cropped around the primary
+ * muscle, plus the body-part and training-type labels as text,
+ * so the icon is never the only signal. Warm-up / cardio rows
+ * have no trained muscle, so they fall back to the equipment
+ * icon (ExerciseIcon) — production's own fallback chain.
+ * Exercise names are DATA (production's
  * exercisesDB names) — not i18n keys. The picker is a sub-page
  * of /gym: back goes to the hub, swipe right goes back too.
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
@@ -37,6 +39,8 @@ import {
   matchesTrainingType,
   trainingTypeOf,
 } from '../lib/exercisesDB'
+import { muscleOf } from '../lib/muscleOf'
+import MuscleBadge from '../components/MuscleBadge'
 import ExerciseIcon from '../components/ExerciseIcon'
 import {
   Home,
@@ -51,8 +55,10 @@ import {
   Timer,
 } from 'lucide-react'
 
-// Row icons are the refined ExerciseIcon SVGs (equipment per
-// exercise, bare — no tile). Section headers carry no icon.
+// Row icons are the refined MuscleBadge (trained muscle,
+// cropped around the primary muscle); warm-up / cardio rows
+// fall back to the ExerciseIcon equipment illustration.
+// Section headers carry no icon.
 
 // Quoted key lookups (not template literals) so the parity
 // check sees every key as a literal string.
@@ -180,7 +186,11 @@ export default function GymPicker() {
                         style={styles.row}
                         onClick={() => navigate(`/gym/log/${ex.id}`)}
                       >
-                        <ExerciseIcon icon={ex.icon} size={40} />
+                        {muscleOf(ex).length ? (
+                          <MuscleBadge slugs={muscleOf(ex)} size={32} />
+                        ) : (
+                          <ExerciseIcon icon={ex.icon} size={32} />
+                        )}
                         <span style={styles.rowMain}>
                           <span style={styles.rowName}>{ex.name}</span>
                           <span style={styles.rowSub}>

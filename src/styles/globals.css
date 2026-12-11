@@ -52,6 +52,13 @@
      themes (production's near-white --border-soft vanished on white). */
   --purple: #534AB7;
   --icon-base: #d8d8e4;
+  /* MuscleBadge (body-with-muscles icon) — the unlit body fill is
+     deliberately a touch darker than the tile background
+     (--surface-soft) so the torso silhouette reads; the lit
+     outline is production's darker purple. */
+  --muscle-body: #e8e8ed;
+  --muscle-outline: #9C9CB4;
+  --muscle-lit-stroke: #3F379B;
   --danger-text: #dc2626;
   --warning-text: #b45309;
   --disabled-bg: #c9cdc4;
@@ -105,6 +112,12 @@
   --tint-red: #3d1f1f;
   --purple: #9d97e8;
   --icon-base: #3a4150;
+  /* MuscleBadge, dark theme — the unlit body is a touch lighter
+     than the tile (--surface-soft) so the torso reads; the lit
+     outline is a darker step than the --purple fill. */
+  --muscle-body: #31363f;
+  --muscle-outline: #6b7086;
+  --muscle-lit-stroke: #6a63c8;
   --danger-text: #f87171;
   --warning-text: #f0b45c;
   --disabled-bg: #3a3f3a;

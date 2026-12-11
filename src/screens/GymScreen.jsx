@@ -33,10 +33,13 @@
  * /chef; /profile is no longer a swipe destination.
  *
  * Exercise icons (redesign 2026-12-11): every row shows the
- * exercise's own equipment icon (refined ExerciseIcon SVG,
- * src/components/ExerciseIcon.jsx) — bare, no coloured tile —
- * next to the name, and the body-part label as text on the
+ * MuscleBadge (src/components/MuscleBadge.jsx) — the body-with-
+ * muscles icon ported from production, refined for contrast at
+ * 32px — next to the name, and the body-part label as text on the
  * sets/weight line, so the trained muscle reads at a glance.
+ * Warm-up / cardio / custom rows have no trained muscle, so they
+ * fall back to the exercise's equipment icon (ExerciseIcon) and
+ * then to its '?' tile — production's own fallback chain.
  * No emojis anywhere on this screen.
  *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
@@ -47,6 +50,8 @@ import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import { getExercise } from '../lib/exercisesDB'
+import { muscleOf } from '../lib/muscleOf'
+import MuscleBadge from '../components/MuscleBadge'
 import ExerciseIcon from '../components/ExerciseIcon'
 import {
   Home,
@@ -176,14 +181,15 @@ export default function GymScreen({ loggedWorkouts = [] }) {
     return parts.join(' · ')
   }
 
-  // Equipment icon + body-part category for a row. Example
-  // rows resolve by id, logged rows by exerciseId; custom
-  // logged exercises have no icon, so ExerciseIcon falls back
-  // to its '?' tile.
+  // Muscle badge + body-part category for a row. Example
+  // rows resolve by id, logged rows by exerciseId; warm-up /
+  // cardio / custom rows have no trained muscle, so the badge
+  // falls back to the equipment icon (ExerciseIcon) and then
+  // to its '?' tile — production's own fallback chain.
   const iconFor = (w) => {
     const ex = w.exerciseId ? getExercise(w.exerciseId)
       : (w.id ? getExercise(w.id) : null)
-    return { icon: ex?.icon || null, category: ex?.category || null }
+    return { ex, icon: ex?.icon || null, category: ex?.category || null }
   }
 
   return (
@@ -249,7 +255,11 @@ export default function GymScreen({ loggedWorkouts = [] }) {
                   onClick={() => hasSets && setExpandedId(expanded ? null : rowId)}
                   aria-expanded={hasSets ? expanded : undefined}
                 >
-                  <ExerciseIcon icon={icon.icon} size={32} />
+                  {muscleOf(icon.ex).length ? (
+                    <MuscleBadge slugs={muscleOf(icon.ex)} size={32} />
+                  ) : (
+                    <ExerciseIcon icon={icon.icon} size={32} />
+                  )}
                   <span style={styles.workoutMain}>
                     <span style={styles.workoutName}>{w.name}</span>
                     <span style={styles.workoutSub}>

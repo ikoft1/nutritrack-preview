@@ -34,8 +34,10 @@
  * starts it and Skip resets it to "Go!"; (5) rest timer and
  * last-time hint share ONE compact frame, side by side,
  * instead of two stacked cards; (6) the header shows the
- * exercise's own equipment icon (refined ExerciseIcon SVG)
- * next to the name; (7) wake lock is a guarded navigator.wakeLock effect
+ * MuscleBadge (refined, src/components/MuscleBadge.jsx) next
+ * to the name — warm-up / cardio / custom fall back to the
+ * equipment icon (ExerciseIcon) and then its '?' tile;
+ * (7) wake lock is a guarded navigator.wakeLock effect
  * (production's useWakeLock hook, same behaviour).
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'); exercise names stay DATA.
@@ -53,6 +55,8 @@ import {
   REST_MAX,
   trainingTypeOf,
 } from '../lib/exercisesDB'
+import { muscleOf } from '../lib/muscleOf'
+import MuscleBadge from '../components/MuscleBadge'
 import ExerciseIcon from '../components/ExerciseIcon'
 import { EXAMPLE_WORKOUTS } from './GymScreen'
 import {
@@ -757,7 +761,11 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         >
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
-        <ExerciseIcon icon={exercise?.icon} size={40} />
+        {muscleOf(exercise).length ? (
+          <MuscleBadge slugs={muscleOf(exercise)} size={48} />
+        ) : (
+          <ExerciseIcon icon={exercise?.icon} size={48} />
+        )}
         <div style={styles.headerText}>
           <h1 style={styles.title}>
             {exercise ? exercise.name : (customName || t('gym.pick.custom'))}
