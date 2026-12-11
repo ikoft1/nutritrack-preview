@@ -8,8 +8,8 @@
  * NOT restyled here — only their formulas are reused; those
  * pages are restyled after the app rebuild.
  *
- * Profile child: back button uses navigate(-1) and the Προφίλ
- * tab is active on the hub and on both calculator screens
+ * Profile child: back button uses navigate(-1); no tab
+ * is highlighted on the hub or on either calculator screen
  * (same pattern as the Chef hub, which keeps Σεφ active).
  * The entry is a full visible row in the Profile hub
  * ("Εργαλεία" section) — not an icon: the user already
@@ -31,7 +31,7 @@ import {
   BarChart3,
   Plus,
   ChefHat,
-  User,
+  Dumbbell,
   ChevronLeft,
   ChevronRight,
   Flame,
@@ -43,18 +43,18 @@ const ENTRIES = [
   { id: 'whr', titleKey: 'calculators.hub.whr.title', textKey: 'calculators.hub.whr.text', Icon: Ruler, tint: 'var(--tint-sky)', to: '/calculators/whr' },
 ]
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Προφίλ active.
+// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — no tab highlighted.
 // Στατιστικά stays presentational (no React stats screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'profile.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function CalculatorsHub() {
   const navigate = useNavTransition()
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useState(null)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft

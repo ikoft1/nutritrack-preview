@@ -116,7 +116,7 @@ import {
   BarChart3,
   ChefHat,
   Plus,
-  User,
+  Dumbbell,
   ChevronLeft,
   ChevronRight,
   Mic,
@@ -133,15 +133,15 @@ const KNOWN_ITEMS = 3
 const REMAINING_KCAL = 680
 const REMAINING_PROTEIN = 69
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — NO tab
+// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — NO tab
 // highlighted on this screen (standalone tool, same pattern
 // as the meal-detail screens). Στατιστικά stays
 // presentational (no React stats screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'coach.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'coach.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'coach.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'coach.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'coach.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function CoachScreen({ aiCredits = 108 }) {

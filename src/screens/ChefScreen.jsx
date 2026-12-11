@@ -28,7 +28,9 @@
  * presentational here (no real AI calls, no network, no
  * invented results) — its sub-screen is the next build.
  *
- * Header is the title only, centred. No subtitle, no gear
+ * Header is the title only, centred — with the Γ avatar at
+ * the header edge (tappable → /profile; no Προφίλ tab any
+ * more, user decision 2026-12-11). No subtitle, no gear
  * and no Coach bubble: the user asked for the subtitle and
  * gear to be removed (2026-12-10), and for the bubble to be
  * removed (2026-12-11) once the Coach card became the entry.
@@ -63,7 +65,7 @@ import {
   Home,
   BarChart3,
   Plus,
-  User,
+  Dumbbell,
   ChevronLeft,
   ChevronRight,
   CalendarDays,
@@ -92,13 +94,13 @@ const ENTRIES = [
   { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)', to: '/chef/recipes' },
 ]
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Σεφ active.
+// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Σεφ active.
 // Στατιστικά stays presentational (no React stats screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'chef.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'chef.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'chef.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'chef.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'chef.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function ChefScreen() {
@@ -110,10 +112,21 @@ export default function ChefScreen() {
 
   return (
     <div style={styles.screen}>
-      {/* Header — title centred only. No subtitle, no gear,
-          no Coach bubble (the Coach card is the entry). */}
+      {/* Header — title centred only, with the Γ avatar at the
+          header edge (tappable → /profile). The avatar is
+          absolutely positioned so the title never shifts. No
+          subtitle, no gear, no Coach bubble (the Coach card is
+          the entry). */}
       <header style={styles.header}>
         <h1 style={styles.title}>{t('chef.header.title')}</h1>
+        <button
+          type="button"
+          style={styles.avatar}
+          onClick={() => navigate('/profile')}
+          aria-label={t('chef.header.profile')}
+        >
+          Γ
+        </button>
       </header>
 
       {/* Entry cards — the Coach card navigates to /coach,
@@ -191,8 +204,16 @@ const styles = {
     color: 'var(--text)',
     background: 'linear-gradient(180deg, var(--glow) 0, var(--surface) 160px)',
   },
-  header: { textAlign: 'center' },
+  header: { position: 'relative', textAlign: 'center' },
   title: { margin: 0, fontSize: 24, fontWeight: 800, lineHeight: 1.15, whiteSpace: 'nowrap' },
+  avatar: {
+    position: 'absolute', insetInlineEnd: 0, top: '50%',
+    transform: 'translateY(-50%)',
+    width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'var(--green)', color: '#fff', fontSize: 18, fontWeight: 700,
+    border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: 0,
+  },
   entries: { marginTop: 20, display: 'flex', flexDirection: 'column', gap: 14 },
   entryCard: {
     display: 'flex',

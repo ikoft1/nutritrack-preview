@@ -30,7 +30,7 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import {
-  Home, BarChart3, ChefHat, Plus, User,
+  Home, BarChart3, ChefHat, Plus, Dumbbell,
   ChevronLeft, ChevronRight, ChevronDown, Check,
   Sparkles, Camera, CalendarDays, BookOpen, ShieldCheck, Zap,
 } from 'lucide-react'
@@ -67,12 +67,12 @@ const FAQ_ITEMS = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'aiCredits.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'aiCredits.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'aiCredits.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'aiCredits.nav.chef', Icon: ChefHat },
-  { id: 'profile', labelKey: 'aiCredits.nav.profile', Icon: User },
 ]
 
 export default function AiCredits({ aiCredits = 108 }) {
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useState(null)
   const [openFaq, setOpenFaq] = useState(null)
   const navigate = useNavTransition()
 

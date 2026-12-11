@@ -36,7 +36,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useNavTransition } from '../lib/navTransition'
 import {
-  Home, BarChart3, ChefHat, Plus, User,
+  Home, BarChart3, ChefHat, Plus, Dumbbell,
   ChevronLeft, ChevronRight, Check, Lock, Coffee,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -54,8 +54,8 @@ const PAY_METHODS = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'donationCheckout.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'donationCheckout.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'donationCheckout.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'donationCheckout.nav.chef', Icon: ChefHat },
-  { id: 'profile', labelKey: 'donationCheckout.nav.profile', Icon: User },
 ]
 
 export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = false }) {
@@ -65,7 +65,7 @@ export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = f
   const amount = TIERS[resolvedTier].amount
   const isPack = resolvedTier === 'pack5'
   const [selectedMethod, setSelectedMethod] = useState(hasPaidWithPayPal ? 'paypal' : null)
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useState(null)
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft

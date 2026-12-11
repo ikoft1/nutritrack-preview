@@ -22,7 +22,7 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import {
-  Home, BarChart3, ChefHat, Plus, UtensilsCrossed, User,
+  Home, BarChart3, ChefHat, Plus, UtensilsCrossed, Dumbbell,
   ChevronRight, ChevronLeft,
   Scale, Syringe, Sparkles, Calculator,
   Globe, Ruler, Palette, Bell,
@@ -119,18 +119,18 @@ const SECTIONS = [
   { id: 'support', titleKey: 'profile.sections.support', rows: SUPPORT_ROWS },
 ]
 
-// Bottom nav: Αρχική and Προφίλ navigate to their
+// Bottom nav: Αρχική, Gym and Σεφ navigate to their
 // routes; Στατιστικά stays presentational (no React stats
 // screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'profile.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true, aiCredits = 108 }) {
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useState(null)
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
   const navigate = useNavTransition()

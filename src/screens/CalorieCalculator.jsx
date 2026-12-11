@@ -60,7 +60,7 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import {
-  Home, BarChart3, ChefHat, Plus, User,
+  Home, BarChart3, ChefHat, Plus, Dumbbell,
   ChevronLeft, ChevronRight,
   Minus, Plus as PlusIcon, AlertTriangle, Check, X,
   Beef, Wheat, Droplets, Leaf,
@@ -166,13 +166,13 @@ const plainMetric = (value) => String(value).replace('.', ',')
 // Plain editable text for a weight in lb: "218,5".
 const plainLb = (kg) => String(round1(kgToLb(kg))).replace('.', ',')
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Προφίλ active.
+// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — no tab highlighted.
 // Στατιστικά stays presentational (no React stats screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'profile.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
 const MACRO_ROWS = [
@@ -184,7 +184,7 @@ const MACRO_ROWS = [
 
 export default function CalorieCalculator({ units = 'metric' }) {
   const navigate = useNavTransition()
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useState(null)
   const [inputs, setInputs] = useState(DEFAULT_INPUTS)
   const [showAgeGate, setShowAgeGate] = useState(false)
   const [showActivitySheet, setShowActivitySheet] = useState(false)

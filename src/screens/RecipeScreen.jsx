@@ -95,7 +95,7 @@ import {
   BarChart3,
   ChefHat,
   Plus,
-  User,
+  Dumbbell,
   ChevronLeft,
   ChevronRight,
   Mic,
@@ -128,13 +128,13 @@ const MIN_SERVINGS = 1
 const MAX_SERVINGS = 20
 const SERVINGS_STEP = 0.5
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Σεφ active.
+// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Σεφ active.
 // Στατιστικά stays presentational (no React stats screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'recipe.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'recipe.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'recipe.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'recipe.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'recipe.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function RecipeScreen({ aiCredits = 108 }) {

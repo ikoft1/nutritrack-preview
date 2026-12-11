@@ -33,7 +33,7 @@ import {
   Trash2,
   Home,
   BarChart3, ChefHat,
-  User,
+  Dumbbell,
 } from 'lucide-react'
 import { t } from '../i18n'
 import { useNavTransition } from '../lib/navTransition'
@@ -175,8 +175,8 @@ const selectorIdFor = (slotId) =>
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'editMeal.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'editMeal.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'editMeal.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'editMeal.nav.chef', Icon: ChefHat },
-  { id: 'profile', labelKey: 'editMeal.nav.profile', Icon: User },
 ]
 
 const presetIdFor = (presets, grams) => {

@@ -58,7 +58,7 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import {
-  Home, BarChart3, ChefHat, Plus, User,
+  Home, BarChart3, ChefHat, Plus, Dumbbell,
   ChevronLeft, ChevronRight,
   Minus, Plus as PlusIcon, Info, AlertTriangle,
 } from 'lucide-react'
@@ -86,13 +86,13 @@ const STEP_IN = 0.5
 const OPT_MIN_CM = 10
 const OPT_MAX_CM = 200
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Προφίλ active.
+// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — no tab highlighted.
 // Στατιστικά stays presentational (no React stats screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'profile.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'profile.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'profile.nav.profile', Icon: User, to: '/profile' },
 ]
 
 function categoryFor(whr, sex) {
@@ -126,7 +126,7 @@ const CATEGORY_COLOR = {
 
 export default function WhrCalculator({ units = 'metric' }) {
   const navigate = useNavTransition()
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useState(null)
   const [sex, setSex] = useState(EXAMPLE.sex)
   const [waist, setWaist] = useState(EXAMPLE.waist)
   const [hip, setHip] = useState(EXAMPLE.hip)

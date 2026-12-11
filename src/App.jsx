@@ -25,6 +25,7 @@ import CoachScreen from './screens/CoachScreen'
 import CalculatorsHub from './screens/CalculatorsHub'
 import CalorieCalculator from './screens/CalorieCalculator'
 import WhrCalculator from './screens/WhrCalculator'
+import GymScreen from './screens/GymScreen'
 import SwipeNav from './components/SwipeNav'
 
 // Top-level screens (shown in the index)
@@ -33,6 +34,7 @@ const SCREENS = [
   { path: '/meals', label: '🍽️ Meals list', component: MealsList },
   { path: '/food-detail', label: '➕ Add Food (FoodDetail)', component: FoodDetail },
   { path: '/profile', label: '👤 Profile & Settings', component: ProfileSettings },
+  { path: '/gym', label: '💪 Gym', component: GymScreen },
   { path: '/chef', label: '👨‍🍳 My Chef', component: ChefScreen },
 ]
 
@@ -209,6 +211,7 @@ export default function App() {
   // gets exactly the same props (App state) as the real route.
   const previewElementFor = (path) => {
     if (path === '/home') return elementFor(HomeScreen)
+    if (path === '/gym') return elementFor(GymScreen)
     if (path === '/chef') return elementFor(ChefScreen)
     if (path === '/profile') return elementFor(ProfileSettings)
     if (path === '/calculators') return elementFor(CalculatorsHub)

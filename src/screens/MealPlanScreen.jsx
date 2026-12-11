@@ -102,7 +102,7 @@ import {
   BarChart3,
   ChefHat,
   Plus,
-  User,
+  Dumbbell,
   ChevronLeft,
   ChevronRight,
   Camera,
@@ -155,13 +155,13 @@ function buildDays() {
 }
 const DAYS = buildDays()
 
-// Bottom nav: Αρχική, Στατιστικά, [+] Σεφ, Προφίλ — Σεφ active.
+// Bottom nav: Αρχική, Στατιστικά, [+] Gym, Σεφ — Σεφ active.
 // Στατιστικά stays presentational (no React stats screen yet).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'mealPlan.nav.home', Icon: Home, to: '/home' },
   { id: 'stats', labelKey: 'mealPlan.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'mealPlan.nav.gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', labelKey: 'mealPlan.nav.chef', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', labelKey: 'mealPlan.nav.profile', Icon: User, to: '/profile' },
 ]
 
 export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108 }) {

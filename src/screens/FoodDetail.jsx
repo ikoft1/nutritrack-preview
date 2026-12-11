@@ -18,7 +18,7 @@ import { useState } from 'react'
 import {
   ChevronLeft, ChevronRight, Search, Barcode, Minus, Plus,
   Drumstick, Milk, Wheat, Egg,
-  Home, BarChart3, ChefHat, User,
+  Home, BarChart3, ChefHat, Dumbbell,
 } from 'lucide-react'
 import { t } from '../i18n'
 
@@ -56,8 +56,8 @@ const RECENT = [
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'foodDetail.nav.home', Icon: Home },
   { id: 'stats', labelKey: 'foodDetail.nav.stats', Icon: BarChart3 },
+  { id: 'gym', labelKey: 'foodDetail.nav.gym', Icon: Dumbbell },
   { id: 'chef', labelKey: 'foodDetail.nav.chef', Icon: ChefHat },
-  { id: 'profile', labelKey: 'foodDetail.nav.profile', Icon: User },
 ]
 
 export default function FoodDetail() {

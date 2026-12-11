@@ -20,7 +20,7 @@ import { useNavTransition } from '../lib/navTransition'
 import { slotsFor } from '../data/mealSlots'
 import { WATER_STEP_ML, WATER_STEP_IMPERIAL_ML, formatWaterValue, formatWaterUnit } from '../lib/units'
 import {
-  Home, BarChart3, Plus, Minus, User,
+  Home, BarChart3, Plus, Minus, Dumbbell,
   Camera, Barcode, Search, Mic,
   Beef, Wheat, Droplets, Leaf,
   Croissant, Salad, Apple, Soup,
@@ -74,15 +74,15 @@ const MEAL_STYLE = {
   snack3: { bg: 'var(--tint-purple)', Icon: Apple },
 }
 
-// Bottom nav: Αρχική and Προφίλ navigate to their routes;
+// Bottom nav: Αρχική, Gym and Σεφ navigate to their routes;
 // Στατιστικά stays presentational (no React stats screen yet).
 // No Γεύματα tab — the meals live on Home; the 'Γεύματα σήμερα'
 // header opens /meals.
 const NAV_ITEMS = [
   { id: 'home', label: 'Αρχική', Icon: Home, to: '/home' },
   { id: 'stats', label: 'Στατιστικά', Icon: BarChart3 },
+  { id: 'gym', label: 'Gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', label: 'Σεφ', Icon: ChefHat, to: '/chef' },
-  { id: 'profile', label: 'Προφίλ', Icon: User, to: '/profile' },
 ]
 
 export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric' }) {
@@ -119,7 +119,14 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
           <h1 style={styles.greeting}>Καλημέρα, Γιάννη</h1>
           <p style={styles.subtitle}>Σήμερα · Τετ, 9 Οκτ</p>
         </div>
-        <div style={styles.avatar} aria-hidden="true">Γ</div>
+        <button
+          type="button"
+          style={styles.avatar}
+          onClick={() => navigate('/profile')}
+          aria-label="Προφίλ"
+        >
+          Γ
+        </button>
       </header>
 
       <section style={styles.card}>
@@ -301,6 +308,7 @@ const styles = {
     width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     background: 'var(--green)', color: '#fff', fontSize: 18, fontWeight: 700,
+    border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: 0,
   },
   card: {
     background: 'var(--card-bg)', border: '1px solid var(--border-soft)',

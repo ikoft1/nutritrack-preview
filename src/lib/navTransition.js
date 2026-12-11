@@ -20,11 +20,13 @@
  * one code path. The update runs inside flushSync so the new
  * page is committed before the browser takes its snapshot.
  *
- * Rank: tab pages count by tab order (Αρχική 0, Σεφ 1, Προφίλ 2);
+ * Rank: tab pages count by tab order (Αρχική 0, Gym 1, Σεφ 2);
  * every other page ranks just above its parent tab, deeper
  * pages higher — so entering a sub-page is always forward and
  * leaving one is always back. Στατιστικά has no route and is
- * skipped, same as the swipe order.
+ * skipped, same as the swipe order. Προφίλ has no tab; its
+ * pages rank just above the Σεφ tab, so entering Profile is
+ * forward and leaving it is back.
  *
  * Interactive swipe: SwipeNav hands the dragged offset (px,
  * signed) to setSwipeDragOffset() just before navigating, and
@@ -79,11 +81,13 @@ export function clearNavFallback() {
 }
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
-const TAB_ORDER = ['/home', '/chef', '/profile']
+// Προφίλ has no tab (it opens from the Γ avatar in the header).
+const TAB_ORDER = ['/home', '/gym', '/chef']
 
 function parentTabIndex(path) {
   if (path === '/') return -1
-  if (path === '/chef' || path.startsWith('/chef/') || path === '/coach') return 1
+  if (path === '/gym' || path.startsWith('/gym/')) return 1
+  if (path === '/chef' || path.startsWith('/chef/') || path === '/coach') return 2
   if (
     path === '/profile' ||
     path.startsWith('/profile/') ||

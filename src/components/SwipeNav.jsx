@@ -41,9 +41,11 @@
  * preview slides back to its parked spot. At an edge with nowhere
  * to go the drag rubber-bands (0.35x) instead and no preview moves.
  *
- * Tab order: Αρχική (/home) → Σεφ (/chef) → Προφίλ (/profile).
+ * Tab order: Αρχική (/home) → Gym (/gym) → Σεφ (/chef).
  * Στατιστικά has no route (presentational tab only), so swiping
- * skips it; the [+] FAB is a button, not a page.
+ * skips it; the [+] FAB is a button, not a page. Προφίλ has no
+ * tab (user decision 2026-12-11 — it opens from the Γ avatar
+ * in the header), so it is no longer a swipe destination.
  *
  * Gesture: touch only. A light swipe counts from 40px
  * horizontal, clearly dominant over vertical
@@ -86,7 +88,8 @@ import { flushSync } from 'react-dom'
 import { useNavTransition, setSwipeDragOffset, clearNavFallback } from '../lib/navTransition'
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
-const TAB_ROUTES = ['/home', '/chef', '/profile']
+// Προφίλ has no tab (it opens from the Γ avatar in the header).
+const TAB_ROUTES = ['/home', '/gym', '/chef']
 const SWIPE_MIN_DX = 40
 const SWIPE_DOMINANCE = 1.2
 const SWIPE_FLICK_MIN_DX = 25
