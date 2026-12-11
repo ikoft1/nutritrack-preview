@@ -18,18 +18,18 @@
  * green, Gauge/Μέτριο amber, Flame/Δύσκολο orange-red, Zap/
  * Πολύ δύσκολο red — same RPE values, icon + colour per level,
  * tappable per set) as a compact icon-only group ON the set row
- * itself, on the same line as the reps/kg inputs (production's
- * pattern: [# reps kg (side) RPE ×]); intensity uses
- * Footprints/Activity/Wind/Flame; (2) typed inputs follow the
+ * itself, on the same line as the reps/kg inputs (the side
+ * toggle sits on the same line too, between the kg input
+ * and the RPE group); intensity uses Footprints/Activity/Wind/Flame; (2) typed inputs follow the
  * preview's draft-on-focus rule (raw string while typing,
  * parse + clamp + comma-format only on blur) instead of
  * production's type="number" inputs — the same bug class that
- * broke WHR typing (105 became 10,0); (3) the RPE group sits
- * on the set row, so it takes no extra vertical space;
- * bilateral rows move the side toggle to a second line and
- * bilateral-sync rows indent the RPE group under the inputs
- * (production's own layout), so the row cannot overflow at
- * 360px; (4) the rest timer has no
+ * broke WHR typing (105 became 10,0); (3) the set row's
+ * controls all sit on ONE straight horizontal axis, vertically
+ * centred (align-items: center): reps input, kg input, side
+ * toggle, RPE group, remove. Bilateral-sync rows indent the
+ * RPE group under the inputs (production's own layout), so
+ * the row cannot overflow at 360px; (4) the rest timer has no
  * separate Start button — like production, tapping −15s/+15s
  * starts it and Skip resets it to "Go!"; (5) rest timer and
  * last-time hint share ONE compact frame, side by side,
@@ -38,7 +38,15 @@
  * to the name — warm-up / cardio / custom fall back to the
  * equipment icon (ExerciseIcon) and then its '?' tile;
  * (7) wake lock is a guarded navigator.wakeLock effect
- * (production's useWakeLock hook, same behaviour).
+ * (production's useWakeLock hook, same behaviour); (8) rest
+ * auto-start: opening the form for a NEW exercise while the
+ * day already has logged exercises auto-starts the rest
+ * timer with the PREVIOUS (last logged) exercise's rest
+ * seconds; the first exercise of the day and reopening an
+ * already-logged exercise do not auto-start; template
+ * exercises (rest on the difficulty press) do not exist in
+ * the preview yet — that trigger stays for the Templates
+ * build.
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'); exercise names stay DATA.
  */
@@ -170,11 +178,18 @@ const formatSeconds = (s) => (s >= 60 ? `${Math.floor(s / 60)}′${s % 60 > 0 ? 
 // −15s/+15s; Skip stops it and resets to "Go!". At zero it
 // beeps (guarded AudioContext, created while the timer starts
 // so iOS allows it) and vibrates where supported.
-function RestTimer({ exercise, startSignal }) {
+function RestTimer({ exercise, startSignal, initialSeconds = 0 }) {
   const initial = getRestSeconds(exercise)
-  const [total, setTotal] = useState(initial)
-  const [seconds, setSeconds] = useState(initial)
-  const [running, setRunning] = useState(false)
+  // Auto-start (rest for the previous exercise, when the form
+  // opens for a new exercise): the timer is already running
+  // at mount, counting down initialSeconds instead of this
+  // exercise's own rest seconds. Later restarts (difficulty
+  // press, adding a set, stopwatch record) still use this
+  // exercise's rest seconds via startSignal.
+  const autoStart = initialSeconds > 0
+  const [total, setTotal] = useState(autoStart ? initialSeconds : initial)
+  const [seconds, setSeconds] = useState(autoStart ? initialSeconds : initial)
+  const [running, setRunning] = useState(autoStart)
   const intervalRef = useRef(null)
   const audioRef = useRef(null)
 
@@ -223,6 +238,24 @@ function RestTimer({ exercise, startSignal }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startSignal])
+
+  // Auto-started on mount: create the audio context now so the
+  // end beep is allowed where a user gesture already happened
+  // (opening the form was a tap). Guarded — harmless where
+  // unsupported, and the context stays suspended where the
+  // browser requires a gesture.
+  useEffect(() => {
+    if (!autoStart) return undefined
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext
+      if (Ctx && !audioRef.current) audioRef.current = new Ctx()
+      if (audioRef.current && audioRef.current.state === 'suspended') {
+        audioRef.current.resume().catch(() => {})
+      }
+    } catch (e) {}
+    return undefined
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (!running) return undefined
@@ -403,6 +436,23 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
   const [notes, setNotes] = useState('')
   const [restTimerKey, setRestTimerKey] = useState(0)
   const restStartedRef = useRef(new Set())
+
+  // ---- rest auto-start: adding the NEXT exercise (individual flow) ----
+  // When the form opens for a NEW exercise while the day already
+  // has logged exercises, the rest timer auto-starts, counting
+  // down the PREVIOUS (last logged) exercise's rest seconds
+  // (getRestSeconds of the last logged entry; a custom previous
+  // exercise falls back to the 60s default). The first exercise
+  // of the day (no previous) and reopening an already-logged
+  // exercise do not auto-start. Template exercises (rest starts
+  // on the difficulty press) do not exist in the preview yet —
+  // that trigger stays for the Templates build.
+  const prevLogged = loggedWorkouts.length > 0 ? loggedWorkouts[loggedWorkouts.length - 1] : null
+  const prevExercise = prevLogged ? getExercise(prevLogged.exerciseId) : null
+  const alreadyLogged = exercise
+    ? loggedWorkouts.some((w) => w.exerciseId === exercise.id)
+    : loggedWorkouts.some((w) => w.exerciseId === 'custom')
+  const autoStartSeconds = !alreadyLogged && prevLogged ? getRestSeconds(prevExercise) : 0
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
@@ -696,10 +746,12 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
     )
   }
 
-  // One normal (reps/kg) set row — index, reps, kg, the RPE
-  // group and remove, all on one line. Bilateral rows move the
-  // side toggle to a second line (production's own layout) so
-  // the RPE still fits on the first line at 360px.
+  // One normal (reps/kg) set row. The axis line holds index,
+  // reps, kg, the side toggle (bilateral only), the RPE group
+  // and remove — all on ONE straight horizontal axis,
+  // vertically centred (align-items: center). No staggered
+  // offsets: the toggle and the RPE group sit on the same
+  // axis as the inputs, not on a second line.
   const renderNormalSet = (s, i) => {
     return (
       <div key={s._id || i} style={styles.setRow}>
@@ -727,6 +779,9 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
               style={styles.setInput}
             />
           )}
+          {isBilateral && (
+            <SideToggle side={s.side || 'B'} onChange={(v) => updateSet(i, 'side', v)} />
+          )}
           {renderRpe(s, i)}
           <button
             type="button"
@@ -738,11 +793,6 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
             <X size={16} strokeWidth={2.2} />
           </button>
         </div>
-        {isBilateral && (
-          <div style={styles.setSecondLine}>
-            <SideToggle side={s.side || 'B'} onChange={(v) => updateSet(i, 'side', v)} />
-          </div>
-        )}
       </div>
     )
   }
@@ -801,7 +851,11 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         <div style={styles.infoCard}>
           {!isCardio && (
             <div style={styles.infoCol}>
-              <RestTimer exercise={exercise} startSignal={restTimerKey} />
+              {/* Keyed by exercise so the timer state (including
+                  the auto-start) resets when the form opens for
+                  another exercise — the component is reused
+                  between /gym/log/:exerciseId pages. */}
+              <RestTimer key={exerciseId} exercise={exercise} startSignal={restTimerKey} initialSeconds={autoStartSeconds} />
             </div>
           )}
           {!isCardio && exercise && (lastSets?.length > 0 || lastDuration) && (
@@ -1177,12 +1231,12 @@ const styles = {
   },
   setHeaderCell: { width: 44, textAlign: 'center', flexShrink: 0 },
   setRow: { display: 'flex', flexDirection: 'column', gap: 4 },
-  setInputs: { display: 'flex', gap: 4, alignItems: 'center' },
+  setInputs: { display: 'flex', gap: 3, alignItems: 'center' },
   setIndex: {
-    width: 16, textAlign: 'center', flexShrink: 0, fontSize: 13, color: 'var(--muted)',
+    width: 14, textAlign: 'center', flexShrink: 0, fontSize: 13, color: 'var(--muted)',
   },
   setInput: {
-    width: 44, flexShrink: 0, padding: '6px 2px', borderRadius: 8, fontSize: 16,
+    flex: 1, minWidth: 28, width: 0, padding: '6px 2px', borderRadius: 8, fontSize: 16,
     border: '1px solid var(--border-soft)', outline: 'none', textAlign: 'center',
     background: 'var(--surface)', color: 'var(--text)', fontFamily: 'inherit',
   },
@@ -1194,23 +1248,22 @@ const styles = {
   removeButton: {
     width: 24, height: 28, border: 'none', borderRadius: 8, background: 'transparent',
     cursor: 'pointer', color: 'var(--muted)', display: 'flex', alignItems: 'center',
-    justifyContent: 'center', flexShrink: 0, marginInlineStart: 'auto',
+    justifyContent: 'center', flexShrink: 0,
   },
   removeButtonDisabled: { opacity: 0.2, cursor: 'default' },
   // Difficulty control, inline on the set row: 4 icon-only
-  // buttons (28px) in the set's level colours when selected.
-  // The second line (bilateral side toggle) is indented under
-  // the inputs; the bilateral-sync RPE line uses production's
-  // own indent (38px).
+  // buttons (24px) in the set's level colours when selected.
+  // The bilateral-sync RPE line uses production's own indent
+  // (38px); the bilateral side toggle sits on the same line
+  // as the inputs (compact segments), not on a second line.
   rpeInline: { display: 'flex', gap: 2, flexShrink: 0 },
   rpeInlineButton: {
-    width: 28, height: 28, padding: 0, borderRadius: 8, flexShrink: 0,
+    width: 24, height: 24, padding: 0, borderRadius: 8, flexShrink: 0,
     border: '1.5px solid var(--border-soft)', background: 'transparent',
     cursor: 'pointer', color: 'var(--muted)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   rpeInlineButtonDisabled: { opacity: 0.25, cursor: 'default' },
-  setSecondLine: { display: 'flex', paddingInlineStart: 20 },
   rpeSyncLine: { display: 'flex', paddingInlineStart: 38 },
   addSetButton: {
     padding: '8px 0', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
@@ -1238,7 +1291,7 @@ const styles = {
     background: 'var(--surface)', border: '1px solid var(--border-soft)', borderRadius: 8, padding: 2,
   },
   sideButton: {
-    padding: '4px 7px', borderRadius: 6, fontSize: 11, fontWeight: 700,
+    padding: '3px 4px', borderRadius: 6, fontSize: 10, fontWeight: 700,
     border: 'none', background: 'transparent', cursor: 'pointer',
     color: 'var(--muted)', fontFamily: 'inherit',
   },
