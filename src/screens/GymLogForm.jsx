@@ -131,6 +131,7 @@ const TYPE_LABEL_KEYS = {
 }
 const BODY_LABEL_KEYS = {
   warmup: 'gym.type.warmup',
+  cooldown: 'gym.type.cooldown',
   chest: 'gym.body.chest',
   back: 'gym.body.back',
   legs: 'gym.body.legs',
@@ -176,7 +177,10 @@ const emptySet = (exercise) => ({
   reps_l: '',
   reps_r: '',
   kg: '',
-  secs: 0,
+  // Timed sets start at the exercise's planned hold
+  // (defaultSecs — the cool-down stretches carry 30/45s);
+  // other timed exercises start at 0 and take the stopwatch.
+  secs: exercise?.timed ? (exercise.defaultSecs || 0) : 0,
   rpe: null,
   side: 'B',
 })

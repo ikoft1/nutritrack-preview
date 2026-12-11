@@ -4,25 +4,27 @@
  * Mirrors production's GymPage 'pick' view (src/pages/GymPage.jsx):
  * search box, exercise rows, custom-exercise entry. Extended
  * with the two things the user asked for: a training-type filter
- * (weights, bands, bodyweight, aerobic, anaerobic, warm-up) and
+ * (weights, bands, bodyweight, aerobic, anaerobic, warm-up,
+ * cool-down) and
  * the exercise's own equipment icon next to its name, with the
  * body-part label as text (the production pattern). Organisation (the user's call was
  * "do it your best way"): the list is grouped into sections by
  * body part — chest, back, legs, shoulders, arms, core, cardio,
- * warm-up — because that is how a workout is planned ("what do
+ * warm-up, cool-down — because that is how a workout is planned ("what do
  * I train today"), with the type chips as the cross-cutting
  * filter and search for direct lookup. Sections are collapsible
  * and hide entirely when the active filter/search leaves them
- * empty, so all 144 exercises stay reachable without scrolling
+ * empty, so all 156 exercises stay reachable without scrolling
  * a flat list. Production's rows show the MuscleBadge (the
  * body-with-muscles icon) next to the name with the body-part
  * label as text; the preview does the same with the refined
  * MuscleBadge (see src/components/MuscleBadge.jsx) — the icon
  * is the trained muscle itself, cropped around the primary
  * muscle, plus the body-part and training-type labels as text,
- * so the icon is never the only signal. Warm-up / cardio rows
- * have no trained muscle, so they fall back to the equipment
- * icon (ExerciseIcon) — production's own fallback chain.
+ * so the icon is never the only signal. Warm-up / cool-down /
+ * cardio rows have no trained muscle, so they fall back to the
+ * equipment icon (ExerciseIcon) — production's own fallback
+ * chain.
  * Exercise names are DATA (production's
  * exercisesDB names) — not i18n keys. The picker is a sub-page
  * of /gym: back goes to the hub, swipe right goes back too.
@@ -56,8 +58,8 @@ import {
 } from 'lucide-react'
 
 // Row icons are the refined MuscleBadge (trained muscle,
-// cropped around the primary muscle); warm-up / cardio rows
-// fall back to the ExerciseIcon equipment illustration.
+// cropped around the primary muscle); warm-up / cool-down /
+// cardio rows fall back to the ExerciseIcon equipment illustration.
 // Section headers carry no icon.
 
 // Quoted key lookups (not template literals) so the parity
@@ -70,11 +72,13 @@ const TYPE_LABEL_KEYS = {
   aerobic: 'gym.type.aerobic',
   anaerobic: 'gym.type.anaerobic',
   warmup: 'gym.type.warmup',
+  cooldown: 'gym.type.cooldown',
 }
-const TYPE_FILTERS = ['all', 'weights', 'bands', 'bodyweight', 'aerobic', 'anaerobic', 'warmup']
+const TYPE_FILTERS = ['all', 'weights', 'bands', 'bodyweight', 'aerobic', 'anaerobic', 'warmup', 'cooldown']
 
 const BODY_LABEL_KEYS = {
   warmup: 'gym.type.warmup',
+  cooldown: 'gym.type.cooldown',
   chest: 'gym.body.chest',
   back: 'gym.body.back',
   legs: 'gym.body.legs',

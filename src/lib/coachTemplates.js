@@ -82,8 +82,11 @@ const HAS_EXPLICIT_MAIN_RE = /κύριο|main|κεντρικ|رئيسي|principa
 // Warm-up names the AI is told to use (production's
 // WARMUP_NAMES): a non-warmup exercise seen while the current
 // section is warmup (and no explicit "Main" header exists)
-// ends the warm-up — the section auto-advances to main.
-const WARMUP_NAMES = ['light cardio warm-up', 'dynamic warm-up', 'foam rolling', 'mobility drills', 'kettlebell halo', 'kettlebell around the world']
+// ends the warm-up — the section auto-advances to main (or to
+// cool-down, when the exercise is a cool-down stretch — see
+// below). Foam Rolling used to be here; it moved to the
+// 'cooldown' category (2026-12-11), so it no longer belongs.
+const WARMUP_NAMES = ['light cardio warm-up', 'dynamic warm-up', 'mobility drills', 'kettlebell halo', 'kettlebell around the world']
 
 // Takes sets/reps/kg/time AND ranges (8-12, 5-8 minutes) from
 // one structured line. Reps keeps the LOWER end, repsMax the
@@ -191,11 +194,17 @@ export function parseWorkoutFromMessage(msgContent) {
       if (best) {
         const ex = best.ex
         // Auto-advance: in "warmup" but the exercise is NOT a
-        // warm-up (nor timed cardio) → the warm-up is over, move
-        // to "main". Needed because the AI does not always write
-        // an explicit "Main" header in weekly programs.
+        // warm-up (nor timed cardio) → the warm-up is over. A
+        // cool-down exercise ends it in the cool-down section,
+        // anything else in "main". Needed because the AI does
+        // not always write an explicit "Main" header in weekly
+        // programs. A cool-down exercise seen while the current
+        // section is "main" (and no explicit Main header
+        // exists) advances to cool-down the same way.
         if (currentSection === 'warmup' && !hasExplicitMain && !WARMUP_NAMES.includes(ex.name.toLowerCase())) {
-          currentSection = 'main'
+          currentSection = ex.category === 'cooldown' ? 'cooldown' : 'main'
+        } else if (currentSection === 'main' && !hasExplicitMain && ex.category === 'cooldown') {
+          currentSection = 'cooldown'
         }
         if (!found.find((f) => f.exercise_id === ex.id && f.section === currentSection)) {
           const p = parseParams(seg, ex) // params from THIS segment, not the whole line
@@ -349,9 +358,9 @@ export const newTemplateId = () => `tpl_${Date.now()}_${templateIdCounter++}`
 // and 12 (EXERCISE NAMES). The AI must use ONLY these exact
 // names so its replies parse back into templates. The lists are
 // built from this preview's exercisesDB (DATA): warm-up = the
-// warmup category, cool-down = production's three names,
-// main = everything else except GPS cardio (production's list
-// has no Outdoor Walk/Run/Cycling either). Section headers are
+// warmup category, cool-down = the cooldown category, main =
+// everything else except GPS cardio (production's list has no
+// Outdoor Walk/Run/Cycling either). Section headers are
 // localized to the user's language; unknown languages fall back
 // to English.
 const PROGRAM_TEXT = {
@@ -367,7 +376,7 @@ export function coachProgramInstructions(lang) {
   const headers = SECTION_HEADERS[lang] || SECTION_HEADERS.en
   const text = PROGRAM_TEXT[lang] || PROGRAM_TEXT.en
   const warmupNames = EXERCISES.filter((ex) => ex.category === 'warmup').map((ex) => ex.name).join(', ')
-  const cooldownNames = ['Cool-down Stretch', 'Static Stretching', 'Foam Rolling'].join(', ')
-  const mainNames = EXERCISES.filter((ex) => ex.category !== 'warmup' && !ex.gps).map((ex) => ex.name).join(', ')
+  const cooldownNames = EXERCISES.filter((ex) => ex.category === 'cooldown').map((ex) => ex.name).join(', ')
+  const mainNames = EXERCISES.filter((ex) => ex.category !== 'warmup' && ex.category !== 'cooldown' && !ex.gps).map((ex) => ex.name).join(', ')
   return `WORKOUT PROGRAMS:\n${text}\n${headers.warmup}: ${warmupNames}\n${headers.cooldown}: ${cooldownNames}\n${headers.main}: ${mainNames}`
 }

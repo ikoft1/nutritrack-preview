@@ -103,6 +103,7 @@ const EXAMPLE_SETS = EXAMPLE_WORKOUTS.reduce((n, w) => n + w.sets.length, 0)
 // check sees every key as a literal string.
 const BODY_LABEL_KEYS = {
   warmup: 'gym.type.warmup',
+  cooldown: 'gym.type.cooldown',
   chest: 'gym.body.chest',
   back: 'gym.body.back',
   legs: 'gym.body.legs',

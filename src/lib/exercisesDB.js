@@ -3,19 +3,24 @@
  *
  * Ported from production: src/lib/exercisesDB.js (v1.6.5, 144
  * exercises) + the rest defaults from src/pages/GymPage.jsx.
+ * Preview-only addition (2026-12-11, his call): a 'cooldown'
+ * category with 12 recovery stretches, so the preview has 156
+ * exercises; the 3 stretch rows that lived under warmup moved
+ * there too. Stretches carry defaultSecs — the planned hold in
+ * seconds, pre-filled as the first timed set in the form.
  * The muscle mapping (muscleOf.js) is NOT ported — the trained
  * body part is the exercise's category, and the icon is its
  * `icon` field (see src/components/ExerciseIcon.jsx). Same
  * shape everywhere: id, English name (DATA — never an i18n key),
  * category, type, met, icon, noKg, timed, bilateral,
- * bilateralSync, secPerRep, needsSpeed, epoc, gps. Two
- * preview-only additions:
+ * bilateralSync, secPerRep, needsSpeed, epoc, gps, defaultSecs.
+ * Preview-only additions:
  *  - trainingTypeOf(): production stores bands as type
  *    'bodyweight' with icon 'band'; the picker filters by
  *    training type, so bands get their own type here (derived
  *    from the icon, so the ported rows stay byte-identical).
  *    Aerobic = cardio type; anaerobic = all resistance work
- *    (weights, bands, bodyweight) outside warm-up.
+ *    (weights, bands, bodyweight) outside warm-up and cool-down.
  *  - The `icon` field of each exercise is the key of its
  *    equipment illustration in src/components/ExerciseIcon.jsx
  *    (refined duotone SVGs, same keys as production).
@@ -26,17 +31,35 @@
  */
 
 export const EXERCISE_CATEGORIES = [
-  'warmup', 'chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio',
+  'warmup', 'chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio', 'cooldown',
 ]
 
 export const EXERCISES = [
-  // ===== WARM-UP & STRETCHING =====
+  // ===== WARM-UP =====
   { id: 'dynamic_warmup',      name: 'Dynamic Warm-up',       category: 'warmup', type: 'bodyweight', met: 3.5, icon: 'bodyweight', noKg: true, timed: true },
-  { id: 'foam_rolling',        name: 'Foam Rolling',          category: 'warmup', type: 'bodyweight', met: 2.5, icon: 'bodyweight', noKg: true, timed: true },
-  { id: 'static_stretching',   name: 'Static Stretching',     category: 'warmup', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true },
   { id: 'mobility_drills',     name: 'Mobility Drills',       category: 'warmup', type: 'bodyweight', met: 3.0, icon: 'bodyweight', noKg: true, timed: true },
   { id: 'light_cardio_warmup', name: 'Light Cardio Warm-up',  category: 'warmup', type: 'bodyweight', met: 4.0, icon: 'treadmill',  noKg: true, timed: true },
-  { id: 'cooldown_stretch',    name: 'Cool-down Stretch',     category: 'warmup', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true },
+
+  // ===== COOL-DOWN & STRETCHING =====
+  // Recovery stretches: timed holds (defaultSecs = the planned
+  // hold, in seconds), bodyweight, no kg. The three that lived
+  // under warmup moved here (2026-12-11, his call). Cat-Cow is
+  // the exception: a dynamic move, reps-based, not a hold.
+  { id: 'foam_rolling',                name: 'Foam Rolling',                 category: 'cooldown', type: 'bodyweight', met: 2.5, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'static_stretching',           name: 'Static Stretching',            category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'cooldown_stretch',            name: 'Cool-down Stretch',            category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'childs_pose',                 name: "Child's Pose",                 category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'standing_quad_stretch',       name: 'Standing Quad Stretch',        category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'seated_hamstring_stretch',    name: 'Seated Hamstring Stretch',     category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'pigeon_stretch',              name: 'Pigeon Stretch',               category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 45 },
+  { id: 'doorway_pec_stretch',         name: 'Doorway Pec Stretch',          category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'cross_body_shoulder_stretch', name: 'Cross-Body Shoulder Stretch',  category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'overhead_triceps_stretch',    name: 'Overhead Triceps Stretch',     category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'standing_calf_stretch',       name: 'Standing Calf Stretch',        category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
+  { id: 'kneeling_hip_flexor_stretch', name: 'Kneeling Hip Flexor Stretch',  category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 45 },
+  { id: 'butterfly_stretch',           name: 'Butterfly Stretch',            category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 45 },
+  { id: 'cat_cow',                     name: 'Cat-Cow',                      category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, secPerRep: 4 },
+  { id: 'supine_spinal_twist',         name: 'Supine Spinal Twist',          category: 'cooldown', type: 'bodyweight', met: 2.3, icon: 'bodyweight', noKg: true, timed: true, defaultSecs: 30 },
 
   // ===== CHEST =====
   { id: 'bench_press',            name: 'Bench Press',              category: 'chest',     type: 'free_weight', met: 5.0, icon: 'barbell_bench' },
@@ -214,12 +237,13 @@ export const searchExercises = (query) => {
 // stores bands as type 'bodyweight' with icon 'band'; the type
 // is derived from the icon so the ported rows stay identical.
 // Aerobic is cardio; anaerobic is all resistance work outside
-// warm-up (weights, bands, bodyweight strength).
-export const TRAINING_TYPES = ['weights', 'bands', 'bodyweight', 'aerobic', 'anaerobic', 'warmup']
+// warm-up and cool-down (weights, bands, bodyweight strength).
+export const TRAINING_TYPES = ['weights', 'bands', 'bodyweight', 'aerobic', 'anaerobic', 'warmup', 'cooldown']
 
 export function trainingTypeOf(ex) {
   if (!ex) return 'bodyweight'
   if (ex.category === 'warmup') return 'warmup'
+  if (ex.category === 'cooldown') return 'cooldown'
   if (ex.icon === 'band') return 'bands'
   if (ex.type === 'cardio') return 'aerobic'
   if (ex.type === 'free_weight' || ex.type === 'machine') return 'weights'
@@ -229,7 +253,7 @@ export function trainingTypeOf(ex) {
 export function matchesTrainingType(ex, type) {
   if (type === 'all') return true
   if (type === 'anaerobic') {
-    return ex.category !== 'warmup' && ex.type !== 'cardio'
+    return ex.category !== 'warmup' && ex.category !== 'cooldown' && ex.type !== 'cardio'
   }
   return trainingTypeOf(ex) === type
 }

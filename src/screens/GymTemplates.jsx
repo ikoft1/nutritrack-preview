@@ -58,12 +58,14 @@ import {
 } from 'lucide-react'
 
 // ---- sections (production's SECTION_ORDER / inferSection) ----
-// warmup: category warmup; cooldown: stretch / cool-down / foam
-// roll by name; everything else is main. Missing section → main.
+// warmup: category warmup; cooldown: category cooldown (or a
+// stretch / cool-down / foam-roll name, for hand-built rows);
+// everything else is main. Missing section → main.
 export const SECTION_ORDER = ['warmup', 'main', 'cooldown']
 export const getSection = (ex) => (SECTION_ORDER.includes(ex?.section) ? ex.section : 'main')
 export const inferSection = (ex) => {
   if (ex?.category === 'warmup') return 'warmup'
+  if (ex?.category === 'cooldown') return 'cooldown'
   if (/stretch|cool.?down|foam roll/i.test(ex?.name || '')) return 'cooldown'
   return 'main'
 }
@@ -79,6 +81,7 @@ const SECTION_ICONS = { warmup: Flame, main: Dumbbell, cooldown: Snowflake }
 const SECTION_COLORS = { warmup: 'var(--danger)', main: 'var(--purple)', cooldown: 'var(--green)' }
 const CATEGORY_LABEL_KEYS = {
   warmup: 'gym.type.warmup',
+  cooldown: 'gym.type.cooldown',
   chest: 'gym.body.chest',
   back: 'gym.body.back',
   legs: 'gym.body.legs',
