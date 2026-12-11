@@ -46,17 +46,12 @@
   --tint-sky: #d8e4f5;
   --tint-purple: #e9d5ff;
   --tint-red: #fde8e8;
-  /* Muscle colours (Gym) — one vivid hue per body part, used for
-     the muscle-icon glyph on its pale tile (CATEGORY_TINT).
-     Light values are saturated; dark values are lightened. */
-  --muscle-chest: #dc2626;
-  --muscle-back: #2563eb;
-  --muscle-legs: #65a30d;
-  --muscle-shoulders: #7c3aed;
-  --muscle-arms: #db2777;
-  --muscle-core: #0d9488;
-  --muscle-cardio: #0284c7;
-  --muscle-warmup: #ea580c;
+  /* Gym exercise icons (duotone SVGs) — the accent is the purple used
+     for the icon strokes/solid shapes; --icon-base is the pale fill of
+     the base shapes, dark enough to read against the card in both
+     themes (production's near-white --border-soft vanished on white). */
+  --purple: #534AB7;
+  --icon-base: #d8d8e4;
   --danger-text: #dc2626;
   --warning-text: #b45309;
   --disabled-bg: #c9cdc4;
@@ -108,14 +103,8 @@
   --tint-sky: #1d2c46;
   --tint-purple: #2e2247;
   --tint-red: #3d1f1f;
-  --muscle-chest: #f87171;
-  --muscle-back: #60a5fa;
-  --muscle-legs: #a3e635;
-  --muscle-shoulders: #a78bfa;
-  --muscle-arms: #f472b6;
-  --muscle-core: #2dd4bf;
-  --muscle-cardio: #38bdf8;
-  --muscle-warmup: #fb923c;
+  --purple: #9d97e8;
+  --icon-base: #3a4150;
   --danger-text: #f87171;
   --warning-text: #f0b45c;
   --disabled-bg: #3a3f3a;

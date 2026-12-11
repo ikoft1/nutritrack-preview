@@ -2,38 +2,28 @@
  * exercisesDB.js — goNutriTrack · exercise database (preview port)
  *
  * Ported from production: src/lib/exercisesDB.js (v1.6.5, 144
- * exercises) + src/lib/muscleOf.js (muscle mapping) + the rest
- * defaults from src/pages/GymPage.jsx. Same shape everywhere:
- * id, English name (DATA — never an i18n key), category, type,
- * met, icon, noKg, timed, bilateral, bilateralSync, secPerRep,
- * needsSpeed, epoc, gps. Two preview-only additions:
+ * exercises) + the rest defaults from src/pages/GymPage.jsx.
+ * The muscle mapping (muscleOf.js) is NOT ported — the trained
+ * body part is the exercise's category, and the icon is its
+ * `icon` field (see src/components/ExerciseIcon.jsx). Same
+ * shape everywhere: id, English name (DATA — never an i18n key),
+ * category, type, met, icon, noKg, timed, bilateral,
+ * bilateralSync, secPerRep, needsSpeed, epoc, gps. Two
+ * preview-only additions:
  *  - trainingTypeOf(): production stores bands as type
  *    'bodyweight' with icon 'band'; the picker filters by
  *    training type, so bands get their own type here (derived
  *    from the icon, so the ported rows stay byte-identical).
  *    Aerobic = cardio type; anaerobic = all resistance work
  *    (weights, bands, bodyweight) outside warm-up.
- *  - CATEGORY_TINT: the pale tile colour per body part.
- *  - MUSCLE_ICON / muscleVisualFor(): the distinctive muscle
- *    icon per exercise — primary muscle first (from the mapping
- *    below), category fallback; CATEGORY_MUSCLE_COLOR is the
- *    vivid per-body-part icon colour (theme-aware variables).
- *    The tile is always tint background + vivid glyph, so the
- *    trained muscle reads at a glance in light and dark theme.
+ *  - The `icon` field of each exercise is the key of its
+ *    equipment illustration in src/components/ExerciseIcon.jsx
+ *    (refined duotone SVGs, same keys as production).
+ *    Unknown/missing keys render ExerciseIcon's '?' fallback.
  * Production cardio names carry a map emoji (Outdoor Walk);
  * the emoji is stripped here — the preview has no emojis.
  * Calorie helpers are production's formulas, unchanged.
  */
-import {
-  Shirt,
-  ChevronsUp,
-  PersonStanding,
-  Footprints,
-  Dumbbell,
-  Target,
-  Activity,
-  Flame,
-} from 'lucide-react'
 
 export const EXERCISE_CATEGORIES = [
   'warmup', 'chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio',
@@ -242,236 +232,6 @@ export function matchesTrainingType(ex, type) {
     return ex.category !== 'warmup' && ex.type !== 'cardio'
   }
   return trainingTypeOf(ex) === type
-}
-
-// Pale tile colour per body part (CSS variables from globals.css).
-export const CATEGORY_TINT = {
-  warmup: 'var(--tint-amber)',
-  chest: 'var(--tint-blue)',
-  back: 'var(--tint-purple)',
-  legs: 'var(--tint-green)',
-  shoulders: 'var(--tint-sky)',
-  arms: 'var(--tint-food)',
-  core: 'var(--tint-fiber)',
-  cardio: 'var(--tint-mint)',
-}
-
-// Vivid icon colour per body part (theme-aware variables from
-// globals.css) — one hue per body part, consistent everywhere.
-export const CATEGORY_MUSCLE_COLOR = {
-  warmup: 'var(--muscle-warmup)',
-  chest: 'var(--muscle-chest)',
-  back: 'var(--muscle-back)',
-  legs: 'var(--muscle-legs)',
-  shoulders: 'var(--muscle-shoulders)',
-  arms: 'var(--muscle-arms)',
-  core: 'var(--muscle-core)',
-  cardio: 'var(--muscle-cardio)',
-}
-
-// Distinctive muscle icon per primary muscle (lucide). Chosen so
-// the glyph itself reads as the trained muscle: Shirt is the
-// torso (chest), ChevronsUp the raised shoulders (deltoids),
-// PersonStanding the back, Footprints the legs, Dumbbell the
-// arms (curl / pushdown), Target the core.
-const MUSCLE_ICON = {
-  chest: Shirt,
-  front_deltoids: ChevronsUp,
-  back_deltoids: ChevronsUp,
-  upper_back: PersonStanding,
-  lower_back: PersonStanding,
-  trapezius: PersonStanding,
-  quadriceps: Footprints,
-  hamstring: Footprints,
-  gluteal: Footprints,
-  calves: Footprints,
-  abductors: Footprints,
-  abductor: Footprints,
-  biceps: Dumbbell,
-  triceps: Dumbbell,
-  forearm: Dumbbell,
-  abs: Target,
-  obliques: Target,
-}
-
-// Category fallback icon (warm-up / cardio have no muscle
-// mapping; custom exercises have no exercise at all).
-export const CATEGORY_ICON = {
-  warmup: Flame,
-  chest: Shirt,
-  back: PersonStanding,
-  legs: Footprints,
-  shoulders: ChevronsUp,
-  arms: Dumbbell,
-  core: Target,
-  cardio: Activity,
-}
-
-// The muscle visual for one exercise: { Icon, tint, color }.
-// Icon comes from the primary muscle, colour + tile from the
-// body-part category, so the same exercise always shows the
-// same tile in the hub, the picker and the form. Custom (no
-// exercise) falls back to a neutral Dumbbell.
-export function muscleVisualFor(exercise) {
-  if (!exercise) return { Icon: Dumbbell, tint: 'var(--surface)', color: 'var(--muted)' }
-  const muscles = muscleOf(exercise)
-  const Icon = (muscles.length > 0 && MUSCLE_ICON[muscles[0]])
-    || CATEGORY_ICON[exercise.category]
-    || Dumbbell
-  return {
-    Icon,
-    tint: CATEGORY_TINT[exercise.category] || 'var(--surface)',
-    color: CATEGORY_MUSCLE_COLOR[exercise.category] || 'var(--muted)',
-  }
-}
-
-// Muscle mapping — ported from production's muscleOf.js.
-// Primary muscle first. Warm-up / cardio have no mapping
-// (the picker falls back to the body-part icon instead).
-const EXERCISE_MUSCLES = {
-  bench_press: ['chest', 'front_deltoids', 'triceps'],
-  incline_bench_press: ['chest', 'front_deltoids', 'triceps'],
-  dumbbell_bench_press: ['chest', 'front_deltoids', 'triceps'],
-  chest_press_machine: ['chest', 'triceps'],
-  dumbbell_fly: ['chest', 'front_deltoids'],
-  cable_crossover: ['chest', 'front_deltoids'],
-  pec_deck: ['chest'],
-  push_ups: ['chest', 'triceps', 'front_deltoids'],
-  incline_chest_machine: ['chest', 'front_deltoids'],
-  pectoral_machine: ['chest'],
-  chest_fly_machine: ['chest'],
-  lat_pulldown: ['upper_back', 'biceps'],
-  seated_cable_row: ['upper_back', 'biceps'],
-  pull_ups: ['upper_back', 'biceps'],
-  barbell_row: ['upper_back', 'biceps'],
-  dumbbell_row: ['upper_back', 'biceps'],
-  deadlift: ['lower_back', 'gluteal', 'hamstring'],
-  t_bar_row: ['upper_back', 'biceps'],
-  back_extension: ['lower_back'],
-  upper_back_machine: ['upper_back'],
-  low_row_machine: ['upper_back', 'biceps'],
-  assisted_pull_ups: ['upper_back', 'biceps'],
-  squat: ['quadriceps', 'gluteal'],
-  leg_press: ['quadriceps', 'gluteal'],
-  leg_extension: ['quadriceps'],
-  leg_curl: ['hamstring'],
-  romanian_deadlift: ['hamstring', 'gluteal'],
-  lunges: ['quadriceps', 'gluteal'],
-  bulgarian_split_squat: ['quadriceps', 'gluteal'],
-  calf_raise_machine: ['calves'],
-  hip_thrust: ['gluteal', 'hamstring'],
-  smith_machine_squat: ['quadriceps', 'gluteal'],
-  hip_abduction: ['abductors'],
-  goblet_squat: ['quadriceps', 'gluteal'],
-  leg_abductor: ['abductors'],
-  leg_adductor: ['abductor'],
-  glute_machine: ['gluteal'],
-  seated_calf_raise: ['calves'],
-  hack_squat_machine: ['quadriceps', 'gluteal'],
-  overhead_press: ['front_deltoids', 'triceps'],
-  dumbbell_shoulder_press: ['front_deltoids', 'triceps'],
-  lateral_raise: ['front_deltoids'],
-  front_raise: ['front_deltoids'],
-  rear_delt_fly: ['back_deltoids'],
-  shoulder_press_machine: ['front_deltoids', 'triceps'],
-  face_pull: ['back_deltoids', 'trapezius'],
-  shrugs: ['trapezius'],
-  cable_lateral_raise: ['front_deltoids'],
-  rear_delt_machine: ['back_deltoids'],
-  upright_row: ['front_deltoids', 'trapezius'],
-  barbell_curl: ['biceps'],
-  dumbbell_curl: ['biceps'],
-  hammer_curl: ['biceps', 'forearm'],
-  preacher_curl: ['biceps'],
-  triceps_pushdown: ['triceps'],
-  overhead_triceps_ext: ['triceps'],
-  skull_crushers: ['triceps'],
-  dips: ['triceps', 'chest'],
-  arm_extension_machine: ['triceps'],
-  arm_curl_machine: ['biceps'],
-  cable_curl: ['biceps'],
-  triceps_dip_machine: ['triceps'],
-  concentration_curl: ['biceps'],
-  incline_dumbbell_curl: ['biceps'],
-  dumbbell_kickback: ['triceps'],
-  crunches: ['abs'],
-  plank: ['abs'],
-  leg_raises: ['abs'],
-  russian_twist: ['obliques', 'abs'],
-  cable_crunch: ['abs'],
-  ab_machine_crunch: ['abs'],
-  roman_chair: ['lower_back'],
-  hanging_leg_raise: ['abs'],
-  decline_crunch: ['abs'],
-  woodchop_cable: ['obliques', 'abs'],
-  dumbbell_side_bend: ['obliques'],
-  weighted_crunch: ['abs'],
-  dumbbell_woodchop: ['obliques', 'abs'],
-  superman: ['lower_back'],
-  bird_dog: ['lower_back', 'abs'],
-  kb_swing: ['gluteal', 'hamstring', 'lower_back'],
-  kb_deadlift: ['gluteal', 'hamstring', 'lower_back'],
-  kb_racked_lunge: ['quadriceps', 'gluteal'],
-  kb_row: ['upper_back', 'biceps'],
-  kb_clean_press: ['front_deltoids', 'triceps', 'trapezius'],
-  kb_press: ['front_deltoids', 'triceps'],
-  kb_snatch: ['front_deltoids', 'trapezius', 'triceps'],
-  kb_get_up: ['abs', 'obliques', 'front_deltoids'],
-  kb_windmill: ['obliques', 'abs'],
-  kb_farmers_carry: ['trapezius', 'forearm', 'abs'],
-  kb_front_squat: ['quadriceps', 'gluteal'],
-  kb_thruster: ['quadriceps', 'gluteal', 'front_deltoids'],
-  kb_sumo_deadlift: ['gluteal', 'hamstring', 'quadriceps'],
-  kb_calf_raise: ['calves'],
-  kb_clean: ['gluteal', 'hamstring', 'trapezius'],
-  kb_suitcase_dl: ['gluteal', 'hamstring', 'obliques'],
-  kb_push_press: ['front_deltoids', 'triceps', 'trapezius'],
-  kb_high_pull: ['front_deltoids', 'trapezius', 'back_deltoids'],
-  kb_halo: ['front_deltoids', 'trapezius'],
-  kb_renegade_row: ['upper_back', 'biceps', 'abs'],
-  kb_curl: ['biceps'],
-  kb_triceps_ext: ['triceps'],
-  kb_around_world: ['obliques', 'abs'],
-  kb_figure_8: ['obliques', 'abs'],
-  kb_floor_press: ['chest', 'triceps', 'front_deltoids'],
-  kb_floor_fly: ['chest', 'front_deltoids'],
-  kb_pullover: ['chest', 'upper_back'],
-  kb_bent_row: ['upper_back', 'biceps'],
-  kb_gorilla_row: ['upper_back', 'biceps'],
-  band_chest_press: ['chest', 'triceps', 'front_deltoids'],
-  band_fly: ['chest', 'front_deltoids'],
-  band_row: ['upper_back', 'biceps'],
-  band_lat_pulldown: ['upper_back', 'biceps'],
-  band_pull_apart: ['back_deltoids', 'upper_back'],
-  band_face_pull: ['back_deltoids', 'trapezius'],
-  band_overhead_press: ['front_deltoids', 'triceps'],
-  band_lateral_raise: ['front_deltoids'],
-  band_upright_row: ['front_deltoids', 'trapezius'],
-  band_curl: ['biceps'],
-  band_triceps_pushdown: ['triceps'],
-  band_triceps_ext: ['triceps'],
-  band_squat: ['quadriceps', 'gluteal'],
-  band_rdl: ['hamstring', 'gluteal'],
-  band_glute_bridge: ['gluteal', 'hamstring'],
-  band_leg_curl: ['hamstring'],
-  band_lateral_walk: ['abductors', 'gluteal'],
-  band_woodchop: ['obliques', 'abs'],
-  band_pallof_press: ['obliques', 'abs'],
-}
-
-const CATEGORY_FALLBACK = {
-  chest: ['chest'],
-  back: ['upper_back'],
-  legs: ['quadriceps'],
-  shoulders: ['front_deltoids'],
-  arms: ['biceps'],
-  core: ['abs'],
-}
-
-export function muscleOf(exercise) {
-  if (!exercise) return []
-  if (exercise.id && EXERCISE_MUSCLES[exercise.id]) return EXERCISE_MUSCLES[exercise.id]
-  return CATEGORY_FALLBACK[exercise.category] || []
 }
 
 // Rest defaults per body part — from production's GymPage.

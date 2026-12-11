@@ -5,8 +5,8 @@
  * search box, exercise rows, custom-exercise entry. Extended
  * with the two things the user asked for: a training-type filter
  * (weights, bands, bodyweight, aerobic, anaerobic, warm-up) and
- * a body-part icon next to every exercise (from the muscle
- * mapping in exercisesDB.js). Organisation (the user's call was
+ * the exercise's own equipment icon next to its name, with the
+ * body-part label as text (the production pattern). Organisation (the user's call was
  * "do it your best way"): the list is grouped into sections by
  * body part — chest, back, legs, shoulders, arms, core, cardio,
  * warm-up — because that is how a workout is planned ("what do
@@ -14,15 +14,14 @@
  * filter and search for direct lookup. Sections are collapsible
  * and hide entirely when the active filter/search leaves them
  * empty, so all 144 exercises stay reachable without scrolling
- * a flat list. Production's MuscleBadge is a body-model crop
- * and its rows all share one generic icon; the preview instead
- * shows the distinctive muscle icon of each exercise's primary
- * muscle (muscleVisualFor in exercisesDB.js — Shirt for chest,
- * PersonStanding for back, Footprints for legs, ChevronsUp for
- * shoulders, Dumbbell for arms, Target for core) on a bigger
- * colour-coded tile (one vivid hue per body part, same in the
- * hub and the form), plus the body-part and training-type
- * labels as text, so the icon is never the only signal. Exercise names are DATA (production's
+ * a flat list. Production's rows show its ExerciseIcon
+ * illustration next to the name with the body-part label as
+ * text; the preview does the same with the refined ExerciseIcon
+ * SVGs (see src/components/ExerciseIcon.jsx) — the icon is the
+ * equipment itself (barbell, dumbbell, cable, kettlebell...),
+ * rendered bare with no coloured tile behind it, plus the
+ * body-part and training-type labels as text, so the icon is
+ * never the only signal. Exercise names are DATA (production's
  * exercisesDB names) — not i18n keys. The picker is a sub-page
  * of /gym: back goes to the hub, swipe right goes back too.
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
@@ -37,11 +36,8 @@ import {
   searchExercises,
   matchesTrainingType,
   trainingTypeOf,
-  CATEGORY_TINT,
-  CATEGORY_MUSCLE_COLOR,
-  CATEGORY_ICON,
-  muscleVisualFor,
 } from '../lib/exercisesDB'
+import ExerciseIcon from '../components/ExerciseIcon'
 import {
   Home,
   BarChart3,
@@ -55,10 +51,8 @@ import {
   Timer,
 } from 'lucide-react'
 
-// Muscle icons come from exercisesDB.js (muscleVisualFor):
-// the icon of the exercise's primary muscle, on its pale tint
-// tile with the vivid per-body-part colour. Section headers use
-// the category icon (CATEGORY_ICON) with the same colours.
+// Row icons are the refined ExerciseIcon SVGs (equipment per
+// exercise, bare — no tile). Section headers carry no icon.
 
 // Quoted key lookups (not template literals) so the parity
 // check sees every key as a literal string.
@@ -159,7 +153,6 @@ export default function GymPicker() {
       {/* Sections by body part, collapsible, hidden when empty. */}
       <div style={styles.sections}>
         {sections.map(({ cat, items }) => {
-          const Icon = CATEGORY_ICON[cat]
           const isCollapsed = !!collapsed[cat]
           return (
             <section key={cat}>
@@ -169,9 +162,6 @@ export default function GymPicker() {
                 onClick={() => toggleSection(cat)}
                 aria-expanded={!isCollapsed}
               >
-                <span style={{ ...styles.sectionTile, background: CATEGORY_TINT[cat], color: CATEGORY_MUSCLE_COLOR[cat] }} aria-hidden="true">
-                  <Icon size={21} strokeWidth={2.2} />
-                </span>
                 <span style={styles.sectionTitle}>{t(BODY_LABEL_KEYS[cat])}</span>
                 <span style={styles.sectionCount}>{items.length}</span>
                 <ChevronDown
@@ -183,8 +173,6 @@ export default function GymPicker() {
               {!isCollapsed && (
                 <div style={styles.rows}>
                   {items.map((ex) => {
-                    const visual = muscleVisualFor(ex)
-                    const RowIcon = visual.Icon
                     return (
                       <button
                         key={ex.id}
@@ -192,9 +180,7 @@ export default function GymPicker() {
                         style={styles.row}
                         onClick={() => navigate(`/gym/log/${ex.id}`)}
                       >
-                        <span style={{ ...styles.rowTile, background: visual.tint, color: visual.color }} aria-hidden="true">
-                          <RowIcon size={22} strokeWidth={2.1} />
-                        </span>
+                        <ExerciseIcon icon={ex.icon} size={40} />
                         <span style={styles.rowMain}>
                           <span style={styles.rowName}>{ex.name}</span>
                           <span style={styles.rowSub}>
@@ -317,10 +303,6 @@ const styles = {
     padding: '2px 0', border: 'none', background: 'transparent',
     cursor: 'pointer', textAlign: 'start', color: 'var(--text)', font: 'inherit',
   },
-  sectionTile: {
-    width: 38, height: 38, borderRadius: 11, flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-  },
   sectionTitle: { flex: 1, fontSize: 16, fontWeight: 800 },
   sectionCount: {
     fontSize: 12, fontWeight: 700, color: 'var(--muted)',
@@ -333,10 +315,6 @@ const styles = {
     padding: '10px 12px', borderRadius: 12, cursor: 'pointer', textAlign: 'start',
     border: '1px solid var(--border-soft)', background: 'var(--card-bg)',
     color: 'var(--text)', font: 'inherit',
-  },
-  rowTile: {
-    width: 44, height: 44, borderRadius: 13, flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   rowMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 },
   rowName: { fontSize: 15, fontWeight: 700 },

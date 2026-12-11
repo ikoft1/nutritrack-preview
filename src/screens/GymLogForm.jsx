@@ -16,22 +16,26 @@
  * Differences from production, all deliberate: (1) no emojis —
  * difficulty is the redesign's own 4-level scale (Leaf/Εύκολο
  * green, Gauge/Μέτριο amber, Flame/Δύσκολο orange-red, Zap/
- * Πολύ δύσκολο red — same RPE values, icon + colour + label
- * per level, tappable per set); intensity uses
+ * Πολύ δύσκολο red — same RPE values, icon + colour per level,
+ * tappable per set) as a compact icon-only group ON the set row
+ * itself, on the same line as the reps/kg inputs (production's
+ * pattern: [# reps kg (side) RPE ×]); intensity uses
  * Footprints/Activity/Wind/Flame; (2) typed inputs follow the
  * preview's draft-on-focus rule (raw string while typing,
  * parse + clamp + comma-format only on blur) instead of
  * production's type="number" inputs — the same bug class that
- * broke WHR typing (105 became 10,0); (3) the difficulty scale
- * sits on its own line under the inputs of every set, so the
- * row cannot overflow at 360px; (4) the rest timer has no
+ * broke WHR typing (105 became 10,0); (3) the RPE group sits
+ * on the set row, so it takes no extra vertical space;
+ * bilateral rows move the side toggle to a second line and
+ * bilateral-sync rows indent the RPE group under the inputs
+ * (production's own layout), so the row cannot overflow at
+ * 360px; (4) the rest timer has no
  * separate Start button — like production, tapping −15s/+15s
  * starts it and Skip resets it to "Go!"; (5) rest timer and
  * last-time hint share ONE compact frame, side by side,
  * instead of two stacked cards; (6) the header shows the
- * muscle icon of the exercise's primary muscle
- * (muscleVisualFor) on a bigger colour-coded tile next to the
- * name; (7) wake lock is a guarded navigator.wakeLock effect
+ * exercise's own equipment icon (refined ExerciseIcon SVG)
+ * next to the name; (7) wake lock is a guarded navigator.wakeLock effect
  * (production's useWakeLock hook, same behaviour).
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'); exercise names stay DATA.
@@ -48,8 +52,8 @@ import {
   REST_MIN,
   REST_MAX,
   trainingTypeOf,
-  muscleVisualFor,
 } from '../lib/exercisesDB'
+import ExerciseIcon from '../components/ExerciseIcon'
 import { EXAMPLE_WORKOUTS } from './GymScreen'
 import {
   Home,
@@ -398,9 +402,6 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackIcon = isRTL ? ChevronRight : ChevronLeft
-  // Muscle visual: the distinctive icon of the exercise's primary
-  // muscle on its colour-coded tile (custom → neutral Dumbbell).
-  const visual = muscleVisualFor(exercise)
 
   // Unknown exercise id: back to the picker.
   useEffect(() => {
@@ -652,10 +653,13 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
     navigate('/gym')
   }
 
-  // Difficulty scale for one set — the 4 RPE levels as a labelled
-  // segmented control under the set inputs (icon + colour + short
-  // label each; the RPE value recorded is unchanged). Always on
-  // its own line so the labels fit at 360px.
+  // Difficulty control — the 4 RPE levels as compact icon-only
+  // buttons ON the set row, on the same line as the reps/kg
+  // inputs (production's pattern: [# reps kg (side) RPE ×]).
+  // Same values, same function (tap to set the set's RPE, tap
+  // again to clear); the level labels stay in all 6 languages
+  // as the buttons' aria-labels. The group is dimmed until the
+  // set is ready, exactly like the old block was.
   const renderRpe = (s, i) => {
     const ready = isBilateralSync
       ? (parseInt(s.reps_l, 10) > 0 || parseInt(s.reps_r, 10) > 0)
@@ -663,7 +667,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         ? s.secs > 0
         : parseInt(s.reps, 10) > 0 && (noKg || parseNum(s.kg) > 0)
     return (
-      <div style={styles.rpeRow}>
+      <div style={styles.rpeInline}>
         {RPE_OPTIONS.map((opt) => {
           const selected = s.rpe === opt.rpe
           return (
@@ -673,15 +677,14 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
               disabled={!ready}
               onClick={() => pickRpe(i, opt.rpe)}
               style={{
-                ...styles.rpeButton,
+                ...styles.rpeInlineButton,
                 ...(selected ? { borderColor: opt.color, background: opt.bg, color: opt.color } : null),
-                ...(!ready ? styles.rpeButtonDisabled : null),
+                ...(!ready ? styles.rpeInlineButtonDisabled : null),
               }}
               aria-label={`RPE ${opt.rpe} — ${t(opt.labelKey)}`}
               aria-pressed={selected}
             >
               <opt.Icon size={16} strokeWidth={2.2} />
-              <span style={styles.rpeLabel}>{t(opt.labelKey)}</span>
             </button>
           )
         })}
@@ -689,8 +692,10 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
     )
   }
 
-  // One normal (reps/kg) set row — inputs, then the difficulty
-  // scale on its own line below.
+  // One normal (reps/kg) set row — index, reps, kg, the RPE
+  // group and remove, all on one line. Bilateral rows move the
+  // side toggle to a second line (production's own layout) so
+  // the RPE still fits on the first line at 360px.
   const renderNormalSet = (s, i) => {
     return (
       <div key={s._id || i} style={styles.setRow}>
@@ -718,9 +723,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
               style={styles.setInput}
             />
           )}
-          {isBilateral && (
-            <SideToggle side={s.side || 'B'} onChange={(v) => updateSet(i, 'side', v)} />
-          )}
+          {renderRpe(s, i)}
           <button
             type="button"
             style={{ ...styles.removeButton, ...(sets.length === 1 ? styles.removeButtonDisabled : null) }}
@@ -731,7 +734,11 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
             <X size={16} strokeWidth={2.2} />
           </button>
         </div>
-        {renderRpe(s, i)}
+        {isBilateral && (
+          <div style={styles.setSecondLine}>
+            <SideToggle side={s.side || 'B'} onChange={(v) => updateSet(i, 'side', v)} />
+          </div>
+        )}
       </div>
     )
   }
@@ -740,7 +747,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
 
   return (
     <div style={styles.screen}>
-      {/* Header — back + body-part tile + exercise name. */}
+      {/* Header — back + exercise icon + exercise name. */}
       <div style={styles.header}>
         <button
           type="button"
@@ -750,9 +757,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
         >
           <BackIcon size={22} strokeWidth={2.2} />
         </button>
-        <span style={{ ...styles.headerTile, background: visual.tint, color: visual.color }} aria-hidden="true">
-          <visual.Icon size={22} strokeWidth={2.1} />
-        </span>
+        <ExerciseIcon icon={exercise?.icon} size={40} />
         <div style={styles.headerText}>
           <h1 style={styles.title}>
             {exercise ? exercise.name : (customName || t('gym.pick.custom'))}
@@ -867,7 +872,10 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
                       <X size={16} strokeWidth={2.2} />
                     </button>
                   </div>
-                  {renderRpe(s, i)}
+                  {/* RPE on its own line, indented under the inputs
+                      (production's layout — three inputs leave no
+                      room for it on the first line). */}
+                  <div style={styles.rpeSyncLine}>{renderRpe(s, i)}</div>
                 </div>
               ))}
             </>
@@ -1094,10 +1102,6 @@ const styles = {
     background: 'none', border: 'none', cursor: 'pointer', padding: 4,
     color: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  headerTile: {
-    width: 44, height: 44, borderRadius: 13, flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-  },
   headerText: { flex: 1, minWidth: 0 },
   title: { margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.2 },
   sub: {
@@ -1185,18 +1189,21 @@ const styles = {
     justifyContent: 'center', flexShrink: 0, marginInlineStart: 'auto',
   },
   removeButtonDisabled: { opacity: 0.2, cursor: 'default' },
-  // Difficulty scale: 4 labelled segments (icon over label),
-  // each in its own level colour when selected.
-  rpeRow: { display: 'flex', gap: 6 },
-  rpeButton: {
-    flex: 1, minWidth: 0, padding: '6px 2px', borderRadius: 9,
+  // Difficulty control, inline on the set row: 4 icon-only
+  // buttons (28px) in the set's level colours when selected.
+  // The second line (bilateral side toggle) is indented under
+  // the inputs; the bilateral-sync RPE line uses production's
+  // own indent (38px).
+  rpeInline: { display: 'flex', gap: 2, flexShrink: 0 },
+  rpeInlineButton: {
+    width: 28, height: 28, padding: 0, borderRadius: 8, flexShrink: 0,
     border: '1.5px solid var(--border-soft)', background: 'transparent',
     cursor: 'pointer', color: 'var(--muted)',
-    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
-    fontFamily: 'inherit',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
-  rpeLabel: { fontSize: 10, fontWeight: 700, lineHeight: 1.1, textAlign: 'center' },
-  rpeButtonDisabled: { opacity: 0.25, cursor: 'default' },
+  rpeInlineButtonDisabled: { opacity: 0.25, cursor: 'default' },
+  setSecondLine: { display: 'flex', paddingInlineStart: 20 },
+  rpeSyncLine: { display: 'flex', paddingInlineStart: 38 },
   addSetButton: {
     padding: '8px 0', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
     border: '1px dashed var(--border-soft)', background: 'transparent', color: 'var(--green)',

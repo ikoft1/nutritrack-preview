@@ -32,12 +32,12 @@
  * Home). Gym is active here. Swipe order: /home → /gym →
  * /chef; /profile is no longer a swipe destination.
  *
- * Muscle tiles (redesign 2026-12-11): every row shows the
- * distinctive icon of the exercise's primary muscle
- * (muscleVisualFor in exercisesDB.js) — a big colour-coded
- * tile on the left, AND the same icon + body-part label inline
- * on the sets/weight line, so the trained muscle reads at a
- * glance. No emojis anywhere on this screen.
+ * Exercise icons (redesign 2026-12-11): every row shows the
+ * exercise's own equipment icon (refined ExerciseIcon SVG,
+ * src/components/ExerciseIcon.jsx) — bare, no coloured tile —
+ * next to the name, and the body-part label as text on the
+ * sets/weight line, so the trained muscle reads at a glance.
+ * No emojis anywhere on this screen.
  *
  * i18n path '../i18n' (flat preview; production becomes '../../i18n').
  * All UI strings via t('gym.*'). Chevrons flip with document
@@ -46,7 +46,8 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
-import { getExercise, muscleVisualFor } from '../lib/exercisesDB'
+import { getExercise } from '../lib/exercisesDB'
+import ExerciseIcon from '../components/ExerciseIcon'
 import {
   Home,
   BarChart3,
@@ -175,15 +176,14 @@ export default function GymScreen({ loggedWorkouts = [] }) {
     return parts.join(' · ')
   }
 
-  // Muscle visual for a row: the distinctive icon of the
-  // exercise's primary muscle (category fallback) on its pale
-  // tint tile with the vivid per-body-part colour. Example rows
-  // resolve by id, logged rows by exerciseId; custom logged
-  // exercises fall back to a neutral Dumbbell.
-  const tileFor = (w) => {
+  // Equipment icon + body-part category for a row. Example
+  // rows resolve by id, logged rows by exerciseId; custom
+  // logged exercises have no icon, so ExerciseIcon falls back
+  // to its '?' tile.
+  const iconFor = (w) => {
     const ex = w.exerciseId ? getExercise(w.exerciseId)
       : (w.id ? getExercise(w.id) : null)
-    return { ...muscleVisualFor(ex), category: ex?.category || null }
+    return { icon: ex?.icon || null, category: ex?.category || null }
   }
 
   return (
@@ -240,7 +240,7 @@ export default function GymScreen({ loggedWorkouts = [] }) {
             const rowId = w.id || `logged-${wi}`
             const expanded = expandedId === rowId
             const hasSets = (w.sets || []).length > 0
-            const tile = tileFor(w)
+            const icon = iconFor(w)
             return (
               <div key={rowId} style={styles.workoutCard}>
                 <button
@@ -249,15 +249,12 @@ export default function GymScreen({ loggedWorkouts = [] }) {
                   onClick={() => hasSets && setExpandedId(expanded ? null : rowId)}
                   aria-expanded={hasSets ? expanded : undefined}
                 >
-                  <span style={{ ...styles.workoutTile, background: tile.tint, color: tile.color }} aria-hidden="true">
-                    <tile.Icon size={24} strokeWidth={2.1} />
-                  </span>
+                  <ExerciseIcon icon={icon.icon} size={32} />
                   <span style={styles.workoutMain}>
                     <span style={styles.workoutName}>{w.name}</span>
                     <span style={styles.workoutSub}>
-                      <tile.Icon size={13} strokeWidth={2.4} style={{ color: tile.color, flexShrink: 0 }} aria-hidden="true" />
-                      {tile.category && (
-                        <span style={{ color: tile.color, fontWeight: 700 }}>{t(BODY_LABEL_KEYS[tile.category])}</span>
+                      {icon.category && (
+                        <span>{t(BODY_LABEL_KEYS[icon.category])} ·</span>
                       )}
                       <span>{workoutSub(w)}</span>
                     </span>
@@ -418,15 +415,10 @@ const styles = {
     border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'start',
     color: 'var(--text)', font: 'inherit',
   },
-  workoutTile: {
-    width: 46, height: 46, borderRadius: 14, flexShrink: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text)',
-  },
   workoutMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 },
   workoutName: { fontSize: 15, fontWeight: 700 },
-  // The sub-line carries the muscle icon + body-part label inline
-  // with the sets/weight summary, on one line: the icon sits next
-  // to the sets and the weight, as the user asked.
+  // The sub-line carries the body-part label as text with the
+  // sets/weight summary, on one line, next to the exercise icon.
   workoutSub: {
     fontSize: 12, color: 'var(--muted)',
     display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap',
