@@ -36,6 +36,21 @@
  * navigation; a snap-back never sets it, so it can never leak
  * into a tap or back-button navigation. Non-drag navigations
  * set the variable to the plain ±100% instead.
+ *
+ * Browsers without the API (older iOS Safari) do not get an
+ * instant change any more: the fallback branch below sets
+ * data-nav-fallback="forward" | "back" on <html> before the
+ * navigation, and the matching rules in globals.css slide the
+ * incoming page in on mount, starting from the same --vt-from-x
+ * (plain ±100% for taps, calc(±100% + dragged px) for a swipe
+ * commit), so the release is smooth there too. A
+ * generation-counted timer clears the attribute ~320ms after
+ * the navigation, so a later mount (browser back, remount) does
+ * not animate with a stale direction; a drag starting on the
+ * new page clears it at once (clearNavFallback, called from
+ * SwipeNav's touchstart) so the drag-follow transform is not
+ * overridden by the still-running entrance animation.
+ * prefers-reduced-motion skips the fallback slide entirely.
  */
 import { useCallback } from 'react'
 import { flushSync } from 'react-dom'
@@ -46,6 +61,22 @@ import { useLocation, useNavigate } from 'react-router-dom'
 // synchronously by the next navigation below.
 let swipeDragOffsetPx = null
 export function setSwipeDragOffset(dx) { swipeDragOffsetPx = dx }
+
+// Fallback-attribute bookkeeping (no View Transitions API):
+// which navigation generation set the attribute, and the timer
+// that clears it after the slide. The generation stops a stale
+// timer from clearing an attribute a later navigation (or a drag
+// takeover) has already replaced.
+let navFallbackGen = 0
+let navFallbackTimer = null
+export function clearNavFallback() {
+  navFallbackGen++
+  if (navFallbackTimer) {
+    window.clearTimeout(navFallbackTimer)
+    navFallbackTimer = null
+  }
+  delete document.documentElement.dataset.navFallback
+}
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
 const TAB_ORDER = ['/home', '/chef', '/profile']
@@ -109,7 +140,28 @@ export function useNavTransition() {
         flushSync(() => navigate(to, options))
       })
     } else {
-      navigate(to, options)
+      // No View Transitions API (older iOS Safari): slide the
+      // incoming page in on mount instead of jumping. The
+      // attribute is set before the navigation, so the new page
+      // is already animating on its first paint; the timer clears
+      // it after the slide so a later mount does not animate with
+      // a stale direction. flushSync commits the new page
+      // synchronously, so the old page never paints with the
+      // attribute set.
+      const reduceMotion = typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!reduceMotion) {
+        const gen = ++navFallbackGen
+        document.documentElement.dataset.navFallback = dir
+        if (navFallbackTimer) window.clearTimeout(navFallbackTimer)
+        navFallbackTimer = window.setTimeout(() => {
+          if (navFallbackGen === gen) {
+            navFallbackTimer = null
+            delete document.documentElement.dataset.navFallback
+          }
+        }, 320)
+      }
+      flushSync(() => navigate(to, options))
     }
   }, [navigate, location.pathname])
 }

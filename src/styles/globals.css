@@ -137,7 +137,14 @@ body {
    from --vt-from-x, which navTransition.js sets per
    navigation: plain ±100% for taps and back buttons, or
    calc(±100% + dragged px) for a swipe commit, so the
-   incoming page begins exactly where the dragged page ends. */
+   incoming page begins exactly where the dragged page ends.
+   Fallback (no View Transitions API, iOS below Safari 18):
+   navTransition.js sets data-nav-fallback on <html> instead,
+   and the rules below slide the incoming page in on mount from
+   the same --vt-from-x. Only the new page animates (the old one
+   unmounts); the slide is transform-only, 280ms ease-out, and
+   the attribute is cleared ~320ms after the navigation, so only
+   the mounting page animates. */
 @keyframes page-slide-in-right { from { transform: translateX(var(--vt-from-x, 100%)); } to { transform: translateX(0); } }
 @keyframes page-slide-in-left { from { transform: translateX(var(--vt-from-x, -100%)); } to { transform: translateX(0); } }
 @keyframes page-slide-out-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
@@ -151,4 +158,20 @@ html[data-nav-dir="back"]::view-transition-new(root) { animation: page-slide-in-
   html[data-nav-dir="forward"]::view-transition-new(root),
   html[data-nav-dir="back"]::view-transition-old(root),
   html[data-nav-dir="back"]::view-transition-new(root) { animation: none; }
+}
+
+/* Fallback slide — same 280ms ease-out, no View Transitions API.
+   The incoming page (first child of .swipe-nav) animates on mount
+   from --vt-from-x; the attribute is set by navTransition.js just
+   before the navigation and cleared after the slide, so a later
+   mount does not animate with a stale direction. Only the new page
+   slides (the old one unmounts); #root's overflow-x: hidden keeps
+   the document from gaining horizontal overflow mid-slide. */
+@keyframes nav-fallback-in-right { from { transform: translateX(var(--vt-from-x, 100%)); } to { transform: translateX(0); } }
+@keyframes nav-fallback-in-left { from { transform: translateX(var(--vt-from-x, -100%)); } to { transform: translateX(0); } }
+html[data-nav-fallback="forward"] .swipe-nav > :first-child { animation: nav-fallback-in-right 280ms ease-out; }
+html[data-nav-fallback="back"] .swipe-nav > :first-child { animation: nav-fallback-in-left 280ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-nav-fallback="forward"] .swipe-nav > :first-child,
+  html[data-nav-fallback="back"] .swipe-nav > :first-child { animation: none; }
 }

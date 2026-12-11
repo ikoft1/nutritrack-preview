@@ -27,20 +27,30 @@
  * Gesture: touch only. A light swipe counts from 40px
  * horizontal, clearly dominant over vertical
  * (|dx| > |dy| * 1.2); a quick flick counts from 25px when it
- * lands within 300ms. Swipes starting on inputs, textareas,
- * selects, buttons, links, inside a horizontally scrollable
- * container, or on any fixed chrome are ignored, so those
- * controls keep working. Once a swipe is recognised as
- * horizontal, touchmove is prevented (non-passive listener)
- * so iOS Safari's own edge-swipe back/forward does not fire.
- * A mostly-vertical gesture is still a scroll and never
+ * lands within 300ms. The ignore decision is made at the
+ * gesture outcome, not at touchstart: only touches starting
+ * on text inputs, textareas, selects, inside a horizontally
+ * scrollable container, or on any fixed chrome are ignored
+ * outright (typing and scrolling must never navigate). A swipe
+ * starting on a button, link or card navigates when it is
+ * clearly a swipe — most of the middle of every screen is
+ * tappable, so ignoring those starts meant swipes only worked
+ * from the screen edges. When a swipe does navigate (or a
+ * locked drag ends), the synthetic click Safari/Chrome fires
+ * after the touch is swallowed by a one-shot capture guard, so
+ * the button under the finger never also fires; a plain tap
+ * still clicks normally, and the guard retires on the next
+ * touchstart. Once a swipe is recognised as horizontal,
+ * touchmove is prevented (non-passive listener) so iOS
+ * Safari's own edge-swipe back/forward does not fire. A
+ * mostly-vertical gesture is still a scroll and never
  * navigates. prefers-reduced-motion keeps the drag-follow
  * (direct manipulation) but the release slide falls back to
  * an instant change, same as tab taps.
  */
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useNavTransition, setSwipeDragOffset } from '../lib/navTransition'
+import { useNavTransition, setSwipeDragOffset, clearNavFallback } from '../lib/navTransition'
 
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
 const TAB_ROUTES = ['/home', '/chef', '/profile']
@@ -53,10 +63,20 @@ const SWIPE_LOCK_DX = 10
 const SWIPE_RESISTANCE = 0.35
 const SNAP_BACK_MS = 200
 
-function isIgnoredTarget(target, root) {
+// Hard ignore: touches starting here can never become a page
+// swipe, decided at touchstart. Text entry (typing must never
+// navigate) and horizontally scrollable containers (the swipe
+// scrolls the element). Buttons and links are NOT hard-ignored:
+// most of the middle of every screen is tappable, so ignoring
+// them meant swipes only worked from the screen edges. A touch
+// starting on a button, link or card is tracked like any other;
+// if it becomes a clear swipe it navigates (and the synthetic
+// click after it is swallowed by the click guard below), and if
+// it stays a tap the click fires normally.
+function isHardIgnoredTarget(target, root) {
   if (!target || typeof target.closest !== 'function') return false
-  // Interactive controls: a swipe starting here belongs to the control.
-  if (target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return true
+  // Text entry: typing must never navigate.
+  if (target.closest('input, textarea, select, [contenteditable="true"]')) return true
   // Fixed chrome (bottom nav, pinned input bar, sheets, popups)
   // never starts a page drag — the gesture belongs to the overlay.
   let node = target
@@ -98,6 +118,12 @@ export default function SwipeNav({ children }) {
   const wrapRef = useRef(null)
   const gestureRef = useRef(null)
   const pendingSnapRef = useRef(null)
+  // The one-shot click guard (see installClickGuard below). It
+  // lives at component level, not in the effect closure: the
+  // effect re-runs on navigation, after the guard is installed
+  // but before the synthetic click arrives, so the guard must
+  // outlive the effect run that created it.
+  const clickGuardRef = useRef(null)
 
   useEffect(() => {
     const el = wrapRef.current
@@ -119,6 +145,14 @@ export default function SwipeNav({ children }) {
       return found
     }
     const pinFixed = (list) => {
+      // The pinned top is measured in the page root's coordinate
+      // space, not the viewport's: once the page root carries a
+      // transform it becomes the fixed nodes' containing block, so
+      // the scroll offset must be added back — otherwise a drag
+      // started while scrolled down throws the nav/input bar up
+      // the screen by the scroll amount (caught by the
+      // MID-DRAG-BUTTON overflow check, which scrolls first).
+      const scrollY = window.scrollY || 0
       list.forEach((node) => {
         const rect = node.getBoundingClientRect()
         node._swipeSaved = {
@@ -127,7 +161,7 @@ export default function SwipeNav({ children }) {
           height: node.style.height,
           translate: node.style.getPropertyValue('translate'),
         }
-        node.style.top = `${rect.top}px`
+        node.style.top = `${rect.top + scrollY}px`
         node.style.bottom = 'auto'
         node.style.height = `${rect.height}px`
       })
@@ -156,6 +190,36 @@ export default function SwipeNav({ children }) {
       unpinFixed(list || [])
     }
 
+    // One-shot click guard: after a swipe that started on a button,
+    // link or card, Safari/Chrome still fire a synthetic click on
+    // release (a flick with no touchmove never had a touchmove to
+    // preventDefault, so the browser would click through to the
+    // control). The guard swallows that one click in the capture
+    // phase — before the button's own handler — then removes
+    // itself. It is installed on the wrapper, so it survives the
+    // navigation (the wrapper never remounts), and the effect
+    // cleanup below deliberately never touches it. A new touchstart
+    // retires it at once, so a fast second tap is never blocked,
+    // and a 350ms timer is the backstop in case no click arrives.
+    const removeClickGuard = () => {
+      const guard = clickGuardRef.current
+      if (!guard) return
+      clickGuardRef.current = null
+      if (guard.timer) window.clearTimeout(guard.timer)
+      el.removeEventListener('click', guard.fn, true)
+    }
+    const installClickGuard = () => {
+      if (clickGuardRef.current) return
+      const fn = (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        removeClickGuard()
+      }
+      const timer = window.setTimeout(() => removeClickGuard(), 350)
+      clickGuardRef.current = { fn, timer }
+      el.addEventListener('click', fn, true)
+    }
+
     // Snap the page back after a release that does not commit.
     // The timer only cleans up when no new gesture has started
     // meanwhile — a stale timer must never clear a live drag.
@@ -173,6 +237,13 @@ export default function SwipeNav({ children }) {
     }
 
     const onTouchStart = (e) => {
+      // A new touch retires any pending click guard at once (the
+      // synthetic click from a previous swipe has already fired by
+      // now, and a deliberate new tap must never be swallowed), and
+      // clears a still-running fallback entrance animation so the
+      // drag-follow transform is not overridden by it.
+      removeClickGuard()
+      clearNavFallback()
       // A snap-back still animating from the previous gesture:
       // cancel it and restore that drag's visuals at once, so the
       // new gesture starts from clean styles and its own pinning
@@ -198,7 +269,7 @@ export default function SwipeNav({ children }) {
         startX: t.clientX,
         startY: t.clientY,
         startTime: Date.now(),
-        ignored: isIgnoredTarget(e.target, el),
+        ignored: isHardIgnoredTarget(e.target, el),
         locked: false,
         pageEl: null,
         pinned: [],
@@ -252,7 +323,14 @@ export default function SwipeNav({ children }) {
       const isFlick = dt <= SWIPE_FLICK_MAX_MS && adx >= SWIPE_FLICK_MIN_DX
       const isSwipe = adx >= SWIPE_MIN_DX
       const target = dragTarget(location.pathname, dx)
-      if (!commit || (!isFlick && !isSwipe) || adx <= ady * SWIPE_DOMINANCE || !target) {
+      const shouldNavigate = commit && (isFlick || isSwipe) && adx > ady * SWIPE_DOMINANCE && !!target
+      // A locked drag or a committing swipe started on a button,
+      // link or card: swallow the synthetic click that follows the
+      // touch, or the control under the finger would fire as well
+      // as the navigation (a flick never had a touchmove to
+      // preventDefault, so the browser would click through).
+      if (g.locked || shouldNavigate) installClickGuard()
+      if (!shouldNavigate) {
         if (g.locked && g.pageEl) snapBack(g)
         return
       }
@@ -289,5 +367,5 @@ export default function SwipeNav({ children }) {
     }
   }, [navigate, location.pathname])
 
-  return <div ref={wrapRef}>{children}</div>
+  return <div ref={wrapRef} className="swipe-nav">{children}</div>
 }
