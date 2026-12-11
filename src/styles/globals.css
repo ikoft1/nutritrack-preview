@@ -139,6 +139,36 @@ html, body { margin: 0; padding: 0; }
    in the app, so hidden is safe here. */
 html, body { overflow-x: hidden; width: 100%; }
 #root { width: 100%; max-width: 100vw; overflow-x: hidden; }
+/* Text selection — the app behaves like an app, not a web page:
+   a long-press on a label, row, card or button must not select
+   the word or show the iOS copy/paste callout. The disable is a
+   direct rule on every element inside #root (not inheritance
+   only), so it holds even where inheritance does not reach; the
+   html/body rule covers anything rendered outside #root.
+   Selection stays ON only where the user types — inputs,
+   textareas and contenteditable — so text can still be selected
+   and corrected while typing (e.g. a note or a number). The
+   override is more specific (#root input …) than the disable
+   (#root *), so it always wins. -webkit-touch-callout: none is
+   what suppresses the iOS long-press menu; user-select: none
+   stops the selection itself. No read-only text needs an
+   exception: the only email (info@gonutritrack.com in Help) is
+   a mailto: link, and there is no copy-to-clipboard anywhere. */
+html, body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#root, #root * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#root input, #root textarea, #root [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
 body {
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   color: var(--text);
