@@ -18,6 +18,7 @@
 import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { slotsFor } from '../data/mealSlots'
+import { slotTotals } from '../data/diaryExample'
 import { WATER_STEP_ML, WATER_STEP_IMPERIAL_ML, formatWaterValue, formatWaterUnit } from '../lib/units'
 import {
   Home, BarChart3, Plus, Minus, Dumbbell,
@@ -85,7 +86,7 @@ const NAV_ITEMS = [
   { id: 'chef', label: 'Σεφ', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric' }) {
+export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric', diary = null, defaultMealId = 'lunch', onOpenAddSheet, onOpenVoice }) {
   const [activeTab, setActiveTab] = useState('home')
   const [waterMl, setWaterMl] = useState(WATER_START_ML)
   const navigate = useNavTransition()
@@ -93,6 +94,17 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
   // Meal rows come from the shared slot table, sliced to the
   // "Γεύματα ανά ημέρα" setting (4/5/6, default 4).
   const visibleMeals = slotsFor(mealsPerDay)
+
+  // Quick actions: photo/search navigate with the default meal
+  // (first slot with nothing logged yet); barcode opens the
+  // add-meal sheet straight in its barcode view; voice opens
+  // the voice modal. All four were dead buttons before.
+  const handleQuickAction = (id) => {
+    if (id === 'photo') navigate('/recognize', { state: { mealId: defaultMealId } })
+    else if (id === 'search') navigate('/food-search', { state: { mealId: defaultMealId } })
+    else if (id === 'barcode') onOpenAddSheet && onOpenAddSheet(defaultMealId, 'barcode')
+    else if (id === 'voice') onOpenVoice && onOpenVoice(defaultMealId)
+  }
 
   const ringSize = 240
   const strokeWidth = 14
@@ -230,7 +242,7 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         </div>
         <div style={styles.quickRow}>
           {QUICK_ACTIONS.map(({ id, label, Icon }) => (
-            <button key={id} type="button" style={styles.quickButton}>
+            <button key={id} type="button" style={styles.quickButton} onClick={() => handleQuickAction(id)}>
               <span style={styles.quickIcon}>
                 <Icon size={22} strokeWidth={2.2} />
               </span>
@@ -248,9 +260,12 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         <div style={styles.mealList}>
           {visibleMeals.map((slot) => {
             const { bg, Icon } = MEAL_STYLE[slot.id]
+            // Diary totals when foods are logged in the slot; the
+            // slot table's planned values until then.
+            const totals = diary ? slotTotals(diary, slot) : { kcal: slot.kcal, eaten: slot.protein != null }
             // Planned (not yet eaten) slots show "—" for time, the
             // Home screen's existing convention (cf. dinner).
-            const displayTime = slot.protein != null ? slot.time : '—'
+            const displayTime = totals.eaten ? slot.time : '—'
             return (
               <button key={slot.id} type="button" style={styles.mealRow}
                 onClick={() => navigate(`/meal-detail/${slot.id}`)}>
@@ -261,7 +276,7 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
                   <span style={styles.mealName}>{slotNames[slot.id] || slot.label}</span>
                   <span style={styles.mealTime}>{displayTime}</span>
                 </span>
-                <span style={styles.mealKcal}>{slot.kcal} kcal</span>
+                <span style={styles.mealKcal}>{totals.kcal} kcal</span>
                 <ChevronRight size={18} style={{ color: 'var(--muted)' }} />
               </button>
             )
@@ -278,7 +293,8 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
             <span style={styles.navLabel}>{label}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label="Προσθήκη γεύματος">
+        <button type="button" style={styles.fab} aria-label="Προσθήκη γεύματος"
+          onClick={() => onOpenAddSheet && onOpenAddSheet(defaultMealId)}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, label, Icon, to }) => (

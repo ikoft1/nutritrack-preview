@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Routes, Route, Link } from 'react-router-dom'
 import HomeScreen from './screens/HomeScreen'
 import FoodDetail from './screens/FoodDetail'
+import RecognizeScreen from './screens/RecognizeScreen'
+import FoodSearchScreen from './screens/FoodSearchScreen'
 import ProfileSettings from './screens/ProfileSettings'
 import GoalsMacros from './screens/GoalsMacros'
 import PersonalInfo from './screens/PersonalInfo'
@@ -37,9 +39,15 @@ import {
   INITIAL_WEIGHT_LOGS, INITIAL_MEASUREMENT_LOGS, DAILY_STATS,
   MUSCLE_VOLUME, TARGET_WEIGHT_KG, KG_PER_WEEK, GOAL_START_DATE, EXAMPLE_TODAY,
 } from './data/progressExample'
+import { INITIAL_DIARY } from './data/diaryExample'
+import { macrosFor } from './data/foodsExample'
+import { slotsFor } from './data/mealSlots'
 import { entriesFromTemplate } from './screens/GymTemplates'
 import SwipeNav from './components/SwipeNav'
+import AddMealSheet from './components/AddMealSheet'
+import VoiceModal from './components/VoiceModal'
 import { installKeyboardScroll } from './lib/keyboardScroll'
+import { useNavTransition } from './lib/navTransition'
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -76,6 +84,8 @@ const SUB_PAGES = [
   { path: '/calculators/whr', label: '📏 WHR', parent: 'Profile', component: WhrCalculator },
   { path: '/gym/pick', label: '🏋️ Exercise picker', parent: 'Gym', component: GymPicker },
   { path: '/gym/log/:exerciseId', label: '📝 Log workout', parent: 'Gym', component: GymLogForm },
+  { path: '/recognize', label: '📷 AI Recognition', parent: 'Home', component: RecognizeScreen },
+  { path: '/food-search', label: '🔍 Food Search', parent: 'Home', component: FoodSearchScreen },
   { path: '/progress/stats', label: '📊 Statistics', parent: 'Progress', component: ProgressStats },
   { path: '/progress/measurements', label: '📏 Measurements', parent: 'Progress', component: ProgressMeasurements },
   { path: '/progress/muscle-map', label: '🗺️ Muscle map', parent: 'Progress', component: ProgressMuscleMap },
@@ -123,6 +133,7 @@ let gymWorkoutIdCounter = 0
 const newGymWorkoutId = () => `gym_${Date.now()}_${gymWorkoutIdCounter++}`
 
 export default function App() {
+  const navigate = useNavTransition()
   // GLP-1 mode lives here so Profile (toggle) and Home (variant) share it
   // Preview default ON so the GLP-1 variant is visible immediately for review;
   // production default is OFF until the user enables it (the value comes from the profile)
@@ -186,6 +197,56 @@ export default function App() {
   // credits in this preview; the setter comes when an AI
   // action spends a credit.)
   const [aiCredits] = useState(108)
+
+  // Today's diary (this session only — App state, resets on
+  // reload like gymWorkouts / weightLogs; production reads
+  // Supabase meal_logs). Seeded with the example day; Home,
+  // MealsList and the add flow (sheet, voice, recognize, food
+  // search → FoodDetail) all write through addDiaryFood(s), so a
+  // food added anywhere shows up in the day's meals at once.
+  // Shape: { [slotId]: { foods: [{ id, name, grams, kcal,
+  // protein, carbs, fat, fiber }] } } — see data/diaryExample.
+  const [diary, setDiary] = useState(INITIAL_DIARY)
+  const addDiaryFoods = (mealId, foods) => setDiary((prev) => {
+    const slot = prev[mealId] || { foods: [] }
+    const stamped = foods.map((f) => ({ ...f, id: `d-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }))
+    return { ...prev, [mealId]: { foods: [...slot.foods, ...stamped] } }
+  })
+  const addDiaryFood = (mealId, food, grams) =>
+    addDiaryFoods(mealId, [{ name: food.name, grams, ...macrosFor(food, grams) }])
+
+  // Meal options for the pickers (slot table labels, with the
+  // user's custom names for the extra slots) and the default
+  // meal for a quick add: the first visible slot with nothing
+  // logged yet, else the last visible slot.
+  const mealOptions = slotsFor(mealsPerDay).map((s) => ({ id: s.id, label: slotNames[s.id] || s.label }))
+  const defaultMealId = (() => {
+    const visible = slotsFor(mealsPerDay)
+    const next = visible.find((s) => !(diary[s.id] && diary[s.id].foods.length > 0))
+    return (next || visible[visible.length - 1] || { id: 'lunch' }).id
+  })()
+
+  // Add-meal sheet + voice modal live here (not inside Home) so
+  // the central [+] opens the same sheet from every screen that
+  // shows it — Home, MealsList, FoodDetail and the new sub-pages
+  // share one sheet and one voice modal.
+  const [addSheetOpen, setAddSheetOpen] = useState(false)
+  const [sheetView, setSheetView] = useState('main')
+  const [sheetMeal, setSheetMeal] = useState('lunch')
+  const [voiceOpen, setVoiceOpen] = useState(false)
+  const [voiceMeal, setVoiceMeal] = useState('lunch')
+  const openAddSheet = (mealId, view = 'main') => {
+    setSheetMeal(mealId || defaultMealId)
+    setSheetView(view)
+    setAddSheetOpen(true)
+  }
+  const openVoice = (mealId) => { setVoiceMeal(mealId || defaultMealId); setVoiceOpen(true) }
+  const handleSheetOption = (opt) => {
+    setAddSheetOpen(false)
+    if (opt === 'photo') navigate('/recognize', { state: { mealId: sheetMeal } })
+    else if (opt === 'search') navigate('/food-search', { state: { mealId: sheetMeal } })
+    else if (opt === 'voice') openVoice(sheetMeal)
+  }
 
   // Logged workouts (this session only — App state, resets on
   // reload like the rest of the preview). The form appends an
@@ -275,14 +336,17 @@ export default function App() {
   useEffect(() => installKeyboardScroll(), [])
 
   const elementFor = (Component) => {
-    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} units={units} />
+    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} units={units} diary={diary} defaultMealId={defaultMealId} onOpenAddSheet={openAddSheet} onOpenVoice={openVoice} />
+    if (Component === FoodDetail) return <FoodDetail onAddFood={addDiaryFood} onOpenAddSheet={openAddSheet} />
+    if (Component === RecognizeScreen) return <RecognizeScreen mealOptions={mealOptions} onAddFoods={addDiaryFoods} onOpenAddSheet={() => openAddSheet()} />
+    if (Component === FoodSearchScreen) return <FoodSearchScreen onOpenAddSheet={() => openAddSheet()} />
     if (Component === PersonalInfo) return <PersonalInfo units={units} />
     if (Component === GoalsMacros) return <GoalsMacros units={units} />
     if (Component === ProfileSettings) {
       return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} aiCredits={aiCredits} />
     }
     if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} />
-    if (Component === MealsList) return <MealsList mealsPerDay={mealsPerDay} slotNames={slotNames} />
+    if (Component === MealsList) return <MealsList mealsPerDay={mealsPerDay} slotNames={slotNames} diary={diary} onOpenAddSheet={openAddSheet} />
     if (Component === Preferences) {
       return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }
@@ -331,6 +395,25 @@ export default function App() {
           <Route key={s.path} path={s.path} element={elementFor(s.component)} />
         ))}
       </Routes>
+      {addSheetOpen && (
+        <AddMealSheet
+          selectedMeal={sheetMeal}
+          mealOptions={mealOptions}
+          initialView={sheetView}
+          onPickMeal={setSheetMeal}
+          onOption={handleSheetOption}
+          onAddFood={addDiaryFood}
+          onClose={() => setAddSheetOpen(false)}
+        />
+      )}
+      {voiceOpen && (
+        <VoiceModal
+          mealId={voiceMeal}
+          mealLabel={mealOptions.find((m) => m.id === voiceMeal)?.label || ''}
+          onAddFood={addDiaryFood}
+          onClose={() => setVoiceOpen(false)}
+        />
+      )}
     </SwipeNav>
   )
 }

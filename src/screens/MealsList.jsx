@@ -49,6 +49,7 @@ import { useState } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import { slotsFor } from '../data/mealSlots'
+import { slotTotals } from '../data/diaryExample'
 import {
   Home,
   BarChart3, ChefHat,
@@ -94,7 +95,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'meals.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
+export default function MealsList({ mealsPerDay = 4, slotNames = {}, diary = null, onOpenAddSheet }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
 
@@ -152,10 +153,13 @@ export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
       <div style={styles.mealList}>
         {visibleMeals.map((slot) => {
           const { bg, Icon } = MEAL_STYLE[slot.id]
-          // Planned = no protein eaten yet: muted row, meta line
-          // reads "Προγραμματισμένο · {time}", no kcal and no
-          // protein value — the GLP-1 dinner-row convention.
-          const planned = slot.protein == null
+          // Diary totals when foods are logged in the slot; the
+          // slot table's planned values until then. Planned = no
+          // food logged yet: muted row, meta line reads
+          // "Προγραμματισμένο · {time}", no kcal and no protein
+          // value — the GLP-1 dinner-row convention.
+          const totals = diary ? slotTotals(diary, slot) : { kcal: slot.kcal, protein: slot.protein, eaten: slot.protein != null }
+          const planned = !totals.eaten
           return (
             <button key={slot.id} type="button"
               style={{ ...styles.mealRow, ...(planned ? styles.mealRowPlanned : null) }}
@@ -170,11 +174,11 @@ export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
                 <span style={styles.mealMeta}>
                   {planned
                     ? t('meals.rows.planned', { time: slot.time })
-                    : t('meals.rows.proteinMeta', { protein: slot.protein, time: slot.time })}
+                    : t('meals.rows.proteinMeta', { protein: totals.protein, time: slot.time })}
                 </span>
               </span>
               {planned ? null : (
-                <span style={styles.mealKcal}>{slot.kcal} kcal</span>
+                <span style={styles.mealKcal}>{totals.kcal} kcal</span>
               )}
               <ForwardIcon size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
             </button>
@@ -197,7 +201,8 @@ export default function MealsList({ mealsPerDay = 4, slotNames = {} }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('meals.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('meals.nav.addMeal')}
+          onClick={() => onOpenAddSheet && onOpenAddSheet()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

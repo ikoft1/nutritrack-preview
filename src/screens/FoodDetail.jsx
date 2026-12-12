@@ -15,6 +15,7 @@
  * which assumed src/features/addFood/ production layout).
  */
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   ChevronLeft, ChevronRight, Search, Barcode, Minus, Plus,
   Drumstick, Milk, Wheat, Egg,
@@ -23,14 +24,10 @@ import {
 import { t } from '../i18n'
 import { useNavTransition } from '../lib/navTransition'
 
-const BASE_KCAL_PER_100G = 165
-
-const FOOD_STATS = [
-  { id: 'kcal', value: '165 kcal', labelKey: 'foodDetail.stats.calories' },
-  { id: 'protein', value: '31g', labelKey: 'foodDetail.stats.protein' },
-  { id: 'carbs', value: '0g', labelKey: 'foodDetail.stats.carbs' },
-  { id: 'fat', value: '3,6g', labelKey: 'foodDetail.stats.fat' },
-]
+// Default example food (the screen's original hardcoded chicken).
+// When opened from Food Search, location.state.food replaces it:
+// the name + per-100g values come from the example food data.
+const DEFAULT_FOOD = { id: 'chicken_grilled', name: 'Κοτόπουλο ψητό', kcal: 165, protein: 31, carbs: 0, fat: 3.6, fiber: 0 }
 
 const QTY_PRESETS = [
   { id: '100g', grams: 100 },
@@ -61,15 +58,26 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'foodDetail.nav.chef', Icon: ChefHat },
 ]
 
-export default function FoodDetail() {
+export default function FoodDetail({ onAddFood, onOpenAddSheet }) {
   const navigate = useNavTransition()
+  const location = useLocation()
+  const stateFood = location.state?.food || null
+  const food = stateFood || DEFAULT_FOOD
   const [quantity, setQuantity] = useState(120)
-  const [activeMeal, setActiveMeal] = useState('lunch')
+  const [activeMeal, setActiveMeal] = useState(location.state?.mealId || 'lunch')
   const [activeQtyChip, setActiveQtyChip] = useState('120g')
   const [activeTab, setActiveTab] = useState(null)
 
-  const kcal = Math.round((BASE_KCAL_PER_100G * quantity) / 100)
+  const kcal = Math.round((food.kcal * quantity) / 100)
   const kcalText = kcal.toLocaleString('el-GR')
+
+  // Per-100g stats for the shown food (Greek decimal comma, as before).
+  const FOOD_STATS = [
+    { id: 'kcal', value: `${food.kcal} kcal`, labelKey: 'foodDetail.stats.calories' },
+    { id: 'protein', value: `${food.protein}g`, labelKey: 'foodDetail.stats.protein' },
+    { id: 'carbs', value: `${food.carbs}g`, labelKey: 'foodDetail.stats.carbs' },
+    { id: 'fat', value: `${String(food.fat).replace('.', ',')}g`, labelKey: 'foodDetail.stats.fat' },
+  ]
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
   const BackChevron = isRTL ? ChevronRight : ChevronLeft
@@ -122,8 +130,10 @@ export default function FoodDetail() {
             <Drumstick size={28} strokeWidth={2} />
           </span>
           <div style={styles.foodMain}>
-            <p style={styles.foodName}>Κοτόπουλο ψητό</p>
-            <p style={styles.foodSubtitle}>στήθος, χωρίς πέτσα · ανά 100g</p>
+            <p style={styles.foodName}>{food.name}</p>
+            <p style={styles.foodSubtitle}>
+              {stateFood ? t('foodDetail.food.per100g') : 'στήθος, χωρίς πέτσα · ανά 100g'}
+            </p>
           </div>
         </div>
         <div style={styles.statsRow}>
@@ -184,7 +194,8 @@ export default function FoodDetail() {
         </div>
       </section>
 
-      <button type="button" style={styles.cta}>
+      <button type="button" style={styles.cta}
+        onClick={() => { if (onAddFood) onAddFood(activeMeal, food, quantity); navigate(-1) }}>
         {t('foodDetail.cta.save', { kcal: kcalText })}
       </button>
 
@@ -217,7 +228,8 @@ export default function FoodDetail() {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label={t('foodDetail.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('foodDetail.nav.addMeal')}
+          onClick={() => onOpenAddSheet && onOpenAddSheet()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (
