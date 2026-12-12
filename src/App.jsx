@@ -52,6 +52,10 @@ import WeightSheet from './components/WeightSheet'
 import NoteComposer from './components/NoteComposer'
 import { installKeyboardScroll } from './lib/keyboardScroll'
 import { useNavTransition } from './lib/navTransition'
+import { t } from './i18n'
+
+// Weight display: 1 decimal, Greek comma (same as WeightSheet).
+const fmtKg = (w) => String(Number(w).toFixed(1)).replace('.', ',')
 
 // Top-level screens (shown in the index)
 const SCREENS = [
@@ -340,6 +344,17 @@ export default function App() {
   // Weight page stays as-is for history/charts.
   const [weightSheetOpen, setWeightSheetOpen] = useState(false)
   const handleQuickMenuAddWeight = () => { setQuickMenuOpen(false); setWeightSheetOpen(true) }
+  // Confirmation toast after a WeightSheet save: shows the saved
+  // value once the sheet has closed, on the page the user was
+  // on (no navigation, sheet does not reopen). Same visual
+  // language as the GoalsMacros auto-mode toast (dark pill on
+  // light text); auto-dismisses after 2.5s via the effect below.
+  const [weightSavedToast, setWeightSavedToast] = useState(null)
+  useEffect(() => {
+    if (weightSavedToast == null) return undefined
+    const id = setTimeout(() => setWeightSavedToast(null), 2500)
+    return () => clearTimeout(id)
+  }, [weightSavedToast])
   const handleQuickMenuAddExercise = () => { setQuickMenuOpen(false); navigate('/gym/pick', { state: { origin: location.pathname } }) }
 
   // Logged workouts (this session only — App state, resets on
@@ -535,7 +550,7 @@ export default function App() {
       {weightSheetOpen && (
         <WeightSheet
           currentWeightKg={latestWeightKg}
-          onSave={(entry) => { addWeight(entry); setWeightSheetOpen(false) }}
+          onSave={(entry) => { addWeight(entry); setWeightSheetOpen(false); setWeightSavedToast(entry.weight) }}
           onClose={() => setWeightSheetOpen(false)}
         />
       )}
@@ -556,6 +571,11 @@ export default function App() {
           onClose={() => setNoteComposer(null)}
         />
       )}
+      {weightSavedToast != null ? (
+        <div style={styles.weightToast} role="status">
+          {t('quickMenu.weight.saved', { weight: fmtKg(weightSavedToast) })}
+        </div>
+      ) : null}
     </SwipeNav>
   )
 }
@@ -607,5 +627,19 @@ const styles = {
   hint: {
     marginTop: 32, padding: '12px 14px', fontSize: 13, color: 'var(--muted)',
     background: 'var(--green-light)', borderRadius: 10, lineHeight: 1.5,
+  },
+  // Weight-saved confirmation toast (same visual language as the
+  // GoalsMacros auto-mode toast). Fixed above the bottom nav
+  // (nav is 71–81px tall), theme-aware via --text/--surface.
+  // Physical left (not insetInlineStart) so translateX(-50%)
+  // centres it in both LTR and RTL.
+  weightToast: {
+    position: 'fixed', bottom: 100, left: '50%',
+    transform: 'translateX(-50%)',
+    maxWidth: 'calc(100% - 40px)', boxSizing: 'border-box',
+    background: 'var(--text)', color: 'var(--surface)', borderRadius: 999,
+    padding: '10px 18px', fontSize: 13, fontWeight: 600,
+    whiteSpace: 'nowrap', zIndex: 60,
+    boxShadow: '0 8px 20px rgba(0,0,0,.25)',
   },
 }
