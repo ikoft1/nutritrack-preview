@@ -10,7 +10,10 @@
  * (/food-detail) in add mode, with the food and the chosen meal
  * in the navigation state.
  *
- * Props: onOpenAddSheet (the nav [+]).
+ * Props: customFoods (the session's manually added foods — searched
+ * alongside the example database), pendingDbFoods (the subset queued
+ * for the future database — shown with the «σε αναμονή για τη βάση»
+ * note), onOpenAddSheet (the nav [+]).
  */
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -28,7 +31,7 @@ const PREP_STYLE = {
   other: { dot: '#aaa', tile: '#aaa2', legendKey: null },
 }
 
-export default function FoodSearchScreen({ onOpenAddSheet }) {
+export default function FoodSearchScreen({ customFoods = [], pendingDbFoods = [], onOpenAddSheet }) {
   const navigate = useNavTransition()
   const location = useLocation()
   const [query, setQuery] = useState('')
@@ -38,7 +41,7 @@ export default function FoodSearchScreen({ onOpenAddSheet }) {
   const BackChevron = isRTL ? ChevronRight : ChevronLeft
   const ForwardChevron = isRTL ? ChevronLeft : ChevronRight
 
-  const results = searchFoods(query)
+  const results = searchFoods(query, customFoods)
   const mealId = location.state?.mealId || 'lunch'
 
   const openFood = (food) => {
@@ -107,6 +110,9 @@ export default function FoodSearchScreen({ onOpenAddSheet }) {
                     <span style={styles.resultMain}>
                       <span style={styles.resultName}>{food.name}</span>
                       <span style={styles.resultMeta}>{food.kcal} {t('foodSearch.kcalPer100g')}</span>
+                      {food.custom && pendingDbFoods.some((f) => f.id === food.id) && (
+                        <span style={{ ...styles.resultMeta, marginTop: 0 }}>{t('addFood.custom.pending')}</span>
+                      )}
                     </span>
                     <ForwardChevron size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
                   </button>

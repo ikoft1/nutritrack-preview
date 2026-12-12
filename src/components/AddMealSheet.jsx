@@ -10,8 +10,12 @@
  *
  * Props: selectedMeal, mealOptions [{id,label}], initialView
  * ('main' | 'barcode'), onPickMeal, onOption('photo'|'barcode'|
- * 'search'|'voice'), onAddFood(mealId, food, grams), onClose,
- * createReader (optional factory for the barcode scanner —
+ * 'search'|'voice'), onAddFood(mealId, food, grams),
+ * onAddCustomFood(values, mealId, queueForDb) — manual food from
+ * an unknown barcode (ManualFoodForm + save-choice dialog:
+ * diary-only, or queue for the future database), customFoods
+ * (the session's manually added foods, for barcode lookup),
+ * onClose, createReader (optional factory for the barcode scanner —
  * tests inject a mock; default builds the real zxing reader).
  */
 import { useState } from 'react'
@@ -19,6 +23,7 @@ import { Camera, Barcode, Search, Mic, X, ChevronLeft, Plus, ScanLine } from 'lu
 import { t } from '../i18n'
 import { RECENT_FOODS, findByBarcode } from '../data/foodsExample'
 import BarcodeScanner from './BarcodeScanner'
+import ManualFoodForm from './ManualFoodForm'
 
 
 const EXAMPLE_CODE = '5201001001234'
@@ -47,17 +52,85 @@ function MealChips({ mealOptions, selectedMeal, onPickMeal }) {
   )
 }
 
-function BarcodeView({ onBack, onClose, selectedMeal, onAddFood, createReader }) {
+function BarcodeView({ onBack, onClose, selectedMeal, onAddFood, onAddCustomFood, customFoods = [], pendingDbFoods = [], createReader }) {
   const [code, setCode] = useState('')
   const [searched, setSearched] = useState(false)
   const [scanning, setScanning] = useState(false)
-  const found = searched ? findByBarcode(code) : null
+  const [showManual, setShowManual] = useState(false)
+  const [choice, setChoice] = useState(null)
+  const found = searched ? findByBarcode(code, customFoods) : null
 
   const search = () => { if (code.trim()) setSearched(true) }
   const handleScanned = (decoded) => {
     setCode(decoded)
     setSearched(true)
     setScanning(false)
+  }
+  const choose = (queueForDb) => {
+    onAddCustomFood(choice, selectedMeal, queueForDb)
+    onClose()
+  }
+
+  if (showManual) {
+    return (
+      <div>
+        <ManualFoodForm
+          barcode={code}
+          onContinue={(values) => setChoice(values)}
+          onCancel={() => setShowManual(false)}
+        />
+        {choice && (
+          <div
+            role="dialog" aria-label={t('addFood.choice.title')}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed', inset: 0, zIndex: 60, display: 'flex',
+              alignItems: 'center', justifyContent: 'center', padding: 20,
+              background: 'rgba(0,0,0,0.5)',
+            }}
+          >
+            <div style={{
+              width: '100%', maxWidth: 400, background: 'var(--surface)', borderRadius: 16,
+              padding: '20px', boxSizing: 'border-box',
+            }}>
+              <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>{t('addFood.choice.title')}</div>
+              <div style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.5, marginBottom: 16 }}>
+                {t('addFood.choice.question')}
+              </div>
+              <button
+                type="button" onClick={() => choose(false)}
+                style={{
+                  width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4,
+                  padding: '13px 14px', borderRadius: 12, border: '1.5px solid var(--border-soft)',
+                  background: 'var(--card-bg)', cursor: 'pointer', textAlign: 'start', marginBottom: 10,
+                }}
+              >
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{t('addFood.choice.diary')}</span>
+                <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t('addFood.choice.diaryHint')}</span>
+              </button>
+              <button
+                type="button" onClick={() => choose(true)}
+                style={{
+                  width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4,
+                  padding: '13px 14px', borderRadius: 12, border: '1.5px solid var(--green)',
+                  background: 'var(--tint-green)', cursor: 'pointer', textAlign: 'start',
+                }}
+              >
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{t('addFood.choice.database')}</span>
+                <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t('addFood.choice.databaseHint')}</span>
+              </button>
+              <button
+                type="button" onClick={() => setChoice(null)}
+                style={{
+                  width: '100%', marginTop: 12, padding: '10px', border: 'none', background: 'none',
+                  color: 'var(--muted)', fontSize: 14, fontWeight: 600, cursor: 'pointer',
+                }}
+              >{t('addFood.manual.cancel')}</button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -109,8 +182,15 @@ function BarcodeView({ onBack, onClose, selectedMeal, onAddFood, createReader })
         <div style={{ marginTop: 14 }}>
           <div style={{ fontSize: 14, color: 'var(--danger-text)' }}>{t('addFood.barcode.notFound')}</div>
           <button
+            type="button" onClick={() => setShowManual(true)}
+            style={{
+              display: 'block', marginTop: 12, padding: '11px 16px', borderRadius: 12, border: 'none',
+              background: 'var(--green)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+            }}
+          >{t('addFood.manual.title')}</button>
+          <button
             type="button" onClick={() => { setCode(EXAMPLE_CODE); setSearched(false) }}
-            style={{ marginTop: 8, border: 'none', background: 'none', padding: 0, fontSize: 14, color: 'var(--green)', fontWeight: 600, cursor: 'pointer' }}
+            style={{ marginTop: 10, border: 'none', background: 'none', padding: 0, fontSize: 14, color: 'var(--green)', fontWeight: 600, cursor: 'pointer' }}
           >{t('addFood.barcode.tryHint', { code: EXAMPLE_CODE })}</button>
         </div>
       )}
@@ -123,6 +203,9 @@ function BarcodeView({ onBack, onClose, selectedMeal, onAddFood, createReader })
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 15, fontWeight: 600 }}>{found.name}</div>
             <div style={{ fontSize: 13, color: 'var(--muted)' }}>{found.kcal} kcal / 100g</div>
+            {found.custom && pendingDbFoods.some((f) => f.id === found.id) && (
+              <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{t('addFood.custom.pending')}</div>
+            )}
           </div>
           <button
             type="button"
@@ -139,7 +222,7 @@ function BarcodeView({ onBack, onClose, selectedMeal, onAddFood, createReader })
   )
 }
 
-export default function AddMealSheet({ selectedMeal, mealOptions, initialView = 'main', onPickMeal, onOption, onAddFood, onClose, createReader }) {
+export default function AddMealSheet({ selectedMeal, mealOptions, initialView = 'main', onPickMeal, onOption, onAddFood, onAddCustomFood, customFoods = [], pendingDbFoods = [], onClose, createReader }) {
   const [view, setView] = useState(initialView)
 
   const options = [
@@ -168,7 +251,7 @@ export default function AddMealSheet({ selectedMeal, mealOptions, initialView = 
         }}
       >
         {view === 'barcode' ? (
-          <BarcodeView onBack={() => setView('main')} onClose={onClose} selectedMeal={selectedMeal} onAddFood={onAddFood} createReader={createReader} />
+          <BarcodeView onBack={() => setView('main')} onClose={onClose} selectedMeal={selectedMeal} onAddFood={onAddFood} onAddCustomFood={onAddCustomFood} customFoods={customFoods} pendingDbFoods={pendingDbFoods} createReader={createReader} />
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>

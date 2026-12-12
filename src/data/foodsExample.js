@@ -61,16 +61,31 @@ export function normalizeGreek(str) {
     .trim()
 }
 
-export function searchFoods(query) {
+export function searchFoods(query, extraFoods = []) {
   const q = normalizeGreek(query)
   if (!q) return []
-  return FOODS.filter((f) => normalizeGreek(f.name).includes(q))
+  return [...FOODS, ...extraFoods].filter((f) => normalizeGreek(f.name).includes(q))
 }
 
-export function findByBarcode(code) {
+export function findByBarcode(code, extraFoods = []) {
   const c = (code || '').trim()
   if (!c) return null
-  return FOODS.find((f) => f.barcode === c) || null
+  return FOODS.find((f) => f.barcode === c) || extraFoods.find((f) => f.barcode === c) || null
+}
+
+// A user-added food (manual barcode add): the same per-100g shape
+// as the example foods, plus custom: true and pendingDb — true when
+// the user chose «Στη βάση» (queued for the future database), false
+// for diary-only. The id is session-scoped; fiber defaults to 0
+// (the manual form has no fiber field).
+export function createCustomFood({ name, barcode, kcal, protein, carbs, fat, fiber = 0, pendingDb = false }) {
+  return {
+    id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    name: (name || '').trim(),
+    barcode: (barcode || '').trim() || undefined,
+    kcal, protein, carbs, fat, fiber,
+    prep: 'other', group: 'other', custom: true, pendingDb,
+  }
 }
 
 // Macros for a portion: per-100g values scaled to grams.

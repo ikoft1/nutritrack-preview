@@ -40,7 +40,7 @@ import {
   MUSCLE_VOLUME, TARGET_WEIGHT_KG, KG_PER_WEEK, GOAL_START_DATE, EXAMPLE_TODAY,
 } from './data/progressExample'
 import { INITIAL_DIARY } from './data/diaryExample'
-import { macrosFor } from './data/foodsExample'
+import { macrosFor, findByBarcode, createCustomFood } from './data/foodsExample'
 import { slotsFor } from './data/mealSlots'
 import { entriesFromTemplate } from './screens/GymTemplates'
 import SwipeNav from './components/SwipeNav'
@@ -215,6 +215,28 @@ export default function App() {
   const addDiaryFood = (mealId, food, grams) =>
     addDiaryFoods(mealId, [{ name: food.name, grams, ...macrosFor(food, grams) }])
 
+  // Manually added foods (this session only — App state, resets on
+  // reload like the diary). A food added from an unknown barcode
+  // joins the session's lookup at once (search + barcode), so
+  // scanning the same code again finds it. pendingDbFoods is the
+  // subset the user chose to record «Στη βάση»: it is only a QUEUE
+  // for the future database — no database is connected yet and no
+  // backend call is made. The «σε αναμονή για τη βάση» mark on a
+  // food is driven by membership in this queue; diary-only foods
+  // join the lookup too, without the mark.
+  const [customFoods, setCustomFoods] = useState([])
+  const [pendingDbFoods, setPendingDbFoods] = useState([])
+  const addCustomFood = (values, mealId, queueForDb) => {
+    const code = (values.barcode || '').trim()
+    const existing = code ? findByBarcode(code, customFoods) : null
+    const food = existing || createCustomFood({ ...values, barcode: code || undefined, pendingDb: queueForDb })
+    if (!existing) {
+      setCustomFoods((prev) => [...prev, food])
+      if (queueForDb) setPendingDbFoods((prev) => [...prev, food])
+    }
+    addDiaryFood(mealId, food, values.grams || 100)
+  }
+
   // Meal options for the pickers (slot table labels, with the
   // user's custom names for the extra slots) and the default
   // meal for a quick add: the first visible slot with nothing
@@ -339,7 +361,7 @@ export default function App() {
     if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} units={units} diary={diary} defaultMealId={defaultMealId} onOpenAddSheet={openAddSheet} onOpenVoice={openVoice} />
     if (Component === FoodDetail) return <FoodDetail onAddFood={addDiaryFood} onOpenAddSheet={openAddSheet} />
     if (Component === RecognizeScreen) return <RecognizeScreen mealOptions={mealOptions} onAddFoods={addDiaryFoods} onOpenAddSheet={() => openAddSheet()} />
-    if (Component === FoodSearchScreen) return <FoodSearchScreen onOpenAddSheet={() => openAddSheet()} />
+    if (Component === FoodSearchScreen) return <FoodSearchScreen customFoods={customFoods} pendingDbFoods={pendingDbFoods} onOpenAddSheet={() => openAddSheet()} />
     if (Component === PersonalInfo) return <PersonalInfo units={units} />
     if (Component === GoalsMacros) return <GoalsMacros units={units} />
     if (Component === ProfileSettings) {
@@ -403,6 +425,9 @@ export default function App() {
           onPickMeal={setSheetMeal}
           onOption={handleSheetOption}
           onAddFood={addDiaryFood}
+          onAddCustomFood={addCustomFood}
+          customFoods={customFoods}
+          pendingDbFoods={pendingDbFoods}
           onClose={() => setAddSheetOpen(false)}
         />
       )}
