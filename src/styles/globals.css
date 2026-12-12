@@ -72,6 +72,16 @@
   --warning: #E8943A;
   --danger: #D85A30;
 
+  /* Weight gauge (production's literal colours, as variables so
+     the dark-theme sweep stays clean — no hex in the DOM) */
+  --gauge-ontrack: #5DCAA5;
+  --gauge-pin: #E5484D;
+  --gauge-deep: #085041;
+  --gauge-amber-bg: #FAEEDA;
+  --gauge-yellow: #EAB308;
+  --delta-gain-bg: #FAECE7;
+  --delta-gain-text: #993C1D;
+
   /* Radii */
   --radius: 10px;
   --radius-lg: 14px;
@@ -128,6 +138,16 @@
   /* Semantic */
   --green-light: #143528;
   --success-bg: #143528;
+
+  /* Weight gauge (dark) — same hues as light, lightened where
+     the light value would vanish on a dark surface */
+  --gauge-ontrack: #5DCAA5;
+  --gauge-pin: #E5484D;
+  --gauge-deep: #7fd6a8;
+  --gauge-amber-bg: #3a2c12;
+  --gauge-yellow: #FACC15;
+  --delta-gain-bg: #3d1f1f;
+  --delta-gain-text: #f87171;
 }
 
 * { box-sizing: border-box; }

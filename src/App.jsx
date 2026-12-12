@@ -35,7 +35,7 @@ import ProgressMuscleMap from './screens/ProgressMuscleMap'
 import ProgressWeight from './screens/ProgressWeight'
 import {
   INITIAL_WEIGHT_LOGS, INITIAL_MEASUREMENT_LOGS, DAILY_STATS,
-  MUSCLE_VOLUME, TARGET_WEIGHT_KG, KG_PER_WEEK,
+  MUSCLE_VOLUME, TARGET_WEIGHT_KG, KG_PER_WEEK, GOAL_START_DATE, EXAMPLE_TODAY,
 } from './data/progressExample'
 import { entriesFromTemplate } from './screens/GymTemplates'
 import SwipeNav from './components/SwipeNav'
@@ -234,8 +234,11 @@ export default function App() {
   // logs from Supabase). Weight + measurement logs are state
   // because the screens add/delete entries; daily stats and
   // muscle volume are read-only example data passed through.
-  // Target weight starts at 90 kg (his goal) and the rate at
-  // −0,5 kg/week (from PersonalInfo).
+  // Target weight starts at 90 kg (his goal), the rate at
+  // −0,5 kg/week (from PersonalInfo), the goal was set on
+  // 24 May 2026 (first weighing) and the example "today" is
+  // 12 Dec 2026 — the Weight page computes the expected weight
+  // and the weekly section against those example dates.
   const [weightLogs, setWeightLogs] = useState(INITIAL_WEIGHT_LOGS)
   const [measurementLogs, setMeasurementLogs] = useState(INITIAL_MEASUREMENT_LOGS)
   const [targetWeight, setTargetWeight] = useState(TARGET_WEIGHT_KG)
@@ -300,7 +303,7 @@ export default function App() {
     if (Component === ProgressStats) return <ProgressStats dailyStats={DAILY_STATS} />
     if (Component === ProgressMeasurements) return <ProgressMeasurements measurementLogs={measurementLogs} onAddMeasurement={addMeasurement} onDeleteMeasurement={deleteMeasurement} sex="male" />
     if (Component === ProgressMuscleMap) return <ProgressMuscleMap muscleVolume={MUSCLE_VOLUME} />
-    if (Component === ProgressWeight) return <ProgressWeight weightLogs={weightLogs} onAddWeight={addWeight} onDeleteWeight={deleteWeight} targetWeight={targetWeight} onSetTargetWeight={setTargetWeight} kgPerWeek={KG_PER_WEEK} heightCm={175} />
+    if (Component === ProgressWeight) return <ProgressWeight weightLogs={weightLogs} onAddWeight={addWeight} onDeleteWeight={deleteWeight} targetWeight={targetWeight} onSetTargetWeight={setTargetWeight} kgPerWeek={KG_PER_WEEK} heightCm={175} goalStartDate={GOAL_START_DATE} exampleToday={EXAMPLE_TODAY} />
     return <Component />
   }
 

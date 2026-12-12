@@ -4,9 +4,11 @@
  * Shared by the Progress hub weight card and the Weight page.
  * Pure SVG — production loads Chart.js from a CDN at runtime for
  * this chart; the preview draws it itself (no external script, no
- * network, no library). The target line is labelled inline
- * ("Στόχος 90") and the min/max points are annotated, so the chart
- * reads at a glance at 360px without a legend — production's
+ * network, no library). The colours are production's V1 chart:
+ * the weight line is purple #534AB7 with a pale fill and the
+ * target is a green dashed line; the target is labelled inline
+ * ("Στόχος 90") and the min/max points are annotated, so the
+ * chart reads at a glance at 360px without a legend — production's
  * Chart.js version needs the legend row and the axis ticks to say
  * the same thing.
  *
@@ -41,8 +43,8 @@ export default function WeightLineChart({ logs = [], targetWeight = null, lang =
   const weights = rows.map((r) => r.weight)
   const lo = Math.min(...weights, targetWeight ?? Infinity)
   const hi = Math.max(...weights, targetWeight ?? -Infinity)
-  const min = Math.floor(lo - 1)
-  const max = Math.ceil(hi + 1)
+  const min = lo - 1
+  const max = hi + 1
 
   const x = (i) => padL + (rows.length === 1 ? innerW / 2 : (i / (rows.length - 1)) * innerW)
   const y = (w) => padT + (1 - (w - min) / (max - min)) * innerH
@@ -50,9 +52,10 @@ export default function WeightLineChart({ logs = [], targetWeight = null, lang =
   const line = rows.map((r, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(r.weight).toFixed(1)}`).join(' ')
   const area = `${line} L${x(rows.length - 1).toFixed(1)},${(padT + innerH).toFixed(1)} L${x(0).toFixed(1)},${(padT + innerH).toFixed(1)} Z`
 
-  // Y gridlines: 5 steps, labelled with one decimal.
-  const steps = 4
-  const yTicks = Array.from({ length: steps + 1 }, (_, i) => min + ((max - min) * i) / steps)
+  // Y gridlines: whole-kilo steps, labelled with the kg suffix
+  // like production's Chart.js axis.
+  const yTicks = []
+  for (let v = Math.ceil(min / 5) * 5; v <= max; v += 5) yTicks.push(v)
   // X labels: at most 6, evenly spread.
   const labelIdx = rows.length <= 6
     ? rows.map((_, i) => i)
@@ -68,7 +71,7 @@ export default function WeightLineChart({ logs = [], targetWeight = null, lang =
       {yTicks.map((v, i) => (
         <g key={i}>
           <line x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} stroke="var(--border-faint)" strokeWidth="1" />
-          <text x={padL - 5} y={y(v) + 3} fontSize="9" fill="var(--text-faint)" textAnchor="end">{fmtNum(v, lang)}</text>
+          <text x={padL - 5} y={y(v) + 3} fontSize="9" fill="var(--text-faint)" textAnchor="end">{fmtNum(v, lang, 0)} kg</text>
         </g>
       ))}
       {labelIdx.map((i) => (
@@ -76,18 +79,18 @@ export default function WeightLineChart({ logs = [], targetWeight = null, lang =
           {fmtDate(rows[i].date, lang)}
         </text>
       ))}
-      <path d={area} fill="var(--green)" opacity="0.08" />
+      <path d={area} fill="rgba(83,74,183,0.08)" opacity="1" />
       {targetY != null && (
         <g>
-          <line x1={padL} y1={targetY} x2={W - padR} y2={targetY} stroke="var(--purple)" strokeWidth="1.5" strokeDasharray="6 3" />
-          <text x={W - padR} y={targetY - 4} fontSize="9" fill="var(--purple)" textAnchor="end" fontWeight="600">
+          <line x1={padL} y1={targetY} x2={W - padR} y2={targetY} stroke="var(--green)" strokeWidth="1.5" strokeDasharray="6 3" />
+          <text x={W - padR} y={targetY - 4} fontSize="9" fill="var(--green)" textAnchor="end" fontWeight="600">
             {t('progress.weight.chartTarget')} {fmtNum(targetWeight, lang)}
           </text>
         </g>
       )}
-      <path d={line} fill="none" stroke="var(--green)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={line} fill="none" stroke="var(--purple)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       {rows.map((r, i) => (
-        <circle key={r.date + i} cx={x(i)} cy={y(r.weight)} r={r.weight === minW || r.weight === maxW ? 3.5 : 2.5} fill="var(--green)" stroke="var(--surface)" strokeWidth="1" />
+        <circle key={r.date + i} cx={x(i)} cy={y(r.weight)} r={r.weight === minW || r.weight === maxW ? 3.5 : 2.5} fill="var(--purple)" stroke="var(--surface)" strokeWidth="1" />
       ))}
       <text x={x(0)} y={y(maxW) - 8} fontSize="9" fill="var(--text-soft)" textAnchor="start">
         max {fmtNum(maxW, lang)}
@@ -95,7 +98,7 @@ export default function WeightLineChart({ logs = [], targetWeight = null, lang =
       <text x={x(rows.length - 1)} y={y(minW) + 14} fontSize="9" fill="var(--text-soft)" textAnchor="end">
         min {fmtNum(minW, lang)}
       </text>
-      <text x={x(rows.length - 1)} y={y(last.weight) - 8} fontSize="10" fill="var(--green)" fontWeight="700" textAnchor="end">
+      <text x={x(rows.length - 1)} y={y(last.weight) - 8} fontSize="10" fill="var(--purple)" fontWeight="700" textAnchor="end">
         {fmtNum(last.weight, lang)}
       </text>
     </svg>

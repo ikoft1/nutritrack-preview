@@ -44,6 +44,19 @@ export const MUSCLE_VOLUME = {
 export const TARGET_WEIGHT_KG = 90
 export const KG_PER_WEEK = -0.5
 
+// The goal was set when the example journey started (24 May 2026,
+// first weighing) — production's goal_start_date, against which
+// the expected ("Πρόγραμμα") weight is computed. The example's
+// frozen "today" is 12 Dec 2026 (the daily-stats table ends
+// 11 Dec): the expected weight and the weekly section are
+// computed against it so the example never depends on the real
+// calendar date. The real values (height, rate, goal start) arrive
+// when the preview connects to Supabase — until then the example
+// rate (−0,5 kg/week, from PersonalInfo) and height (175 cm)
+// stay the preview's example data.
+export const GOAL_START_DATE = '2026-05-24'
+export const EXAMPLE_TODAY = '2026-12-12'
+
 // Weight logs, oldest first (the chart reads them in this order;
 // the history list reverses them). 117,0 on 24 May → 99,1 on 5 Dec
 // is -17,9 kg, matching the hub card.
