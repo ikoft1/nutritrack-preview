@@ -66,6 +66,12 @@ export default function ProgressWeight({
   const [targetOpen, setTargetOpen] = useState(false)
   const [targetSaved, setTargetSaved] = useState(false)
   const [updatePrompt, setUpdatePrompt] = useState(null)
+  // Focus highlight — the app's pattern (WHR, Measurements,
+  // GoalsMacros, PersonalInfo): the focused field's wrapper
+  // border turns green. The weight inputs had no focus state
+  // at all (outline: none on the input, static border on the
+  // wrap), so tapping the field showed nothing.
+  const [focusedField, setFocusedField] = useState(null)
 
   const lang = langTag()
 
@@ -174,13 +180,14 @@ export default function ProgressWeight({
         <section style={styles.card}>
           <div style={styles.goalTitle}>{t('progress.weight.goalTitle')}</div>
           <label style={styles.targetLabel}>{t('progress.weight.goalLabel')}</label>
-          <span style={styles.inputWrap}>
+          <span style={{ ...styles.inputWrap, ...(focusedField === 'target' ? styles.inputWrapFocused : null) }}>
             <input
               type="text"
               inputMode="decimal"
               value={targetDraft}
               onChange={(e) => setTargetDraft(e.target.value)}
-              onBlur={commitTarget}
+              onFocus={() => setFocusedField('target')}
+              onBlur={() => { commitTarget(); setFocusedField(null) }}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.target.blur(); saveTarget() } }}
               placeholder="75"
               aria-label={t('progress.weight.goalLabel')}
@@ -211,13 +218,14 @@ export default function ProgressWeight({
 
       <section style={styles.card}>
         <div style={styles.addRow}>
-          <span style={styles.inputWrap}>
+          <span style={{ ...styles.inputWrap, ...(focusedField === 'weight' ? styles.inputWrapFocused : null) }}>
             <input
               type="text"
               inputMode="decimal"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              onBlur={commitDraft}
+              onFocus={() => setFocusedField('weight')}
+              onBlur={() => { commitDraft(); setFocusedField(null) }}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.target.blur(); submit() } }}
               placeholder={t('progress.weight.weightPlaceholder')}
               aria-label={t('progress.weight.weight')}
@@ -300,10 +308,18 @@ const styles = {
   savedNote: { textAlign: 'center', color: 'var(--green)', fontSize: 12, marginTop: 8 },
   addRow: { display: 'flex', gap: 10 },
   inputWrap: {
-    flex: 1, display: 'flex', alignItems: 'center', gap: 6,
+    flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6,
     border: '1px solid var(--border-soft)', borderRadius: 10, padding: '0 12px',
     background: 'var(--surface)',
   },
+  // Focused field — green border, the app's pattern. minWidth: 0
+  // on the wrap is load-bearing: without it the wrap's automatic
+  // minimum (the text input's default ~20-char width) made the
+  // add-entry row wider than its card, so the «Καταχώρηση»
+  // button stuck out 86px past the card's right edge at 390px
+  // (and past the viewport). With minWidth: 0 the wrap shrinks
+  // and the whole row fits inside the card at 360/390px.
+  inputWrapFocused: { borderColor: 'var(--green)' },
   input: {
     flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'none',
     fontSize: 16, padding: '11px 0', color: 'var(--text)', fontFamily: 'inherit',

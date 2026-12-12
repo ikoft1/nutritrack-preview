@@ -156,9 +156,16 @@ html, body { margin: 0; padding: 0; }
    otherwise be pushed past the viewport by one wide element, and
    pinch-zoom is disabled via the viewport meta. overflow-x hidden
    (not clip) for older iOS Safari; no sticky positioning is used
-   in the app, so hidden is safe here. */
-html, body { overflow-x: hidden; width: 100%; }
-#root { width: 100%; max-width: 100vw; overflow-x: hidden; }
+   in the app, so hidden is safe here. overscroll-behavior: none
+   is the vertical brake: without it, pulling past the top or the
+   bottom of the page rubber-bands on iOS Safari and shows blank
+   space beyond the content (the app must stop where the data
+   ends). It holds in Chromium and in Safari 16+; older iOS
+   Safari ignores it, so the document can still bounce there —
+   that is a platform limit, not something the app can remove
+   with CSS alone. */
+html, body { overflow-x: hidden; width: 100%; overscroll-behavior: none; }
+#root { width: 100%; max-width: 100vw; overflow-x: hidden; overscroll-behavior: none; }
 /* Text selection — the app behaves like an app, not a web page:
    a long-press on a label, row, card or button must not select
    the word or show the iOS copy/paste callout. The disable is a
@@ -271,6 +278,20 @@ html[data-nav-fallback="back"] .swipe-nav > :first-child { animation: nav-fallba
    own screen). The preview is z-index -1 so it paints behind the
    current page — the page roots are opaque (gradient background)
    — and pointer-events none so it never steals touches or clicks.
-   Its top and transform are set imperatively per drag. */
-.swipe-nav { position: relative; }
+   Its top and transform are set imperatively per drag.
+   overflow: hidden on .swipe-nav is load-bearing for vertical
+   scrolling: a preview is a whole page, and without containment
+   its height inflates #root's scrollHeight (a scroll container
+   because overflow-x is hidden) — on /home the 1959px /progress
+   preview made #root scrollable 529px past the page's own
+   content, i.e. a blank page below the data. With the previews
+   clipped to .swipe-nav (whose height is the current page's),
+   #root's scrollHeight is the current page only and the scroll
+   stops at the content. The clip cannot hide anything visible:
+   during a drag the strip a preview shows through is inside
+   .swipe-nav's box (the preview's visible 844px always sit
+   within the current page's height — the scroll offset plus one
+   viewport never exceeds it), and the parked preview sits
+   outside the viewport anyway. */
+.swipe-nav { position: relative; overflow: hidden; }
 .swipe-preview { position: absolute; left: 0; width: 100%; z-index: -1; pointer-events: none; }
