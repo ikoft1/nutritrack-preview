@@ -53,6 +53,15 @@
  * SwipeNav's touchstart) so the drag-follow transform is not
  * overridden by the still-running entrance animation.
  * prefers-reduced-motion skips the fallback slide entirely.
+ *
+ * Tab arrivals start at the top: a navigation TO a tab route from
+ * a different route (bottom-nav tap, swipe commit, programmatic tab
+ * change) resets the scroll (window + #root — see resetScrollTop)
+ * so the incoming tab opens from its beginning, never from the
+ * middle the user left. Delta navigations (back/forward) never
+ * reset — the browser's scroll restoration for that entry stays
+ * untouched. Tapping the already-active tab is not an arrival and
+ * does not reset either.
  */
 import { useCallback } from 'react'
 import { flushSync } from 'react-dom'
@@ -83,6 +92,33 @@ export function clearNavFallback() {
 // Tab pages in swipe order — Στατιστικά is skipped (no route).
 // Προφίλ has no tab (it opens from the Γ avatar in the header).
 const TAB_ORDER = ['/home', '/gym', '/chef']
+
+// The four tab routes (SwipeNav's TAB_ROUTES, with /progress added:
+// the tab order is /home → /progress → /gym → /chef). Used by the
+// scroll reset below — a navigation TO one of these from a different
+// route is a tab arrival.
+const TAB_ROUTES = ['/home', '/progress', '/gym', '/chef']
+const isTabRoute = (path) => TAB_ROUTES.includes(path)
+
+// Scroll reset for tab arrivals (Giannis 2026-12-12: every tab opens
+// from ITS TOP — when he swipes from the middle of a page, the
+// destination must not open in its middle too). The page scrolls in
+// TWO containers, and which one holds the offset depends on the
+// current page: tall pages scroll the window, short pages scroll
+// #root (the parked swipe previews inflate #root's scrollHeight, so
+// #root becomes the scroller — measured live: window 586 + #root 529
+// on /home). Both must be zeroed. Instant, not smooth: there is no
+// scroll-behavior: smooth in the app, and the new snapshot must show
+// the page at its top. The outgoing page's offset is simply
+// discarded — nothing is remembered per tab, so returning to a tab
+// later also opens it from the top, exactly as asked. Back
+// navigations (navigate(-1)) never call this: the browser's scroll
+// restoration for the popped history entry stays untouched.
+export function resetScrollTop() {
+  window.scrollTo(0, 0)
+  const root = document.getElementById('root')
+  if (root) root.scrollTop = 0
+}
 
 function parentTabIndex(path) {
   if (path === '/') return -1
@@ -127,6 +163,14 @@ export function useNavTransition() {
     } else {
       dir = navDirection(location.pathname, targetPath(to, location.pathname))
     }
+    // Tab arrival: navigating TO a tab from a different route (a
+    // bottom-nav tap, a swipe commit, any programmatic tab change)
+    // opens the tab from its top — see resetScrollTop above. A
+    // delta navigation (back/forward) never resets: the browser's
+    // scroll restoration for that history entry stays untouched,
+    // and tapping the already-active tab is not an arrival.
+    const dest = typeof to === 'number' ? null : targetPath(to, location.pathname)
+    const resetScroll = dest !== null && isTabRoute(dest) && dest !== location.pathname
     document.documentElement.dataset.navDir = dir
     // Where the incoming page starts sliding from. A drag commit
     // starts it at the dragged offset (see the header note); every
@@ -141,6 +185,13 @@ export function useNavTransition() {
     document.documentElement.style.setProperty('--vt-from-x', fromX)
     if (typeof document.startViewTransition === 'function') {
       document.startViewTransition(() => {
+        // Reset inside the update callback: the old snapshot is
+        // already captured, so scrolling the old page to the top
+        // here is invisible — and the new snapshot then shows the
+        // incoming tab at its top, matching what the drag preview
+        // showed mid-gesture (the preview always renders the
+        // neighbour from its top).
+        if (resetScroll) resetScrollTop()
         flushSync(() => navigate(to, options))
       })
     } else {
@@ -151,7 +202,8 @@ export function useNavTransition() {
       // it after the slide so a later mount does not animate with
       // a stale direction. flushSync commits the new page
       // synchronously, so the old page never paints with the
-      // attribute set.
+      // attribute set. The scroll reset runs before the commit so
+      // the mounting tab starts at its top.
       const reduceMotion = typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (!reduceMotion) {
@@ -165,6 +217,7 @@ export function useNavTransition() {
           }
         }, 320)
       }
+      if (resetScroll) resetScrollTop()
       flushSync(() => navigate(to, options))
     }
   }, [navigate, location.pathname])

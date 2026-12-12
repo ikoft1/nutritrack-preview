@@ -61,6 +61,15 @@
  * preview slides back to its parked spot. At an edge with nowhere
  * to go the drag rubber-bands (0.35x) instead and no preview moves.
  *
+ * A tab commit opens the incoming tab from ITS TOP: the scroll
+ * (window + #root) is reset with the navigation (see resetScrollTop
+ * in navTransition.js) — the VT path does it inside the transition's
+ * update callback, the no-API path with the plain navigation after
+ * the release slide. A back commit (swipe-back from a sub-page)
+ * never resets: the browser's scroll restoration for that history
+ * entry stays untouched. The outgoing page's offset is simply
+ * discarded — nothing is remembered per tab.
+ *
  * Tab order: Αρχική (/home) → Πρόοδος (/progress) → Gym (/gym) → Σεφ (/chef).
  * The Πρόοδος sub-pages (/progress/stats, /measurements,
  * /muscle-map, /weight) swipe back to the hub. Προφίλ has no
@@ -127,7 +136,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { flushSync } from 'react-dom'
-import { useNavTransition, setSwipeDragOffset, clearNavFallback } from '../lib/navTransition'
+import { useNavTransition, setSwipeDragOffset, clearNavFallback, resetScrollTop } from '../lib/navTransition'
 
 // Tab pages in swipe order — Πρόοδος is a real tab now
 // (/progress hub + /progress/* sub-pages, which swipe back to it).
@@ -814,6 +823,9 @@ export default function SwipeNav({ children, previewFor }) {
       const reduceMotion = typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reduceMotion || !g.pageEl) {
+        // A tab commit opens the tab from its top (resetScrollTop);
+        // a back commit keeps the browser's scroll restoration.
+        if (target.type === 'tab') resetScrollTop()
         if (target.type === 'tab') rawNavigate(target.to)
         else rawNavigate(-1)
         return
@@ -871,6 +883,14 @@ export default function SwipeNav({ children, previewFor }) {
         commitTimerRef.current = null
         committingRef.current = false
         flushSync(() => {
+          // A tab commit opens the tab from its top — reset here,
+          // with the navigation, not when the release slide starts:
+          // the outgoing page is still sliding then, and scrolling
+          // it mid-slide would jump it vertically. The preview
+          // already showed the neighbour from its top, so the
+          // fresh mount at scroll 0 matches the slide's end. A
+          // back commit (navigate(-1)) keeps scroll restoration.
+          if (target.type === 'tab') resetScrollTop()
           if (target.type === 'tab') rawNavigate(target.to)
           else rawNavigate(-1)
         })
