@@ -60,8 +60,10 @@
  * so the incoming tab opens from its beginning, never from the
  * middle the user left. Delta navigations (back/forward) never
  * reset — the browser's scroll restoration for that entry stays
- * untouched. Tapping the already-active tab is not an arrival and
- * does not reset either.
+ * untouched. Tapping the already-active tab never re-navigates:
+ * the page would slide in again on every tap (Giannis 2026-12-12,
+ * all tabs) — a plain same-route tap just scrolls the current
+ * page to its top, the industry-standard same-tab behaviour.
  */
 import { useCallback } from 'react'
 import { flushSync } from 'react-dom'
@@ -157,6 +159,23 @@ export function useNavTransition() {
   const navigate = useNavigate()
   const location = useLocation()
   return useCallback((to, options) => {
+    // Same-route tap: a plain navigation to the route already
+    // showing (bottom-nav tap on the tab you are already on, or
+    // any other plain link to the current route) must NOT
+    // re-navigate — the page would slide in again on every tap
+    // (Giannis 2026-12-12, all tabs). It just scrolls the current
+    // page to its top and does nothing else. A same-route call
+    // WITH state or replace is intentional (a flow re-opening
+    // its own page with new state), so it still navigates.
+    // Delta navigations (navigate(-1)) are unaffected.
+    if (typeof to !== 'number') {
+      const sameDest = targetPath(to, location.pathname)
+      const carriesState = !!(options && (options.state !== undefined || options.replace))
+      if (sameDest === location.pathname && !carriesState) {
+        resetScrollTop()
+        return
+      }
+    }
     let dir
     if (typeof to === 'number') {
       dir = to < 0 ? 'back' : 'forward'
@@ -168,7 +187,8 @@ export function useNavTransition() {
     // opens the tab from its top — see resetScrollTop above. A
     // delta navigation (back/forward) never resets: the browser's
     // scroll restoration for that history entry stays untouched,
-    // and tapping the already-active tab is not an arrival.
+    // and tapping the already-active tab never reaches here (the
+    // same-route guard above returns first).
     const dest = typeof to === 'number' ? null : targetPath(to, location.pathname)
     const resetScroll = dest !== null && isTabRoute(dest) && dest !== location.pathname
     document.documentElement.dataset.navDir = dir

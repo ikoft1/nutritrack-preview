@@ -65,6 +65,10 @@ export default function FoodDetail({ onAddFood, onOpenAddSheet, onOpenQuickMenu 
   const food = stateFood || DEFAULT_FOOD
   const [quantity, setQuantity] = useState(120)
   const [activeMeal, setActiveMeal] = useState(location.state?.mealId || 'lunch')
+  // Origin route the [+] menu was opened from (null when the
+  // detail was reached from a screen button, not from [+]) —
+  // the save returns there; without an origin it goes back.
+  const origin = location.state?.origin || null
   const [activeQtyChip, setActiveQtyChip] = useState('120g')
   const [activeTab, setActiveTab] = useState(null)
 
@@ -196,7 +200,7 @@ export default function FoodDetail({ onAddFood, onOpenAddSheet, onOpenQuickMenu 
       </section>
 
       <button type="button" style={styles.cta}
-        onClick={() => { if (onAddFood) onAddFood(activeMeal, food, quantity); navigate(-1) }}>
+        onClick={() => { if (onAddFood) onAddFood(activeMeal, food, quantity); if (origin) navigate(origin); else navigate(-1) }}>
         {t('foodDetail.cta.save', { kcal: kcalText })}
       </button>
 

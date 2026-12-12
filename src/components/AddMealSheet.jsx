@@ -211,7 +211,7 @@ function BarcodeView({ onBack, onClose, selectedMeal, onAddFood, onAddCustomFood
             type="button"
             onClick={() => { onAddFood(selectedMeal, found, 100); onClose() }}
             style={{
-              width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'var(--green)',
+              width: 44, height: 44, borderRadius: '50', border: 'none', background: 'var(--green)',
               color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
             }}
             aria-label={t('foodDetail.nav.addMeal')}
@@ -309,7 +309,7 @@ export default function AddMealSheet({ selectedMeal, mealOptions, initialView = 
                     type="button"
                     onClick={() => { onAddFood(selectedMeal, food, 100); onClose() }}
                     style={{
-                      width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'var(--green)',
+                      width: 44, height: 44, borderRadius: '50', border: 'none', background: 'var(--green)',
                       color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
                     }}
                     aria-label={t('foodDetail.nav.addMeal')}

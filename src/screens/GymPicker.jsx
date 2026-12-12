@@ -32,6 +32,7 @@
  * All UI strings via t('gym.*').
  */
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import {
@@ -100,6 +101,11 @@ const NAV_ITEMS = [
 
 export default function GymPicker({ onOpenQuickMenu }) {
   const navigate = useNavTransition()
+  const location = useLocation()
+  // Origin route the [+] menu was opened from (null when the
+  // picker was reached from the Gym hub) — forwarded to the form
+  // so its save can return there.
+  const origin = location.state?.origin || null
   const [activeTab, setActiveTab] = useState('gym')
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
@@ -188,7 +194,7 @@ export default function GymPicker({ onOpenQuickMenu }) {
                         key={ex.id}
                         type="button"
                         style={styles.row}
-                        onClick={() => navigate(`/gym/log/${ex.id}`)}
+                        onClick={() => navigate(`/gym/log/${ex.id}`, origin ? { state: { origin } } : undefined)}
                       >
                         {muscleOf(ex).length ? (
                           <MuscleBadge slugs={muscleOf(ex)} size={32} />
@@ -230,7 +236,7 @@ export default function GymPicker({ onOpenQuickMenu }) {
       <button
         type="button"
         style={styles.customButton}
-        onClick={() => navigate('/gym/log/custom')}
+        onClick={() => navigate('/gym/log/custom', origin ? { state: { origin } } : undefined)}
       >
         + {t('gym.pick.custom')}
       </button>

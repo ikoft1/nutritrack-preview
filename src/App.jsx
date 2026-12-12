@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import HomeScreen from './screens/HomeScreen'
 import FoodDetail from './screens/FoodDetail'
 import RecognizeScreen from './screens/RecognizeScreen'
@@ -48,6 +48,7 @@ import AddMealSheet from './components/AddMealSheet'
 import VoiceModal from './components/VoiceModal'
 import QuickMenu from './components/QuickMenu'
 import WaterSheet from './components/WaterSheet'
+import WeightSheet from './components/WeightSheet'
 import NoteComposer from './components/NoteComposer'
 import { installKeyboardScroll } from './lib/keyboardScroll'
 import { useNavTransition } from './lib/navTransition'
@@ -137,6 +138,7 @@ const newGymWorkoutId = () => `gym_${Date.now()}_${gymWorkoutIdCounter++}`
 
 export default function App() {
   const navigate = useNavTransition()
+  const location = useLocation()
   // GLP-1 mode lives here so Profile (toggle) and Home (variant) share it
   // Preview default ON so the GLP-1 variant is visible immediately for review;
   // production default is OFF until the user enables it (the value comes from the profile)
@@ -265,18 +267,26 @@ export default function App() {
   const [addSheetOpen, setAddSheetOpen] = useState(false)
   const [sheetView, setSheetView] = useState('main')
   const [sheetMeal, setSheetMeal] = useState('lunch')
+  // Origin route the [+] menu was opened from (null = the sheet
+  // was opened from a screen's own button, not from [+]). The
+  // [+] contract: after a flow the user is back on the page they
+  // were on. The origin travels in route state (history entry),
+  // not App state — so a flow's save can read it even after the
+  // sheet unmounts and the route changed underneath.
+  const [sheetOrigin, setSheetOrigin] = useState(null)
   const [voiceOpen, setVoiceOpen] = useState(false)
   const [voiceMeal, setVoiceMeal] = useState('lunch')
-  const openAddSheet = (mealId, view = 'main') => {
+  const openAddSheet = (mealId, view = 'main', origin = null) => {
     setSheetMeal(mealId || defaultMealId)
     setSheetView(view)
+    setSheetOrigin(origin)
     setAddSheetOpen(true)
   }
   const openVoice = (mealId) => { setVoiceMeal(mealId || defaultMealId); setVoiceOpen(true) }
   const handleSheetOption = (opt) => {
     setAddSheetOpen(false)
-    if (opt === 'photo') navigate('/recognize', { state: { mealId: sheetMeal } })
-    else if (opt === 'search') navigate('/food-search', { state: { mealId: sheetMeal } })
+    if (opt === 'photo') navigate('/recognize', { state: { mealId: sheetMeal, origin: sheetOrigin } })
+    else if (opt === 'search') navigate('/food-search', { state: { mealId: sheetMeal, origin: sheetOrigin } })
     else if (opt === 'voice') openVoice(sheetMeal)
   }
 
@@ -315,10 +325,22 @@ export default function App() {
     setQuickMenuOpen(false)
     setNoteComposer(initial || { destination: 'day', mealId: (mealOptions[0] && mealOptions[0].id) || 'lunch', text: '' })
   }
-  const handleQuickMenuAddFood = () => { setQuickMenuOpen(false); openAddSheet(defaultMealId) }
+  // The [+] contract: every flow returns to the page the [+]
+  // was opened from. Food remembers the origin route and the
+  // FoodDetail save navigates back to it; exercise passes it
+  // through the picker to the form. Weight and water are sheets
+  // (no navigation), the note composer is a sheet too.
+  const handleQuickMenuAddFood = () => { setQuickMenuOpen(false); openAddSheet(defaultMealId, 'main', location.pathname) }
   const handleQuickMenuAddWater = () => { setQuickMenuOpen(false); setWaterSheetOpen(true) }
-  const handleQuickMenuAddWeight = () => { setQuickMenuOpen(false); navigate('/progress/weight', { state: { focusAdd: true } }) }
-  const handleQuickMenuAddExercise = () => { setQuickMenuOpen(false); navigate('/gym/pick') }
+  // The [+] is a quick action: after adding, the user is back on
+  // the page they were on. So «Προσθήκη βάρους» does NOT navigate
+  // to /progress/weight — it opens a compact weight sheet (same
+  // pattern as the water sheet) that writes to the same App-level
+  // weight log the Weight page reads, then closes. The full
+  // Weight page stays as-is for history/charts.
+  const [weightSheetOpen, setWeightSheetOpen] = useState(false)
+  const handleQuickMenuAddWeight = () => { setQuickMenuOpen(false); setWeightSheetOpen(true) }
+  const handleQuickMenuAddExercise = () => { setQuickMenuOpen(false); navigate('/gym/pick', { state: { origin: location.pathname } }) }
 
   // Logged workouts (this session only — App state, resets on
   // reload like the rest of the preview). The form appends an
@@ -382,6 +404,13 @@ export default function App() {
   const deleteWeight = (date) => setWeightLogs((prev) => prev.filter((x) => x.date !== date))
   const addMeasurement = (entry) => setMeasurementLogs((prev) => upsertByDate(prev, entry))
   const deleteMeasurement = (date) => setMeasurementLogs((prev) => prev.filter((x) => x.date !== date))
+
+  // Latest logged weight (for the weight sheet's last-entry line).
+  const latestWeightKg = (() => {
+    if (!weightLogs.length) return null
+    const sorted = [...weightLogs].sort((a, b) => (a.date < b.date ? -1 : 1))
+    return sorted[sorted.length - 1].weight
+  })()
 
   // Theme: resolve the appearance choice to 'light' | 'dark' and
   // set it as data-theme on the document root, so the
@@ -501,6 +530,13 @@ export default function App() {
           onAddExercise={handleQuickMenuAddExercise}
           onOpenNote={() => openNoteComposer(null)}
           onClose={() => setQuickMenuOpen(false)}
+        />
+      )}
+      {weightSheetOpen && (
+        <WeightSheet
+          currentWeightKg={latestWeightKg}
+          onSave={(entry) => { addWeight(entry); setWeightSheetOpen(false) }}
+          onClose={() => setWeightSheetOpen(false)}
         />
       )}
       {waterSheetOpen && (

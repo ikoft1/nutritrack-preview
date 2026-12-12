@@ -43,10 +43,14 @@ export default function FoodSearchScreen({ customFoods = [], pendingDbFoods = []
 
   const results = searchFoods(query, customFoods)
   const mealId = location.state?.mealId || 'lunch'
+  // Origin route the [+] menu was opened from (null when the
+  // search was reached from a screen button, not from [+]) —
+  // forwarded to FoodDetail so its save can return there.
+  const origin = location.state?.origin || null
 
   const openFood = (food) => {
     setRecent((prev) => [food.name, ...prev.filter((r) => r !== food.name)].slice(0, 5))
-    navigate('/food-detail', { state: { food, mode: 'add', mealId } })
+    navigate('/food-detail', { state: { food, mode: 'add', mealId, origin } })
   }
 
   const legendItems = ['grilled', 'boiled', 'fried', 'spit'].map((prep) => ({

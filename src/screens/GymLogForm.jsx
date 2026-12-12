@@ -586,6 +586,10 @@ export default function GymLogForm({ onSave, loggedWorkouts = [], onOpenQuickMen
   // survives the edit.
   const { state } = useLocation()
   const editId = state?.editId || null
+  // Origin route the [+] menu was opened from (null when the
+  // form was reached from the Gym hub or a template) — the save
+  // returns there; without an origin it lands on the Gym hub.
+  const origin = state?.origin || null
   const editingEntry = editId
     ? loggedWorkouts.find((w) => w.id === editId && (w.exerciseId || 'custom') === exerciseId) || null
     : null
@@ -898,7 +902,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [], onOpenQuickMen
         replacesId: templateEntry?.id || editingEntry?.id || null,
       })
     }
-    navigate('/gym')
+    navigate(origin || '/gym')
   }
 
   // Difficulty control — the 4 RPE levels as compact icon-only
