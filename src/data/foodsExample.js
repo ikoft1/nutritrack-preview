@@ -76,8 +76,8 @@ export function findByBarcode(code, extraFoods = []) {
 // A user-added food (manual barcode add): the same per-100g shape
 // as the example foods, plus custom: true and pendingDb — true when
 // the user chose «Στη βάση» (queued for the future database), false
-// for diary-only. The id is session-scoped; fiber defaults to 0
-// (the manual form has no fiber field).
+// for diary-only. The id is session-scoped; fiber is collected by
+// the manual form (blank means 0).
 export function createCustomFood({ name, barcode, kcal, protein, carbs, fat, fiber = 0, pendingDb = false }) {
   return {
     id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,

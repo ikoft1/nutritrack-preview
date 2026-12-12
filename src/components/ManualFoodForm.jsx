@@ -3,7 +3,8 @@
  *
  * Form shown in place in the add-meal sheet when a scanned or typed
  * barcode matches no food: name, barcode (prefilled from the code,
- * editable), kcal / protein / carbs / fat per 100g, portion in grams.
+ * editable), kcal / protein / carbs / fat / fiber per 100g, portion
+ * in grams. Fiber is optional (blank means 0).
  * The form saves nothing itself — its «Συνέχεια» button hands the
  * values to the parent, which asks (dialog) whether to record the
  * food in the database or only in the diary.
@@ -13,7 +14,7 @@
  * clamp only on blur. Greek comma decimals are accepted.
  *
  * Props: barcode (prefilled code), onContinue(values), onCancel.
- * values: { name, barcode, kcal, protein, carbs, fat, grams }.
+ * values: { name, barcode, kcal, protein, carbs, fat, fiber, grams }.
  */
 import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
@@ -37,7 +38,7 @@ const fmt1 = (n) => n.toLocaleString('el-GR', { minimumFractionDigits: 1, maximu
 export default function ManualFoodForm({ barcode, onContinue, onCancel }) {
   const [name, setName] = useState('')
   const [code, setCode] = useState(barcode || '')
-  const [values, setValues] = useState({ kcal: null, protein: null, carbs: null, fat: null, grams: 100 })
+  const [values, setValues] = useState({ kcal: null, protein: null, carbs: null, fat: null, fiber: null, grams: 100 })
   const [drafts, setDrafts] = useState({})
   const [errors, setErrors] = useState({})
   const [focusedField, setFocusedField] = useState(null)
@@ -94,6 +95,7 @@ export default function ManualFoodForm({ barcode, onContinue, onCancel }) {
       protein: values.protein ?? 0,
       carbs: values.carbs ?? 0,
       fat: values.fat ?? 0,
+      fiber: values.fiber ?? 0,
       grams: values.grams ?? 100,
     })
   }
@@ -169,6 +171,9 @@ export default function ManualFoodForm({ barcode, onContinue, onCancel }) {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           {numInput('fat', t('addFood.manual.fat'))}
+          {numInput('fiber', t('addFood.manual.fiber'))}
+        </div>
+        <div>
           {numInput('grams', t('addFood.manual.grams'))}
         </div>
       </div>

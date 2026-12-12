@@ -77,6 +77,7 @@ export default function FoodDetail({ onAddFood, onOpenAddSheet }) {
     { id: 'protein', value: `${food.protein}g`, labelKey: 'foodDetail.stats.protein' },
     { id: 'carbs', value: `${food.carbs}g`, labelKey: 'foodDetail.stats.carbs' },
     { id: 'fat', value: `${String(food.fat).replace('.', ',')}g`, labelKey: 'foodDetail.stats.fat' },
+    { id: 'fiber', value: `${String(food.fiber ?? 0).replace('.', ',')}g`, labelKey: 'foodDetail.stats.fiber' },
   ]
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
@@ -290,7 +291,7 @@ const styles = {
   foodName: { margin: 0, fontSize: 17, fontWeight: 800 },
   foodSubtitle: { margin: '3px 0 0', fontSize: 13, color: 'var(--muted)' },
   statsRow: {
-    display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+    display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)',
     marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--border-soft)',
   },
   statCell: { textAlign: 'center' },
