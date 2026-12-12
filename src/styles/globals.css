@@ -46,6 +46,15 @@
   --tint-sky: #d8e4f5;
   --tint-purple: #e9d5ff;
   --tint-red: #fde8e8;
+  /* Quick-menu / note frames — two extra hues so all six menu
+     tiles have their own colour (teal = weight, rose = note). */
+  --tint-teal: #d5f0ec;
+  --teal: #0f766e;
+  --tint-rose: #ffe4e6;
+  --rose: #be123c;
+  /* Icon on a solid accent chip: white on the saturated light
+     accents; near-black on the lightened dark accents. */
+  --tile-icon: #fff;
   /* Gym exercise icons (duotone SVGs) — the accent is the purple used
      for the icon strokes/solid shapes; --icon-base is the pale fill of
      the base shapes, dark enough to read against the card in both
@@ -120,6 +129,13 @@
   --tint-sky: #1d2c46;
   --tint-purple: #2e2247;
   --tint-red: #3d1f1f;
+  /* Quick-menu / note frames (dark) — same hues, darkened tints
+     with lightened accents so tiles stay vivid, not washed out. */
+  --tint-teal: #123c36;
+  --teal: #5eead4;
+  --tint-rose: #3d1a22;
+  --rose: #fda4af;
+  --tile-icon: #171b18;
   --purple: #9d97e8;
   --icon-base: #3a4150;
   /* MuscleBadge, dark theme — the unlit body is a touch lighter

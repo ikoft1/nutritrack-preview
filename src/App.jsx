@@ -46,6 +46,9 @@ import { entriesFromTemplate } from './screens/GymTemplates'
 import SwipeNav from './components/SwipeNav'
 import AddMealSheet from './components/AddMealSheet'
 import VoiceModal from './components/VoiceModal'
+import QuickMenu from './components/QuickMenu'
+import WaterSheet from './components/WaterSheet'
+import NoteComposer from './components/NoteComposer'
 import { installKeyboardScroll } from './lib/keyboardScroll'
 import { useNavTransition } from './lib/navTransition'
 
@@ -175,7 +178,14 @@ export default function App() {
   // macro grams and kcal never convert.
   const [units, setUnits] = useState('metric')
 
-  // Notification reminders live here so the hub row value
+  // Day water total lives here (not in HomeScreen) so the [+]
+  // quick menu's water sheet writes to the same total the Home
+  // water row shows. Preview example: 1200 ml drunk of a
+  // 3500 ml target (35 ml/kg x 99.1 kg); production values come
+  // from the profile/water_logs. Session-only, resets on reload.
+  const WATER_TARGET_ML = 3500
+  const [waterMl, setWaterMl] = useState(1200)
+  const addWater = (ml) => setWaterMl((m) => Math.max(0, m + ml))
   // (Ενεργές/Ανενεργές) and the Notifications page share them;
   // production values come from the profile/preferences.
   // Water: every 1–6 hours, 08:00–22:00, only below 80% of the
@@ -270,6 +280,46 @@ export default function App() {
     else if (opt === 'voice') openVoice(sheetMeal)
   }
 
+  // Notes (this session only — App state, resets on reload like
+  // the diary; production stores them in Supabase when the
+  // database connects). One note per destination slot: day, gym,
+  // and one per meal slot. Saving a new note for the same slot
+  // replaces the old one. Creation lives ONLY in the [+] quick
+  // menu — Home, meal rows and the Gym hub only RENDER notes
+  // (with edit/delete), never offer to add one.
+  const [notes, setNotes] = useState({ day: '', gym: '', meals: {} })
+  const saveNote = ({ destination, mealId, text }) => setNotes((prev) => {
+    if (destination === 'day') return { ...prev, day: text }
+    if (destination === 'gym') return { ...prev, gym: text }
+    return { ...prev, meals: { ...prev.meals, [mealId]: text } }
+  })
+  const deleteNote = (destination, mealId) => setNotes((prev) => {
+    if (destination === 'day') return { ...prev, day: '' }
+    if (destination === 'gym') return { ...prev, gym: '' }
+    const meals = { ...prev.meals }
+    delete meals[mealId]
+    return { ...prev, meals }
+  })
+
+  // Global [+] quick menu + note composer live here (not inside
+  // a screen) so the central [+] opens the same menu from every
+  // screen that shows it. The menu's navigation closes it first,
+  // then navigates; the note item closes it and opens the
+  // composer. The composer state is the note being edited (or a
+  // fresh default for a new note); null = closed.
+  const [quickMenuOpen, setQuickMenuOpen] = useState(false)
+  const openQuickMenu = () => setQuickMenuOpen(true)
+  const [waterSheetOpen, setWaterSheetOpen] = useState(false)
+  const [noteComposer, setNoteComposer] = useState(null)
+  const openNoteComposer = (initial) => {
+    setQuickMenuOpen(false)
+    setNoteComposer(initial || { destination: 'day', mealId: (mealOptions[0] && mealOptions[0].id) || 'lunch', text: '' })
+  }
+  const handleQuickMenuAddFood = () => { setQuickMenuOpen(false); openAddSheet(defaultMealId) }
+  const handleQuickMenuAddWater = () => { setQuickMenuOpen(false); setWaterSheetOpen(true) }
+  const handleQuickMenuAddWeight = () => { setQuickMenuOpen(false); navigate('/progress/weight', { state: { focusAdd: true } }) }
+  const handleQuickMenuAddExercise = () => { setQuickMenuOpen(false); navigate('/gym/pick') }
+
   // Logged workouts (this session only — App state, resets on
   // reload like the rest of the preview). The form appends an
   // entry via addGymWorkout; the hub merges it with the 3
@@ -358,38 +408,42 @@ export default function App() {
   useEffect(() => installKeyboardScroll(), [])
 
   const elementFor = (Component) => {
-    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} units={units} diary={diary} defaultMealId={defaultMealId} onOpenAddSheet={openAddSheet} onOpenVoice={openVoice} />
-    if (Component === FoodDetail) return <FoodDetail onAddFood={addDiaryFood} onOpenAddSheet={openAddSheet} />
-    if (Component === RecognizeScreen) return <RecognizeScreen mealOptions={mealOptions} onAddFoods={addDiaryFoods} onOpenAddSheet={() => openAddSheet()} />
-    if (Component === FoodSearchScreen) return <FoodSearchScreen customFoods={customFoods} pendingDbFoods={pendingDbFoods} onOpenAddSheet={() => openAddSheet()} />
+    if (Component === HomeScreen) return <HomeScreen glp1Enabled={glp1Enabled} mealsPerDay={mealsPerDay} slotNames={slotNames} units={units} diary={diary} defaultMealId={defaultMealId} onOpenAddSheet={openAddSheet} onOpenVoice={openVoice} onOpenQuickMenu={openQuickMenu} dayNote={notes.day} mealNotes={notes.meals} onEditNote={openNoteComposer} onDeleteNote={deleteNote} waterMl={waterMl} waterTargetMl={WATER_TARGET_ML} onWaterDelta={addWater} />
+    if (Component === ChefScreen) return <ChefScreen onOpenQuickMenu={openQuickMenu} />
+    if (Component === FoodDetail) return <FoodDetail onAddFood={addDiaryFood} onOpenAddSheet={openAddSheet} onOpenQuickMenu={openQuickMenu} />
+    if (Component === RecognizeScreen) return <RecognizeScreen mealOptions={mealOptions} onAddFoods={addDiaryFoods} onOpenQuickMenu={openQuickMenu} />
+    if (Component === FoodSearchScreen) return <FoodSearchScreen customFoods={customFoods} pendingDbFoods={pendingDbFoods} onOpenQuickMenu={openQuickMenu} />
     if (Component === PersonalInfo) return <PersonalInfo units={units} />
     if (Component === GoalsMacros) return <GoalsMacros units={units} />
     if (Component === ProfileSettings) {
-      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} aiCredits={aiCredits} />
+      return <ProfileSettings glp1Enabled={glp1Enabled} onGlp1Change={setGlp1Enabled} mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} slotNames={slotNames} onSlotNameChange={changeSlotName} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} aiCredits={aiCredits} onOpenQuickMenu={openQuickMenu} />
     }
-    if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} />
-    if (Component === MealsList) return <MealsList mealsPerDay={mealsPerDay} slotNames={slotNames} diary={diary} onOpenAddSheet={openAddSheet} />
+    if (Component === Glp1Mode) return <Glp1Mode mealsPerDay={mealsPerDay} slotNames={slotNames} onOpenQuickMenu={openQuickMenu} />
+    if (Component === MealsList) return <MealsList mealsPerDay={mealsPerDay} slotNames={slotNames} diary={diary} onOpenAddSheet={openAddSheet} onOpenQuickMenu={openQuickMenu} mealNotes={notes.meals} onEditNote={openNoteComposer} onDeleteNote={deleteNote} />
     if (Component === Preferences) {
       return <Preferences mealsPerDay={mealsPerDay} onMealsPerDayChange={setMealsPerDay} language={language} onLanguageChange={setLanguage} appearance={appearance} onAppearanceChange={setAppearance} units={units} onUnitsChange={setUnits} waterRemindersOn={waterRemindersOn} proteinReminderOn={proteinReminderOn} />
     }
     if (Component === Notifications) {
       return <Notifications waterRemindersOn={waterRemindersOn} onWaterRemindersChange={setWaterRemindersOn} waterIntervalHours={waterIntervalHours} onWaterIntervalChange={setWaterIntervalHours} proteinReminderOn={proteinReminderOn} onProteinReminderChange={setProteinReminderOn} proteinReminderTiming={proteinReminderTiming} onProteinReminderTimingChange={setProteinReminderTiming} mealsPerDay={mealsPerDay} />
     }
-    if (Component === MealPlanScreen) return <MealPlanScreen mealsPerDay={mealsPerDay} aiCredits={aiCredits} />
-    if (Component === RecipeScreen) return <RecipeScreen aiCredits={aiCredits} />
-    if (Component === FridgeScan) return <FridgeScan aiCredits={aiCredits} />
-    if (Component === CoachScreen) return <CoachScreen aiCredits={aiCredits} onSaveTemplate={saveGymTemplate} />
-    if (Component === CalculatorsHub) return <CalculatorsHub />
-    if (Component === CalorieCalculator) return <CalorieCalculator units={units} />
-    if (Component === WhrCalculator) return <WhrCalculator units={units} />
-    if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} />
-    if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} templates={gymTemplates} onSaveTemplate={saveGymTemplate} onDeleteTemplate={deleteGymTemplate} onLoadTemplate={loadGymTemplate} onDeleteWorkout={deleteGymWorkout} />
-    if (Component === GymLogForm) return <GymLogForm onSave={addGymWorkout} loggedWorkouts={gymWorkouts} />
-    if (Component === ProgressHub) return <ProgressHub weightLogs={weightLogs} targetWeight={targetWeight} muscleVolume={MUSCLE_VOLUME} dailyStats={DAILY_STATS} />
-    if (Component === ProgressStats) return <ProgressStats dailyStats={DAILY_STATS} />
-    if (Component === ProgressMeasurements) return <ProgressMeasurements measurementLogs={measurementLogs} onAddMeasurement={addMeasurement} onDeleteMeasurement={deleteMeasurement} sex="male" />
-    if (Component === ProgressMuscleMap) return <ProgressMuscleMap muscleVolume={MUSCLE_VOLUME} />
-    if (Component === ProgressWeight) return <ProgressWeight weightLogs={weightLogs} onAddWeight={addWeight} onDeleteWeight={deleteWeight} targetWeight={targetWeight} onSetTargetWeight={setTargetWeight} kgPerWeek={KG_PER_WEEK} heightCm={175} goalStartDate={GOAL_START_DATE} exampleToday={EXAMPLE_TODAY} />
+    if (Component === MealPlanScreen) return <MealPlanScreen mealsPerDay={mealsPerDay} aiCredits={aiCredits} onOpenQuickMenu={openQuickMenu} />
+    if (Component === RecipeScreen) return <RecipeScreen aiCredits={aiCredits} onOpenQuickMenu={openQuickMenu} />
+    if (Component === FridgeScan) return <FridgeScan aiCredits={aiCredits} onOpenQuickMenu={openQuickMenu} />
+    if (Component === CoachScreen) return <CoachScreen aiCredits={aiCredits} onSaveTemplate={saveGymTemplate} onOpenQuickMenu={openQuickMenu} />
+    if (Component === CalculatorsHub) return <CalculatorsHub onOpenQuickMenu={openQuickMenu} />
+    if (Component === CalorieCalculator) return <CalorieCalculator units={units} onOpenQuickMenu={openQuickMenu} />
+    if (Component === WhrCalculator) return <WhrCalculator units={units} onOpenQuickMenu={openQuickMenu} />
+    if (Component === AiCredits) return <AiCredits aiCredits={aiCredits} onOpenQuickMenu={openQuickMenu} />
+    if (Component === GymScreen) return <GymScreen loggedWorkouts={gymWorkouts} templates={gymTemplates} onSaveTemplate={saveGymTemplate} onDeleteTemplate={deleteGymTemplate} onLoadTemplate={loadGymTemplate} onDeleteWorkout={deleteGymWorkout} onOpenQuickMenu={openQuickMenu} gymNote={notes.gym} onEditNote={openNoteComposer} onDeleteNote={deleteNote} />
+    if (Component === GymLogForm) return <GymLogForm onSave={addGymWorkout} loggedWorkouts={gymWorkouts} onOpenQuickMenu={openQuickMenu} />
+    if (Component === ProgressHub) return <ProgressHub weightLogs={weightLogs} targetWeight={targetWeight} muscleVolume={MUSCLE_VOLUME} dailyStats={DAILY_STATS} onOpenQuickMenu={openQuickMenu} />
+    if (Component === ProgressStats) return <ProgressStats dailyStats={DAILY_STATS} onOpenQuickMenu={openQuickMenu} />
+    if (Component === ProgressMeasurements) return <ProgressMeasurements measurementLogs={measurementLogs} onAddMeasurement={addMeasurement} onDeleteMeasurement={deleteMeasurement} sex="male" onOpenQuickMenu={openQuickMenu} />
+    if (Component === ProgressMuscleMap) return <ProgressMuscleMap muscleVolume={MUSCLE_VOLUME} onOpenQuickMenu={openQuickMenu} />
+    if (Component === ProgressWeight) return <ProgressWeight weightLogs={weightLogs} onAddWeight={addWeight} onDeleteWeight={deleteWeight} targetWeight={targetWeight} onSetTargetWeight={setTargetWeight} kgPerWeek={KG_PER_WEEK} heightCm={175} goalStartDate={GOAL_START_DATE} exampleToday={EXAMPLE_TODAY} onOpenQuickMenu={openQuickMenu} />
+    if (Component === GymPicker) return <GymPicker onOpenQuickMenu={openQuickMenu} />
+    if (Component === EditMeal) return <EditMeal onOpenQuickMenu={openQuickMenu} />
+    if (Component === DonationCheckout) return <DonationCheckout onOpenQuickMenu={openQuickMenu} />
     return <Component />
   }
 
@@ -437,6 +491,33 @@ export default function App() {
           mealLabel={mealOptions.find((m) => m.id === voiceMeal)?.label || ''}
           onAddFood={addDiaryFood}
           onClose={() => setVoiceOpen(false)}
+        />
+      )}
+      {quickMenuOpen && (
+        <QuickMenu
+          onAddFood={handleQuickMenuAddFood}
+          onAddWater={handleQuickMenuAddWater}
+          onAddWeight={handleQuickMenuAddWeight}
+          onAddExercise={handleQuickMenuAddExercise}
+          onOpenNote={() => openNoteComposer(null)}
+          onClose={() => setQuickMenuOpen(false)}
+        />
+      )}
+      {waterSheetOpen && (
+        <WaterSheet
+          waterMl={waterMl}
+          waterTargetMl={WATER_TARGET_ML}
+          units={units}
+          onAdd={(ml) => { addWater(ml); setWaterSheetOpen(false) }}
+          onClose={() => setWaterSheetOpen(false)}
+        />
+      )}
+      {noteComposer && (
+        <NoteComposer
+          mealOptions={mealOptions}
+          initial={noteComposer}
+          onSave={(note) => { saveNote(note); setNoteComposer(null) }}
+          onClose={() => setNoteComposer(null)}
         />
       )}
     </SwipeNav>

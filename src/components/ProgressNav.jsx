@@ -2,7 +2,7 @@
  * ProgressNav.jsx — goNutriTrack · shared bottom nav for Progress
  *
  * The same nav on all five Progress screens (hub + 4 sub-pages):
- * Αρχική · Πρόοδος · [+] · Gym · Σεφ, Πρόοδος active. One copy
+ * Σήμερα · Πρόοδος · [+] · Gym · Σεφ, Πρόοδος active. One copy
  * instead of the same NAV_ITEMS + markup + styles pasted into
  * every screen. The nav owns its active tab (always Πρόοδος
  * here — every item navigates, none is presentational).
@@ -21,7 +21,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'progress.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function ProgressNav() {
+export default function ProgressNav({ onFab }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('progress')
 
@@ -39,7 +39,7 @@ export default function ProgressNav() {
           <span style={styles.navLabel}>{t(labelKey)}</span>
         </button>
       ))}
-      <button type="button" style={styles.fab} aria-label={t('progress.nav.addMeal')}>
+      <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onFab && onFab()}>
         <Plus size={28} strokeWidth={2.4} color="#fff" />
       </button>
       {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (

@@ -23,7 +23,7 @@
  * nav in components/ProgressNav.jsx — this file stays the hub
  * shell (macro strip, weight card, energy, links).
  *
- * Bottom nav: Αρχική · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
+ * Bottom nav: Σήμερα · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
  */
 import {
   BarChart3, ChevronLeft, ChevronRight,
@@ -58,7 +58,7 @@ function MiniRing({ pct, color, label }) {
   )
 }
 
-export default function ProgressHub({ weightLogs = [], targetWeight = null, dailyStats = [] }) {
+export default function ProgressHub({ weightLogs = [], targetWeight = null, dailyStats = [], onOpenQuickMenu }) {
   const navigate = useNavTransition()
 
   const isRTL = typeof document !== 'undefined' && document.dir === 'rtl'
@@ -198,7 +198,7 @@ export default function ProgressHub({ weightLogs = [], targetWeight = null, dail
         ))}
       </section>
 
-      <ProgressNav />
+      <ProgressNav onFab={onOpenQuickMenu} />
     </div>
   )
 }

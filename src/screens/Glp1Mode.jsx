@@ -6,7 +6,7 @@
  * "in 2 days" pill, cycle day 5 of 7), symptom chips (default 'good'),
  * tip card, meals with protein per meal (3 eaten + planned rows from
  * the shared slot table, sliced by the mealsPerDay prop — 4/5/6,
- * default 4 — from the Preferences setting), bottom nav Αρχική active.
+ * default 4 — from the Preferences setting), bottom nav Σήμερα active.
  * Back button returns (navigate(-1)).
  *
  * Production tokens (globals.css):
@@ -79,7 +79,7 @@ const MEAL_STYLE = {
   snack3: { bg: 'var(--border-soft)', Icon: Apple },
 }
 
-// Bottom nav: Αρχική, Gym and Σεφ navigate to their
+// Bottom nav: Σήμερα, Gym and Σεφ navigate to their
 // routes; Πρόοδος navigates to /progress
 // (hub + sub-pages).
 const NAV_ITEMS = [
@@ -89,7 +89,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'glp1Mode.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
+export default function Glp1Mode({ mealsPerDay = 4, slotNames = {}, onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeSymptom, setActiveSymptom] = useState('good')
   const [activeTab, setActiveTab] = useState('home')
@@ -272,7 +272,7 @@ export default function Glp1Mode({ mealsPerDay = 4, slotNames = {} }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('glp1Mode.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

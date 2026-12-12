@@ -31,7 +31,7 @@
  * The FAB (+) stays presentational, as everywhere — no
  * add-meal flow is invented here.
  *
- * Bottom nav: Αρχική, Gym and Σεφ navigate (/home, /gym, /chef);
+ * Bottom nav: Σήμερα, Gym and Σεφ navigate (/home, /gym, /chef);
  * Πρόοδος navigates to /progress. No Γεύματα tab — the meals live on Home.
  *
  * Production tokens (globals.css):
@@ -45,11 +45,12 @@
  * protein grams are DATA (slot table + slotNames), not i18n keys.
  * Chevrons flip with document direction (Arabic).
  */
-import { useState } from 'react'
+import { useState, Fragment } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import { slotsFor } from '../data/mealSlots'
 import { slotTotals } from '../data/diaryExample'
+import MealNoteLine from '../components/MealNoteLine'
 import {
   Home,
   BarChart3, ChefHat,
@@ -95,7 +96,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'meals.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function MealsList({ mealsPerDay = 4, slotNames = {}, diary = null, onOpenAddSheet }) {
+export default function MealsList({ mealsPerDay = 4, slotNames = {}, diary = null, onOpenAddSheet, onOpenQuickMenu, mealNotes = {}, onEditNote, onDeleteNote }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
 
@@ -160,28 +161,38 @@ export default function MealsList({ mealsPerDay = 4, slotNames = {}, diary = nul
           // value — the GLP-1 dinner-row convention.
           const totals = diary ? slotTotals(diary, slot) : { kcal: slot.kcal, protein: slot.protein, eaten: slot.protein != null }
           const planned = !totals.eaten
+          const mealNote = mealNotes[slot.id]
           return (
-            <button key={slot.id} type="button"
-              style={{ ...styles.mealRow, ...(planned ? styles.mealRowPlanned : null) }}
-              onClick={() => navigate(`/meal-detail/${slot.id}`)}>
-              <span style={{ ...styles.mealTile, background: planned ? 'var(--border-soft)' : bg, ...(planned ? styles.mealTilePlanned : null) }}>
-                <Icon size={22} strokeWidth={2} />
-              </span>
-              <span style={styles.mealMain}>
-                <span style={{ ...styles.mealName, ...(planned ? styles.mealNamePlanned : null) }}>
-                  {slotNames[slot.id] || slot.label}
+            <Fragment key={slot.id}>
+              <button type="button"
+                style={{ ...styles.mealRow, ...(planned ? styles.mealRowPlanned : null) }}
+                onClick={() => navigate(`/meal-detail/${slot.id}`)}>
+                <span style={{ ...styles.mealTile, background: planned ? 'var(--border-soft)' : bg, ...(planned ? styles.mealTilePlanned : null) }}>
+                  <Icon size={22} strokeWidth={2} />
                 </span>
-                <span style={styles.mealMeta}>
-                  {planned
-                    ? t('meals.rows.planned', { time: slot.time })
-                    : t('meals.rows.proteinMeta', { protein: totals.protein, time: slot.time })}
+                <span style={styles.mealMain}>
+                  <span style={{ ...styles.mealName, ...(planned ? styles.mealNamePlanned : null) }}>
+                    {slotNames[slot.id] || slot.label}
+                  </span>
+                  <span style={styles.mealMeta}>
+                    {planned
+                      ? t('meals.rows.planned', { time: slot.time })
+                      : t('meals.rows.proteinMeta', { protein: totals.protein, time: slot.time })}
+                  </span>
                 </span>
-              </span>
-              {planned ? null : (
-                <span style={styles.mealKcal}>{totals.kcal} kcal</span>
-              )}
-              <ForwardIcon size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-            </button>
+                {planned ? null : (
+                  <span style={styles.mealKcal}>{totals.kcal} kcal</span>
+                )}
+                <ForwardIcon size={18} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+              </button>
+              {mealNote ? (
+                <MealNoteLine
+                  text={mealNote}
+                  onEdit={() => onEditNote && onEditNote({ destination: 'meal', mealId: slot.id, text: mealNote })}
+                  onDelete={() => onDeleteNote && onDeleteNote('meal', slot.id)}
+                />
+              ) : null}
+            </Fragment>
           )
         })}
       </div>
@@ -201,8 +212,8 @@ export default function MealsList({ mealsPerDay = 4, slotNames = {}, diary = nul
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('meals.nav.addMeal')}
-          onClick={() => onOpenAddSheet && onOpenAddSheet()}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')}
+          onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

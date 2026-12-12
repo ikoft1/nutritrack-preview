@@ -38,7 +38,7 @@
  * header and bottom nav are the shared ProgressSubHeader and
  * ProgressNav.
  *
- * Bottom nav: Αρχική · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
+ * Bottom nav: Σήμερα · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
  */
 import { useState } from 'react'
 import {
@@ -100,7 +100,7 @@ function initialDrafts(latest) {
   return out
 }
 
-export default function ProgressMeasurements({ measurementLogs = [], onAddMeasurement, onDeleteMeasurement, sex = 'male' }) {
+export default function ProgressMeasurements({ measurementLogs = [], onAddMeasurement, onDeleteMeasurement, sex = 'male', onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [whrInfoOpen, setWhrInfoOpen] = useState(false)
   const [focusedField, setFocusedField] = useState(null)
@@ -275,7 +275,7 @@ export default function ProgressMeasurements({ measurementLogs = [], onAddMeasur
         </div>
       </section>
 
-      <ProgressNav />
+      <ProgressNav onFab={onOpenQuickMenu} />
 
       {whrInfoOpen && (
         <div style={styles.sheetBackdrop} onClick={() => setWhrInfoOpen(false)}>

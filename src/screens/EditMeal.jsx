@@ -184,7 +184,7 @@ const presetIdFor = (presets, grams) => {
   return match ? match.id : null
 }
 
-export default function EditMeal({ meal }) {
+export default function EditMeal({ meal, onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const { slot } = useParams()
   // Route param wins, then the optional meal prop, then lunch.
@@ -382,7 +382,7 @@ export default function EditMeal({ meal }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('editMeal.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

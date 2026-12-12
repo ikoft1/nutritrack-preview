@@ -22,7 +22,7 @@
  * header and bottom nav are the shared ProgressSubHeader and
  * ProgressNav. Number formatting lives in lib/progressFormat.
  *
- * Bottom nav: Αρχική · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
+ * Bottom nav: Σήμερα · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
  */
 import { useState } from 'react'
 import { Flame, Target } from 'lucide-react'
@@ -42,7 +42,7 @@ const MACROS = [
   { key: 'fiber', field: 'fiber', goal: 'fiber', color: 'var(--macro-fiber)', unit: 'g' },
 ]
 
-export default function ProgressStats({ dailyStats = [] }) {
+export default function ProgressStats({ dailyStats = [], onOpenQuickMenu }) {
   const [period, setPeriod] = useState(7)
   const [macroKey, setMacroKey] = useState('kcal')
 
@@ -241,7 +241,7 @@ export default function ProgressStats({ dailyStats = [] }) {
         </>
       )}
 
-      <ProgressNav />
+      <ProgressNav onFab={onOpenQuickMenu} />
     </div>
   )
 }

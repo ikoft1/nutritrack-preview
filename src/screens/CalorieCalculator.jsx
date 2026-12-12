@@ -166,7 +166,7 @@ const plainMetric = (value) => String(value).replace('.', ',')
 // Plain editable text for a weight in lb: "218,5".
 const plainLb = (kg) => String(round1(kgToLb(kg))).replace('.', ',')
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — no tab highlighted.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — no tab highlighted.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
@@ -182,7 +182,7 @@ const MACRO_ROWS = [
   { id: 'fiber', labelKey: 'goalsMacros.daily.fiber', Icon: Leaf, iconColor: 'var(--macro-fiber)', kcalPerGram: null },
 ]
 
-export default function CalorieCalculator({ units = 'metric' }) {
+export default function CalorieCalculator({ units = 'metric', onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
   const [inputs, setInputs] = useState(DEFAULT_INPUTS)
@@ -489,7 +489,7 @@ export default function CalorieCalculator({ units = 'metric' }) {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label={t('profile.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (

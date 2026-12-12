@@ -32,7 +32,7 @@
  * Exercise names are production's exercisesDB names (DATA,
  * e.g. "Bench Press") — not i18n keys.
  *
- * Nav (user decision 2026-12-11): Αρχική · Πρόοδος · [+]
+ * Nav (user decision 2026-12-11): Σήμερα · Πρόοδος · [+]
  * Gym · Σεφ — the Προφίλ tab is gone; Profile is reached via
  * the tappable Γ avatar in the header (same green circle as
  * Home). Gym is active here. Swipe order: /home → /gym →
@@ -52,13 +52,14 @@
  * All UI strings via t('gym.*'). Chevrons flip with document
  * direction (Arabic).
  */
-import { useState } from 'react'
+import { useState, Fragment } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import { getExercise } from '../lib/exercisesDB'
 import { muscleOf } from '../lib/muscleOf'
 import MuscleBadge from '../components/MuscleBadge'
 import ExerciseIcon from '../components/ExerciseIcon'
+import NoteCard from '../components/NoteCard'
 import GymTemplates, { inferSection } from './GymTemplates'
 import {
   Home,
@@ -113,7 +114,7 @@ const BODY_LABEL_KEYS = {
   cardio: 'gym.body.cardio',
 }
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Gym active.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — Gym active.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 // No Προφίλ tab: Profile opens from the Γ avatar in the header.
 const NAV_ITEMS = [
@@ -123,7 +124,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'gym.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveTemplate, onDeleteTemplate, onLoadTemplate, onDeleteWorkout }) {
+export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveTemplate, onDeleteTemplate, onLoadTemplate, onDeleteWorkout, onOpenQuickMenu, gymNote = '', onEditNote, onDeleteNote }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('gym')
   // Day navigator: 0 = today, -1 = yesterday (presentational —
@@ -259,10 +260,20 @@ export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveT
 
       {/* Day summary (today only): duration + exercises/sets/kcal. */}
       {dayOffset === 0 && (
-        <p style={styles.summary}>
-          <Timer size={15} strokeWidth={2.2} style={{ flexShrink: 0 }} />
-          <span>{todayMinutes}′ · {t('gym.summary', { exercises: todayWorkouts.length, sets: todaySets, kcal: todayKcal })}</span>
-        </p>
+        <Fragment>
+          <p style={styles.summary}>
+            <Timer size={15} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+            <span>{todayMinutes}′ · {t('gym.summary', { exercises: todayWorkouts.length, sets: todaySets, kcal: todayKcal })}</span>
+          </p>
+          {gymNote ? (
+            <NoteCard
+              text={gymNote}
+              tone="gym"
+              onEdit={() => onEditNote && onEditNote({ destination: 'gym', text: gymNote })}
+              onDelete={() => onDeleteNote && onDeleteNote('gym')}
+            />
+          ) : null}
+        </Fragment>
       )}
 
       {/* Day navigator — ‹ Σήμερα ›, like production's list view. */}
@@ -449,7 +460,7 @@ export default function GymScreen({ loggedWorkouts = [], templates = [], onSaveT
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('gym.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

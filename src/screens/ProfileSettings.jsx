@@ -119,7 +119,7 @@ const SECTIONS = [
   { id: 'support', titleKey: 'profile.sections.support', rows: SUPPORT_ROWS },
 ]
 
-// Bottom nav: Αρχική, Gym and Σεφ navigate to their
+// Bottom nav: Σήμερα, Gym and Σεφ navigate to their
 // routes; Πρόοδος navigates to /progress
 // (hub + sub-pages).
 const NAV_ITEMS = [
@@ -129,7 +129,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true, aiCredits = 108 }) {
+export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mealsPerDay = 4, onMealsPerDayChange, slotNames = {}, onSlotNameChange, language = 'el', onLanguageChange, appearance = 'auto', onAppearanceChange, units = 'metric', onUnitsChange, waterRemindersOn = true, proteinReminderOn = true, aiCredits = 108, onOpenQuickMenu }) {
   const [activeTab, setActiveTab] = useState(null)
   const [deleteHover, setDeleteHover] = useState(false)
   const [openSheet, setOpenSheet] = useState(null)
@@ -271,7 +271,7 @@ export default function ProfileSettings({ glp1Enabled = false, onGlp1Change, mea
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label={t('profile.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (

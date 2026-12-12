@@ -98,7 +98,7 @@ const SUGGESTED_DISH = {
 // AiCredits) — default 108 of 150, the preview's canonical DATA;
 // used only by the popup gate now (no credits row on this screen).
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'fridgeScan.nav.home', Icon: Home, to: '/home' },
@@ -107,7 +107,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'fridgeScan.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function FridgeScan({ aiCredits = 108 }) {
+export default function FridgeScan({ aiCredits = 108, onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('chef')
 
@@ -268,7 +268,7 @@ export default function FridgeScan({ aiCredits = 108 }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('fridgeScan.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

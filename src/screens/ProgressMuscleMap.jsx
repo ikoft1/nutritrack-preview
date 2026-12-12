@@ -9,14 +9,14 @@
  * MuscleMap component — it lives ONLY here now (the hub has no
  * inline muscle card, Giannis 2026-12-12).
  *
- * Bottom nav: Αρχική · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
+ * Bottom nav: Σήμερα · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
  */
 import { t } from '../i18n'
 import MuscleMap from '../components/MuscleMap'
 import ProgressNav from '../components/ProgressNav'
 import ProgressSubHeader from '../components/ProgressSubHeader'
 
-export default function ProgressMuscleMap({ muscleVolume = {} }) {
+export default function ProgressMuscleMap({ muscleVolume = {}, onOpenQuickMenu }) {
   return (
     <div style={styles.screen}>
       <ProgressSubHeader title={t('progress.muscleMap.title')} />
@@ -25,7 +25,7 @@ export default function ProgressMuscleMap({ muscleVolume = {} }) {
         <MuscleMap volume={muscleVolume} />
       </section>
 
-      <ProgressNav />
+      <ProgressNav onFab={onOpenQuickMenu} />
     </div>
   )
 }

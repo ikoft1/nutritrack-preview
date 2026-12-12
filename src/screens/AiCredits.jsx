@@ -71,7 +71,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'aiCredits.nav.chef', Icon: ChefHat },
 ]
 
-export default function AiCredits({ aiCredits = 108 }) {
+export default function AiCredits({ aiCredits = 108, onOpenQuickMenu }) {
   const [activeTab, setActiveTab] = useState(null)
   const [openFaq, setOpenFaq] = useState(null)
   const navigate = useNavTransition()
@@ -225,7 +225,7 @@ export default function AiCredits({ aiCredits = 108 }) {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label={t('aiCredits.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (

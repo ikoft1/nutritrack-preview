@@ -153,7 +153,7 @@ const INTENSITY_OPTIONS = [
   { val: 4, Icon: Flame, labelKey: 'gym.log.intensityMax' },
 ]
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Gym active.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — Gym active.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 // No Προφίλ tab: Profile opens from the Γ avatar in the header.
 const NAV_ITEMS = [
@@ -553,7 +553,7 @@ function SideToggle({ side, onChange }) {
 }
 
 // ---- The form ----
-export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
+export default function GymLogForm({ onSave, loggedWorkouts = [], onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const { exerciseId } = useParams()
   const [activeTab, setActiveTab] = useState('gym')
@@ -1328,7 +1328,7 @@ export default function GymLogForm({ onSave, loggedWorkouts = [] }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('gym.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

@@ -31,10 +31,11 @@
  * sub-page header and bottom nav are the shared ProgressSubHeader
  * and ProgressNav.
  *
- * Bottom nav: Αρχική · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
+ * Bottom nav: Σήμερα · Πρόοδος · [+] · Gym · Σεφ — Πρόοδος active.
  */
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Calendar, Save, TrendingUp } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 import { useNavTransition } from '../lib/navTransition'
 import { t } from '../i18n'
 import WeightLineChart from '../components/WeightLineChart'
@@ -59,9 +60,28 @@ export default function ProgressWeight({
   heightCm = 175,
   goalStartDate,
   exampleToday,
+  onOpenQuickMenu,
 }) {
   const navigate = useNavTransition()
+  const location = useLocation()
   const [draft, setDraft] = useState('')
+  // Add-entry focus: the [+] quick menu's «Προσθήκη βάρους»
+  // navigates here with { state: { focusAdd: true } } — the
+  // entry form is scrolled into view and its input focused, so
+  // the flow ends IN the form, not just on the page. Runs on
+  // every navigation while on the page (location.key), so it
+  // also fires when the menu is tapped while already here.
+  const addEntryRef = useRef(null)
+  useEffect(() => {
+    if (!(location.state && location.state.focusAdd)) return
+    const card = addEntryRef.current
+    if (!card) return
+    if (typeof card.scrollIntoView === 'function') {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }) } catch (e) { /* jsdom / old browsers */ }
+    }
+    const input = card.querySelector('input')
+    if (input) input.focus()
+  }, [location.key])
   const [targetDraft, setTargetDraft] = useState('')
   const [targetOpen, setTargetOpen] = useState(false)
   const [targetSaved, setTargetSaved] = useState(false)
@@ -216,7 +236,7 @@ export default function ProgressWeight({
         <div style={styles.savedNote}>{t('progress.weight.goalSaved')}</div>
       )}
 
-      <section style={styles.card}>
+      <section style={styles.card} ref={addEntryRef}>
         <div style={styles.addRow}>
           <span style={{ ...styles.inputWrap, ...(focusedField === 'weight' ? styles.inputWrapFocused : null) }}>
             <input
@@ -260,7 +280,7 @@ export default function ProgressWeight({
         lang={lang}
       />
 
-      <ProgressNav />
+      <ProgressNav onFab={onOpenQuickMenu} />
     </div>
   )
 }

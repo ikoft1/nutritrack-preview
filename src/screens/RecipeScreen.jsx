@@ -128,7 +128,7 @@ const MIN_SERVINGS = 1
 const MAX_SERVINGS = 20
 const SERVINGS_STEP = 0.5
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'recipe.nav.home', Icon: Home, to: '/home' },
@@ -137,7 +137,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'recipe.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function RecipeScreen({ aiCredits = 108 }) {
+export default function RecipeScreen({ aiCredits = 108, onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('chef')
   const [ingredients, setIngredients] = useState(EXAMPLE_INGREDIENTS)
@@ -355,7 +355,7 @@ export default function RecipeScreen({ aiCredits = 108 }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('recipe.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

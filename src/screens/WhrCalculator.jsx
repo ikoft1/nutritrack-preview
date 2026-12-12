@@ -86,7 +86,7 @@ const STEP_IN = 0.5
 const OPT_MIN_CM = 10
 const OPT_MAX_CM = 200
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — no tab highlighted.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — no tab highlighted.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
@@ -124,7 +124,7 @@ const CATEGORY_COLOR = {
   high: 'var(--danger)',
 }
 
-export default function WhrCalculator({ units = 'metric' }) {
+export default function WhrCalculator({ units = 'metric', onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
   const [sex, setSex] = useState(EXAMPLE.sex)
@@ -430,7 +430,7 @@ export default function WhrCalculator({ units = 'metric' }) {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label={t('profile.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (

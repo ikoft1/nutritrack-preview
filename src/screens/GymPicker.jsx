@@ -88,7 +88,7 @@ const BODY_LABEL_KEYS = {
   cardio: 'gym.body.cardio',
 }
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Gym active.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — Gym active.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 // No Προφίλ tab: Profile opens from the Γ avatar in the header.
 const NAV_ITEMS = [
@@ -98,7 +98,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'gym.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function GymPicker() {
+export default function GymPicker({ onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('gym')
   const [query, setQuery] = useState('')
@@ -250,7 +250,7 @@ export default function GymPicker() {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('gym.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

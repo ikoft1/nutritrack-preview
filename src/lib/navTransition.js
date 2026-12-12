@@ -20,7 +20,7 @@
  * one code path. The update runs inside flushSync so the new
  * page is committed before the browser takes its snapshot.
  *
- * Rank: tab pages count by tab order (Αρχική 0, Gym 1, Σεφ 2);
+ * Rank: tab pages count by tab order (Σήμερα 0, Gym 1, Σεφ 2);
  * every other page ranks just above its parent tab, deeper
  * pages higher — so entering a sub-page is always forward and
  * leaving one is always back. Στατιστικά has no route and is
@@ -132,7 +132,7 @@ function parentTabIndex(path) {
     path.startsWith('/meal-detail/') ||
     path.startsWith('/donate/')
   ) return 2
-  // /home, /meals, /food-detail and anything unlisted sit under Αρχική.
+  // /home, /meals, /food-detail and anything unlisted sit under Σήμερα.
   return 0
 }
 

@@ -163,7 +163,7 @@ const KNOWN_ITEMS = 3
 const REMAINING_KCAL = 680
 const REMAINING_PROTEIN = 69
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — NO tab
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — NO tab
 // highlighted on this screen (standalone tool, same pattern
 // as the meal-detail screens). Πρόοδος navigates
 // to /progress.
@@ -174,7 +174,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'coach.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function CoachScreen({ aiCredits = 108, onSaveTemplate }) {
+export default function CoachScreen({ aiCredits = 108, onSaveTemplate, onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
   const [input, setInput] = useState('')
@@ -457,7 +457,7 @@ export default function CoachScreen({ aiCredits = 108, onSaveTemplate }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('coach.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

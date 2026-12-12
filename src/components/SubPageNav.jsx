@@ -1,7 +1,7 @@
 /**
  * SubPageNav.jsx — goNutriTrack · bottom nav for sub-pages
  *
- * The standard 5-item nav (Αρχική · Πρόοδος · [+] · Gym · Σεφ)
+ * The standard 5-item nav (Σήμερα · Πρόοδος · [+] · Gym · Σεφ)
  * with NO tab highlighted — sub-pages belong to no tab. The
  * central [+] opens the add-meal sheet (same sheet as Home's
  * FAB), so it is never a dead button. Labels reuse
@@ -32,7 +32,7 @@ export default function SubPageNav({ onFab }) {
           <span style={styles.navLabel}>{t(labelKey)}</span>
         </button>
       ))}
-      <button type="button" style={styles.fab} aria-label={t('foodDetail.nav.addMeal')} onClick={onFab}>
+      <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={onFab}>
         <Plus size={28} strokeWidth={2.4} color="#fff" />
       </button>
       {ITEMS_RIGHT.map(({ id, labelKey, Icon, to }) => (

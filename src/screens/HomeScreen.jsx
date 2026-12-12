@@ -1,5 +1,5 @@
 /**
- * HomeScreen.jsx — goNutriTrack · Αρχική (Home pilot v3 + GLP-1 variant)
+ * HomeScreen.jsx — goNutriTrack · Σήμερα (Home pilot v3 + GLP-1 variant)
  *
  * Muse-generated, με user review fix: quick actions πλέον nested circle pattern
  * (outer pale green --tint-green + inner darker green circle --qa-inner
@@ -15,10 +15,12 @@
  * and GLP-1 share one day structure. Meal rows tap → /meal-detail/:slot; the 'Γεύματα σήμερα'
  * header taps → /meals.
  */
-import { useState } from 'react'
+import { useState, Fragment } from 'react'
 import { useNavTransition } from '../lib/navTransition'
 import { slotsFor } from '../data/mealSlots'
 import { slotTotals } from '../data/diaryExample'
+import NoteCard from '../components/NoteCard'
+import MealNoteLine from '../components/MealNoteLine'
 import { WATER_STEP_ML, WATER_STEP_IMPERIAL_ML, formatWaterValue, formatWaterUnit } from '../lib/units'
 import {
   Home, BarChart3, Plus, Minus, Dumbbell,
@@ -75,20 +77,19 @@ const MEAL_STYLE = {
   snack3: { bg: 'var(--tint-purple)', Icon: Apple },
 }
 
-// Bottom nav: Αρχική, Gym and Σεφ navigate to their routes;
+// Bottom nav: Σήμερα, Gym and Σεφ navigate to their routes;
 // Πρόοδος navigates to /progress (hub + sub-pages).
 // No Γεύματα tab — the meals live on Home; the 'Γεύματα σήμερα'
 // header opens /meals.
 const NAV_ITEMS = [
-  { id: 'home', label: 'Αρχική', Icon: Home, to: '/home' },
+  { id: 'home', label: 'Σήμερα', Icon: Home, to: '/home' },
   { id: 'progress', label: 'Πρόοδος', Icon: BarChart3, to: '/progress' },
   { id: 'gym', label: 'Gym', Icon: Dumbbell, to: '/gym' },
   { id: 'chef', label: 'Σεφ', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric', diary = null, defaultMealId = 'lunch', onOpenAddSheet, onOpenVoice }) {
+export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotNames = {}, units = 'metric', diary = null, defaultMealId = 'lunch', onOpenAddSheet, onOpenVoice, onOpenQuickMenu, dayNote = '', mealNotes = {}, onEditNote, onDeleteNote, waterMl = WATER_START_ML, waterTargetMl = WATER_TARGET_ML, onWaterDelta }) {
   const [activeTab, setActiveTab] = useState('home')
-  const [waterMl, setWaterMl] = useState(WATER_START_ML)
   const navigate = useNavTransition()
 
   // Meal rows come from the shared slot table, sliced to the
@@ -114,13 +115,13 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
     ? PROTEIN_CURRENT / PROTEIN_TARGET // ~0.67
     : CALORIE_EATEN / CALORIE_GOAL // ~0.86
   const dashOffset = circumference * (1 - ringPercent)
-  const waterPercent = Math.min(Math.round((waterMl / WATER_TARGET_ML) * 100), 100)
+  const waterPercent = Math.min(Math.round((waterMl / waterTargetMl) * 100), 100)
   // Water display: metric "1,2 / 3,5 L" · imperial "41 / 118 fl oz".
   // The quick step is 200 ml in metric, 7 fl oz (207 ml) in imperial;
   // the stored value stays in ml either way.
   const waterStepMl = units === 'imperial' ? WATER_STEP_IMPERIAL_ML : WATER_STEP_ML
   const waterCurrentText = formatWaterValue(waterMl, units)
-  const waterTargetText = formatWaterValue(WATER_TARGET_ML, units)
+  const waterTargetText = formatWaterValue(waterTargetMl, units)
   const waterUnitText = formatWaterUnit(units)
   const waterStepText = units === 'imperial' ? '7 fl oz' : '200 ml'
 
@@ -176,6 +177,15 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         </div>
       </section>
 
+      {dayNote ? (
+        <NoteCard
+          text={dayNote}
+          tone="day"
+          onEdit={() => onEditNote && onEditNote({ destination: 'day', text: dayNote })}
+          onDelete={() => onDeleteNote && onDeleteNote('day')}
+        />
+      ) : null}
+
       {glp1Enabled ? (
         <button type="button" style={styles.doseStrip} onClick={() => navigate('/glp1')}>
           <span style={styles.doseStripIcon}>
@@ -224,13 +234,13 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
         <span style={styles.waterValue}>{waterCurrentText} / {waterTargetText} {waterUnitText}</span>
         <button type="button"
           style={{ ...styles.waterRemove, ...(waterMl === 0 ? styles.waterRemoveDisabled : null) }}
-          onClick={() => setWaterMl((m) => Math.max(0, m - waterStepMl))}
+          onClick={() => onWaterDelta && onWaterDelta(-waterStepMl)}
           disabled={waterMl === 0}
           aria-label={`Αφαίρεση ${waterStepText} νερού`}>
           <Minus size={14} strokeWidth={2.4} />
         </button>
         <button type="button" style={styles.waterAdd}
-          onClick={() => setWaterMl((m) => m + waterStepMl)}
+          onClick={() => onWaterDelta && onWaterDelta(waterStepMl)}
           aria-label={`Προσθήκη ${waterStepText} νερού`}>
           <Plus size={14} strokeWidth={2.4} />
         </button>
@@ -266,19 +276,29 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
             // Planned (not yet eaten) slots show "—" for time, the
             // Home screen's existing convention (cf. dinner).
             const displayTime = totals.eaten ? slot.time : '—'
+            const mealNote = mealNotes[slot.id]
             return (
-              <button key={slot.id} type="button" style={styles.mealRow}
-                onClick={() => navigate(`/meal-detail/${slot.id}`)}>
-                <span style={{ ...styles.mealTile, background: bg }}>
-                  <Icon size={22} strokeWidth={2} />
-                </span>
-                <span style={styles.mealMain}>
-                  <span style={styles.mealName}>{slotNames[slot.id] || slot.label}</span>
-                  <span style={styles.mealTime}>{displayTime}</span>
-                </span>
-                <span style={styles.mealKcal}>{totals.kcal} kcal</span>
-                <ChevronRight size={18} style={{ color: 'var(--muted)' }} />
-              </button>
+              <Fragment key={slot.id}>
+                <button type="button" style={styles.mealRow}
+                  onClick={() => navigate(`/meal-detail/${slot.id}`)}>
+                  <span style={{ ...styles.mealTile, background: bg }}>
+                    <Icon size={22} strokeWidth={2} />
+                  </span>
+                  <span style={styles.mealMain}>
+                    <span style={styles.mealName}>{slotNames[slot.id] || slot.label}</span>
+                    <span style={styles.mealTime}>{displayTime}</span>
+                  </span>
+                  <span style={styles.mealKcal}>{totals.kcal} kcal</span>
+                  <ChevronRight size={18} style={{ color: 'var(--muted)' }} />
+                </button>
+                {mealNote ? (
+                  <MealNoteLine
+                    text={mealNote}
+                    onEdit={() => onEditNote && onEditNote({ destination: 'meal', mealId: slot.id, text: mealNote })}
+                    onDelete={() => onDeleteNote && onDeleteNote('meal', slot.id)}
+                  />
+                ) : null}
+              </Fragment>
             )
           })}
         </div>
@@ -293,8 +313,8 @@ export default function HomeScreen({ glp1Enabled = false, mealsPerDay = 4, slotN
             <span style={styles.navLabel}>{label}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label="Προσθήκη γεύματος"
-          onClick={() => onOpenAddSheet && onOpenAddSheet(defaultMealId)}>
+        <button type="button" style={styles.fab} aria-label="Γρήγορη πρόσβαση"
+          onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, label, Icon, to }) => (

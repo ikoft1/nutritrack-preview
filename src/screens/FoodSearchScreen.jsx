@@ -13,7 +13,7 @@
  * Props: customFoods (the session's manually added foods — searched
  * alongside the example database), pendingDbFoods (the subset queued
  * for the future database — shown with the «σε αναμονή για τη βάση»
- * note), onOpenAddSheet (the nav [+]).
+ * note), onOpenQuickMenu (the nav [+]).
  */
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -31,7 +31,7 @@ const PREP_STYLE = {
   other: { dot: '#aaa', tile: '#aaa2', legendKey: null },
 }
 
-export default function FoodSearchScreen({ customFoods = [], pendingDbFoods = [], onOpenAddSheet }) {
+export default function FoodSearchScreen({ customFoods = [], pendingDbFoods = [], onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const location = useLocation()
   const [query, setQuery] = useState('')
@@ -138,7 +138,7 @@ export default function FoodSearchScreen({ customFoods = [], pendingDbFoods = []
 
       <p style={styles.hint}>{t('foodSearch.hint')}</p>
 
-      <SubPageNav onFab={onOpenAddSheet} />
+      <SubPageNav onFab={onOpenQuickMenu} />
     </div>
   )
 }

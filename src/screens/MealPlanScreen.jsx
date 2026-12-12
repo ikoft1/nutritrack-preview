@@ -155,7 +155,7 @@ function buildDays() {
 }
 const DAYS = buildDays()
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'mealPlan.nav.home', Icon: Home, to: '/home' },
@@ -164,7 +164,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'mealPlan.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108 }) {
+export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108, onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('chef')
   const [selectedDay, setSelectedDay] = useState(0)
@@ -403,7 +403,7 @@ export default function MealPlanScreen({ mealsPerDay = 4, aiCredits = 108 }) {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('mealPlan.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

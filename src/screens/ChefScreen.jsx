@@ -94,7 +94,7 @@ const ENTRIES = [
   { id: 'recipes', titleKey: 'chef.recipes.title', textKey: 'chef.recipes.text', Icon: ChefHat, tint: 'var(--tint-mint)', to: '/chef/recipes' },
 ]
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — Σεφ active.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'chef.nav.home', Icon: Home, to: '/home' },
@@ -103,7 +103,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'chef.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function ChefScreen() {
+export default function ChefScreen({ onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState('chef')
 
@@ -173,7 +173,7 @@ export default function ChefScreen() {
           </button>
         ))}
 
-        <button type="button" style={styles.fab} aria-label={t('chef.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
 

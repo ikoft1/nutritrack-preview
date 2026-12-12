@@ -58,7 +58,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'donationCheckout.nav.chef', Icon: ChefHat },
 ]
 
-export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = false }) {
+export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = false, onOpenQuickMenu }) {
   const { tier: tierParam } = useParams()
   const navigate = useNavTransition()
   const resolvedTier = TIERS[tierParam] ? tierParam : (TIERS[tierProp] ? tierProp : 'supporter25')
@@ -176,7 +176,7 @@ export default function DonationCheckout({ tier: tierProp, hasPaidWithPayPal = f
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label={t('donationCheckout.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (

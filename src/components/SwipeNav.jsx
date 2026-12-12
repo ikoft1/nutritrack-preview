@@ -70,7 +70,7 @@
  * entry stays untouched. The outgoing page's offset is simply
  * discarded — nothing is remembered per tab.
  *
- * Tab order: Αρχική (/home) → Πρόοδος (/progress) → Gym (/gym) → Σεφ (/chef).
+ * Tab order: Σήμερα (/home) → Πρόοδος (/progress) → Gym (/gym) → Σεφ (/chef).
  * The Πρόοδος sub-pages (/progress/stats, /measurements,
  * /muscle-map, /weight) swipe back to the hub. Προφίλ has no
  * tab (user decision 2026-12-11 — it opens from the Γ avatar

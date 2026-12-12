@@ -43,7 +43,7 @@ const ENTRIES = [
   { id: 'whr', titleKey: 'calculators.hub.whr.title', textKey: 'calculators.hub.whr.text', Icon: Ruler, tint: 'var(--tint-sky)', to: '/calculators/whr' },
 ]
 
-// Bottom nav: Αρχική, Πρόοδος, [+] Gym, Σεφ — no tab highlighted.
+// Bottom nav: Σήμερα, Πρόοδος, [+] Gym, Σεφ — no tab highlighted.
 // Πρόοδος navigates to /progress (hub + sub-pages).
 const NAV_ITEMS = [
   { id: 'home', labelKey: 'profile.nav.home', Icon: Home, to: '/home' },
@@ -52,7 +52,7 @@ const NAV_ITEMS = [
   { id: 'chef', labelKey: 'profile.nav.chef', Icon: ChefHat, to: '/chef' },
 ]
 
-export default function CalculatorsHub() {
+export default function CalculatorsHub({ onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const [activeTab, setActiveTab] = useState(null)
 
@@ -95,7 +95,7 @@ export default function CalculatorsHub() {
             <span style={styles.navLabel}>{t(labelKey)}</span>
           </button>
         ))}
-        <button type="button" style={styles.fab} aria-label={t('profile.nav.addMeal')}>
+        <button type="button" style={styles.fab} aria-label={t('quickMenu.title')} onClick={() => onOpenQuickMenu && onOpenQuickMenu()}>
           <Plus size={28} strokeWidth={2.4} color="#fff" />
         </button>
         {NAV_ITEMS.slice(2).map(({ id, labelKey, Icon, to }) => (

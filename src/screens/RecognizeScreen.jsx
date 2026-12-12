@@ -14,7 +14,7 @@
  * typing bug class cannot occur here. Items can be removed.
  *
  * Props: mealOptions [{id,label}], onAddFoods(mealId, foods),
- * onOpenAddSheet.
+ * onOpenQuickMenu.
  */
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -43,7 +43,7 @@ function macrosAt(item) {
   }
 }
 
-export default function RecognizeScreen({ mealOptions = [], onAddFoods, onOpenAddSheet }) {
+export default function RecognizeScreen({ mealOptions = [], onAddFoods, onOpenQuickMenu }) {
   const navigate = useNavTransition()
   const location = useLocation()
   const [items, setItems] = useState(DETECTED)
@@ -177,7 +177,7 @@ export default function RecognizeScreen({ mealOptions = [], onAddFoods, onOpenAd
       </button>
       {retakeNote && <p style={styles.retakeNote}>{t('recognize.retakeNote')}</p>}
 
-      <SubPageNav onFab={onOpenAddSheet} />
+      <SubPageNav onFab={onOpenQuickMenu} />
     </div>
   )
 }
