@@ -10,12 +10,15 @@
  *
  * Props: selectedMeal, mealOptions [{id,label}], initialView
  * ('main' | 'barcode'), onPickMeal, onOption('photo'|'barcode'|
- * 'search'|'voice'), onAddFood(mealId, food, grams), onClose.
+ * 'search'|'voice'), onAddFood(mealId, food, grams), onClose,
+ * createReader (optional factory for the barcode scanner —
+ * tests inject a mock; default builds the real zxing reader).
  */
 import { useState } from 'react'
 import { Camera, Barcode, Search, Mic, X, ChevronLeft, Plus, ScanLine } from 'lucide-react'
 import { t } from '../i18n'
 import { RECENT_FOODS, findByBarcode } from '../data/foodsExample'
+import BarcodeScanner from './BarcodeScanner'
 
 
 const EXAMPLE_CODE = '5201001001234'
@@ -44,13 +47,18 @@ function MealChips({ mealOptions, selectedMeal, onPickMeal }) {
   )
 }
 
-function BarcodeView({ onBack, onClose, selectedMeal, onAddFood }) {
+function BarcodeView({ onBack, onClose, selectedMeal, onAddFood, createReader }) {
   const [code, setCode] = useState('')
   const [searched, setSearched] = useState(false)
-  const [cameraNote, setCameraNote] = useState(false)
+  const [scanning, setScanning] = useState(false)
   const found = searched ? findByBarcode(code) : null
 
   const search = () => { if (code.trim()) setSearched(true) }
+  const handleScanned = (decoded) => {
+    setCode(decoded)
+    setSearched(true)
+    setScanning(false)
+  }
 
   return (
     <div>
@@ -62,18 +70,17 @@ function BarcodeView({ onBack, onClose, selectedMeal, onAddFood }) {
         <div style={{ fontSize: 17, fontWeight: 700 }}>{t('addFood.barcode.title')}</div>
       </div>
 
-      <button
-        type="button" onClick={() => setCameraNote(true)}
-        style={{
-          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-          padding: '12px 16px', borderRadius: 12, border: '1.5px dashed var(--border-soft)',
-          background: 'var(--surface)', color: 'var(--text)', fontSize: 15, fontWeight: 600, cursor: 'pointer',
-        }}
-      ><ScanLine size={20} />{t('addFood.barcode.camera')}</button>
-      {cameraNote && (
-        <div style={{ marginTop: 8, fontSize: 13, color: 'var(--muted)', lineHeight: 1.45 }}>
-          {t('addFood.barcode.cameraNote')}
-        </div>
+      {scanning ? (
+        <BarcodeScanner onCode={handleScanned} onClose={() => setScanning(false)} createReader={createReader} />
+      ) : (
+        <button
+          type="button" onClick={() => setScanning(true)}
+          style={{
+            width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+            padding: '12px 16px', borderRadius: 12, border: '1.5px dashed var(--border-soft)',
+            background: 'var(--surface)', color: 'var(--text)', fontSize: 15, fontWeight: 600, cursor: 'pointer',
+          }}
+        ><ScanLine size={20} />{t('addFood.barcode.camera')}</button>
       )}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
@@ -132,7 +139,7 @@ function BarcodeView({ onBack, onClose, selectedMeal, onAddFood }) {
   )
 }
 
-export default function AddMealSheet({ selectedMeal, mealOptions, initialView = 'main', onPickMeal, onOption, onAddFood, onClose }) {
+export default function AddMealSheet({ selectedMeal, mealOptions, initialView = 'main', onPickMeal, onOption, onAddFood, onClose, createReader }) {
   const [view, setView] = useState(initialView)
 
   const options = [
@@ -161,7 +168,7 @@ export default function AddMealSheet({ selectedMeal, mealOptions, initialView = 
         }}
       >
         {view === 'barcode' ? (
-          <BarcodeView onBack={() => setView('main')} onClose={onClose} selectedMeal={selectedMeal} onAddFood={onAddFood} />
+          <BarcodeView onBack={() => setView('main')} onClose={onClose} selectedMeal={selectedMeal} onAddFood={onAddFood} createReader={createReader} />
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>

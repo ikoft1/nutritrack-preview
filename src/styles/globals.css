@@ -295,3 +295,13 @@ html[data-nav-fallback="back"] .swipe-nav > :first-child { animation: nav-fallba
    outside the viewport anyway. */
 .swipe-nav { position: relative; overflow: hidden; }
 .swipe-preview { position: absolute; left: 0; width: 100%; z-index: -1; pointer-events: none; }
+
+/* Barcode scanner viewfinder: the bright line travelling down
+   the frame while the camera is live. Respects the same
+   reduced-motion treatment as the rest of the app (the line is
+   decorative — the frame alone carries the meaning). */
+@keyframes barcode-scanline { 0% { top: 8%; } 50% { top: 88%; } 100% { top: 8%; } }
+.barcode-scanline { position: absolute; left: 6%; right: 6%; height: 2px; background: var(--green); border-radius: 2px; animation: barcode-scanline 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .barcode-scanline { animation: none; top: 50%; }
+}
